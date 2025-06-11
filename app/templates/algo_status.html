@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Algo Status</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .navContainer {
+            display: flex;
+            gap: 10px; /* spacing between buttons */
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            flex-wrap: wrap; /* allows wrapping on small screens */
+        }
+
+        .navButton {
+            padding: 8px 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .navButton:hover {
+            background-color: #0056b3;
+        }
+
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 60px;
+        }
+
+        table,
+        th,
+        td {
+            border: 1px solid #ccc;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        #logDisplay {
+            white-space: pre;
+            background: #f5f5f5;
+            height: 50vh;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navContainer">
+        <button class="navButton" onclick="window.location.href='/main'">Back to Home</button>
+        <button class="navButton" onclick="window.location.href='/controller'">Controller</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Strategy</th>
+                <th>Log File</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in strategies %}
+            <tr>
+                <td>{{ s.strategy_name }}</td>
+                <td>
+                    <select id="logSelect_{{ s.id }}">
+                        {% for log in s.logs %}
+                        <option value="{{ log }}">{{ log }}</option>
+                        {% endfor %}
+                    </select>
+                </td>
+                <td>
+                    <button onclick="startStream('{{ s.strategy_name }}', '{{ s.id }}', 'live')">Live Log</button>
+                    <button onclick="startStream('{{ s.strategy_name }}', '{{ s.id }}', 'deep')">Deep Log</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <h3>Live Log Viewer</h3>
+    <div id="logDisplay"></div>
+
+    <script>
+        let eventSource = null;
+        let autoScroll = true; // Default for Live Log
+
+        function startStream(strategyName, id, mode) {
+            const logFile = document.getElementById(`logSelect_${id}`).value;
+            if (eventSource) {
+                eventSource.close();
+            }
+
+            const logDisplay = document.getElementById("logDisplay");
+            logDisplay.textContent = '';
+            autoScroll = (mode === 'live'); // Only live mode scrolls automatically
+
+            eventSource = new EventSource(`/stream_log/${mode}/${strategyName}/${logFile}`);
+            eventSource.onmessage = function (event) {
+                logDisplay.textContent += event.data + "\n";
+                if (autoScroll) {
+                    logDisplay.scrollTop = logDisplay.scrollHeight;
+                }
+            };
+        }
+    </script>
+</body>
+
+</html>

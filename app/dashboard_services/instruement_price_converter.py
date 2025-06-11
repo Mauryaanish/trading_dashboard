@@ -1,0 +1,155 @@
+import pandas as pd
+import numpy as np
+from datetime import datetime,timedelta
+import pytz
+from dateutil.relativedelta import relativedelta
+import os
+from dotenv import load_dotenv,set_key
+import math
+from app.dashboard_services.instruement_price_converter import *
+
+
+# Convert big and small handle to decimal
+def handle_to_decimal(price):
+    try:
+        big_handle = int(price.split('-')[0])
+        small_handle = float(price.split('-')[1])
+        small_handle = small_handle/32
+        limit_price = big_handle + small_handle
+    except Exception as e:
+        TypeError(e)
+    return limit_price
+
+
+
+def decimal_to_handle(price):
+    try:
+        big_handle = int(price)
+        small_handle = (price - big_handle)/0.03125
+        price = f"{big_handle}-{small_handle}"
+    except Exception as e:
+        ValueError(e)
+
+    return price
+
+
+
+# Function to format order_executed_time
+def format_datetime(date_time_str):
+    if not date_time_str:
+        return None  # Return None if the value is missing
+    
+    try:
+        # Convert from "YYYYMMDD HH:MM:SS" to "YYYY-MM-DD HH:MM:SS"
+        dt_obj = datetime.strptime(date_time_str, "%Y%m%d %H:%M:%S")
+        return dt_obj.strftime("%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return date_time_str  # Return as is if formatting fails
+    
+
+# Old Version
+
+# def convert_time_utc_to_dubai(datetime_str):
+#     # Define the format of the UTC time
+#     utc_time_format = "%Y%m%d %H:%M:%S"
+#     # Convert the string to a datetime object
+#     utc_time = datetime.strptime(datetime_str, utc_time_format)
+#     # Add 4 hours to convert to Dubai time (UTC +4)
+#     dubai_time = utc_time + timedelta(hours=4)
+#     # Print the converted time
+#     #print("Dubai Time:", dubai_time.strftime("%Y-%m-%d %H:%M:%S"))
+#     return dubai_time
+
+
+def convert_time_utc_to_dubai(datetime_str):
+    # Split datetime and timezone
+    parts = datetime_str.rsplit(' ', 1)
+    if len(parts) != 2:
+        raise ValueError("Invalid format. Expected 'YYYYMMDD HH:MM:SS TIMEZONE'")
+    
+    dt_part, tz_name = parts
+    naive_dt = datetime.strptime(dt_part, "%Y%m%d %H:%M:%S")
+
+    # Localize and convert timezone
+    try:
+        local_tz = pytz.timezone(tz_name)
+    except pytz.UnknownTimeZoneError:
+        raise ValueError(f"Unknown timezone: {tz_name}")
+    
+    local_dt = local_tz.localize(naive_dt)
+    dubai_tz = pytz.timezone("Asia/Dubai")
+    dubai_time = local_dt.astimezone(dubai_tz)
+
+    # Return formatted string without offset
+    return dubai_time.strftime("%Y-%m-%d %H:%M:%S")
+
+
+## This use for datetime in str
+def import_dubai_time():
+    dubai_tz = pytz.timezone("Asia/Dubai")
+    dubai_time = datetime.now(dubai_tz)
+    dubai_datetime = dubai_time.strftime("%Y-%m-%d %H:%M:%S")
+    return dubai_datetime 
+
+
+
+def auto_shift_expiry():
+    notice_day_str = os.getenv('notice_day')
+    expiry_day_str = os.getenv('expiry_day')
+    # Convert the string to a datetime object
+    notice_day_obj = datetime.strptime(notice_day_str, "%d %b %Y")
+
+    # Get the current date (ignoring time)
+    current_date = import_dubai_time()
+    current_date = datetime.strptime(current_date, "%Y-%m-%d %H:%M:%S")
+    current_date = current_date.date()
+    # Convert datetime_obj to date (ignoring time)
+    notice_day_obj_date = notice_day_obj.date()
+
+    # Calculate the difference in days
+    difference = (notice_day_obj_date - current_date).days
+
+    # If the difference is exactly 3 day, add 4 months
+    if difference == 3:
+        # Add 4 months to the datetime_obj_date
+        new_date = notice_day_obj + relativedelta(months=4)
+        
+        # Extract the year and month as "YYYYMM" format
+        expiry_day_str = new_date.strftime("%Y%m")
+        set_key('.env', 'expiry_day', expiry_day_str)
+    else:
+      pass
+    return expiry_day_str
+
+
+
+
+
+## For position convert price to big and small handle
+def convert_price_to_handle(price , symbol , position):
+    big_handle = int(price)
+    
+    small_handle = price - big_handle
+    
+    if symbol == 'ZB':
+        tick_value = 32
+    elif symbol == 'ZN':
+        tick_value = 64
+    elif symbol == 'ZF':
+        tick_value = 128
+    elif symbol == 'ZT':
+        tick_value = 256
+
+    
+    if int(position) < 0:
+        small_handle = math.ceil(small_handle * tick_value) / tick_value
+     
+    elif int(position) > 0:
+        small_handle = math.floor(small_handle * tick_value) / tick_value
+        
+
+    small_handle = small_handle*32
+    price_str = f'{str(big_handle)}-{str(small_handle)}'
+
+
+    return price_str

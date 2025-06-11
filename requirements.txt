@@ -1,0 +1,13 @@
+numpy
+pandas
+flask
+requests
+ibapi
+psycopg2-binary
+Flask-SQLAlchemy
+Flask-Migrate
+flask-login
+python-dotenv
+psycopg2
+dash
+gunicorn

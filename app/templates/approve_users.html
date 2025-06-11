@@ -1,0 +1,89 @@
+<!-- /home/eanand/ean/fi_trading/fi_trading_anish/order_place_ib_dashboad/templates/approve_users.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users</title>
+    <style>
+        .success-message {
+            color: green;
+        }
+        .danger-message {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Manage Users</h2>
+
+        <!-- Display flash messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div>
+                    {% for category, message in messages %}
+                        <div class="{{ category }}-message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Approved</th>
+                    <th>Permissions</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                    <tr>
+                        <td>{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td>
+                            {% if user.is_approved %}
+                                Approved
+                            {% else %}
+                                Not Approved
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% set permission = user.permissions[0] if user.permissions else None %}
+                            {% if permission %}
+                                {% if permission.full_access %}
+                                    Full Access
+                                {% elif permission.view_only %}
+                                    View Only
+                                {% else %}
+                                    No Permissions
+                                {% endif %}
+                            {% else %}
+                                No Permissions
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="{{ url_for('approve_users') }}" method="POST">
+                                <input type="hidden" name="user_id" value="{{ user.id }}">
+                                {% if not user.is_approved %}
+                                    <button type="submit" name="action" value="approve">Approve</button>
+                                {% endif %}
+                                <button type="submit" name="action" value="view_only">Assign View Only</button>
+                                <button type="submit" name="action" value="full_access">Assign Full Access</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</body>
+</html>

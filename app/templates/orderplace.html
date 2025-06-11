@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trading Order and Dashboard</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        
+        /* Container should be on the left side */
+        .container {
+            top: 0px;
+            width: 40%;
+            max-width: 500px;
+            position: relative; 
+            /* margin: 50px auto; */
+            padding: 20px;
+            background-color: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            /* margin-right: auto; */
+            height: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+            font-weight: bold;
+        }
+
+        select:focus, input[type="number"]:focus, input[type="text"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+            background-color: #ffffff;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 33px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .price-section {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .price-section input {
+            width: 48%;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-group button {
+            width: 48%;
+        }
+
+        .section {
+            margin-top: 50px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            /* background-color: #e7a4a4; */
+        }
+
+        .data-table, .data-table th, .data-table td {
+            border: 1px solid black;
+        }
+
+        .data-table th, .data-table td {
+            padding: 10px;
+            text-align: left;
+            /* background-color: #b1b3ab; */
+        }
+
+        .button {
+            background-color: #4CAF50;     
+            color: white;
+            padding: 10px 15px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background-color: #45a049;
+        }
+
+        /* Time in Force design to look like a box */
+        .time-in-force {
+            border: 1px solid #ddd;
+            padding: 15px;
+            background-color: #fafafa;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .time-in-force label {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .time-in-force .checkbox-container {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .time-in-force input[type="checkbox"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+        }
+
+        .calendar-container {
+            display: none;
+            margin-top: 10px;
+        }
+
+        .calendar-container input {
+            padding: 8px;
+            margin-right: 10px;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        /* Buttons for order form */
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-group button {
+            width: 48%;
+        }
+
+        /* Modify checkbox container to display items in one line */
+        .checkbox-container {
+            display: flex;
+            justify-content: space-between;  /* Distribute space evenly */
+            align-items: center;  /* Align items vertically in the center */
+            gap: 20px;  /* Adds spacing between checkboxes */
+        }
+
+        /* Adjust individual checkboxes */
+        .checkbox-container div {
+            display: flex;
+            align-items: center;  /* Align label and checkbox in the center vertically */
+        }
+
+        /* Optionally, adjust the checkbox size */
+        .checkbox-container input[type="checkbox"] {
+            margin-right: 8px;  /* Space between checkbox and label */
+            width: 18px;  /* Reduce checkbox size */
+            height: 18px;  /* Reduce checkbox size */
+        }
+        /* Main container should be on the right side */
+        .main-container {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            flex-direction: row-reverse; /* This will make the elements inside flip positions */
+        
+        }
+
+        /* Market Data Section */
+        .market-data-section {
+            flex: 1;
+            margin-right: 20px;
+            
+            
+        }
+
+        /* Market Depth Section */
+        .market-depth-panel {
+            flex: 1;
+            margin-right: 20px;
+            margin-left: 50px;
+            
+        }
+
+
+        /* Trading Panel Section */
+        .trading-panel {
+            flex: 2;
+            margin-left: 30px;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+            margin-left: 0px; 
+            
+        }
+
+        h1 {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            width: 20px;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .data-table th {
+            /* background-color: #f4f4f4; */
+            background-color: #e8f9e8;
+        }
+
+
+
+        /* Style for the custom dropdown input */
+        .custom-dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        #price-input, #stop-limit-price {
+            width: 100%;
+            padding: 12px;  /* Adjust padding for better aesthetics */
+            cursor: pointer;
+            background-color: white;
+            border: 1px solid #ccc;
+            font-size: 14px; /* Increase font size */
+        }
+
+        /* Style for the dropdown table */
+        .dropdown-table {
+            max-height: 200px; /* Set a max height for the dropdown */
+            overflow-y: auto;  /* Enable vertical scrolling */
+            scroll-behavior: smooth; /* This makes the scroll action smooth */
+            position: absolute;
+            bottom: 100%;  /* Show the dropdown above the input */
+            left: 0;
+            width: 50%;  /* Ensure it takes full width */
+            background-color: white;
+            border: 1px solid #ccc;
+            box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+            max-height: 600px;  /* Increase max height for more visible rows */
+            overflow-y: auto;
+            z-index: 1000;
+            font-size: 12px;  /* Increase font size for better visibility */
+        }
+
+        /* Style for the table */
+        #price-table, #stop-limit-price-table {
+            width: 100%;  /* Ensure full width */
+            border-collapse: collapse;
+        }
+
+        /* Styling table header */
+        #price-table th, #stop-limit-price-table th {
+            padding: 12px;  /* Increase header padding */
+            background-color: #f4f4f4; /* Light background for header */
+            border-bottom: 2px solid #ccc;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* Styling table rows */
+        #price-table td, #stop-limit-price-table td {
+            padding: 12px;  /* Increase cell padding */
+            border-bottom: 1px solid #f4f4f4;
+            text-align: center;
+            cursor: pointer;
+        }
+
+        /* Hover effect on rows */
+        #price-table tr:hover, #stop-limit-price-table tr:hover {
+            background-color: #f5f5f5;
+        }
+
+        /* Color for bid and ask rows */
+        #price-table .bid, #stop-limit-price-table .bid {
+            color: green;
+        }
+
+        #price-table .ask, #stop-limit-price-table .ask {
+            color: red;
+        }
+
+        /* Additional Style for Better Visibility */
+        #price-table td, #price-table th, #stop-limit-price-table td, #stop-limit-price-table th {
+            font-size: 16px;  /* Larger font size */
+        }
+
+
+        
+        /* Message container to be centered */
+        .message-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 40px;  /* Increased padding for a bigger box */
+            background-color: #fff3cd;  /* Lighter background color for alert */
+            border: 1px solid #ffeeba;  /* Slightly darker border */
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1); /* Slightly stronger shadow */
+            z-index: 9999;
+            width: auto;
+            max-width: 500px; /* Increased max-width for larger box */
+            text-align: center;
+            animation: fadeIn 0.3s ease-out; /* Add fade-in animation */
+        }
+
+        /* Fade-in animation */
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        li {
+            color: #856404; /* Darker yellow text for better readability */
+            font-size: 18px;  /* Increased font size for better readability */
+            margin-bottom: 15px;  /* Increased margin for more spacing between messages */
+            font-family: 'Arial', sans-serif;
+        }
+
+        .buttons {
+            margin-top: 20px;
+        }
+
+        .buttons button {
+            padding: 12px 20px;
+            margin: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            transition: background-color 0.3s, transform 0.2s ease-in-out; /* Button transition */
+        }
+
+        .buttons .ok-button {
+            background-color: #ebec7e;  /* Green background */
+            color: white;
+        }
+
+        /* Hover effect for buttons */
+        .buttons button:hover {
+            transform: scale(1.05);  /* Slightly increase button size on hover */
+        }
+
+        /* Focus effect for buttons */
+        .buttons button:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.3); /* Soft outline effect */
+        }
+
+        /* Custom CSS to make SweetAlert2 popup smaller */
+        .small-popup {
+            width: 300px !important; /* Adjust the width as needed */
+            font-size: 14px !important; /* Adjust the font size as needed */
+        }
+
+        /* Custom CSS to remove bold styling from the title */
+        .swal2-title-no-bold {
+            font-weight: normal !important; /* Make the title non-bold */
+        }
+
+
+        /* === Page Layout === */
+        .page-wrapper {
+            display: flex;
+            /* justify-content: center; */
+            /* gap: 20px; */
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* === Main Containers === */
+        .saved_orders_details {
+            width: 643px;
+            height: 300px;
+            box-sizing: border-box;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: auto;
+        }
+
+        /* === Table Styling === */
+        .saved_orders_details table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .saved_orders_details thead {
+            background-color: #6c63ff;
+            color: #fff;
+        }
+
+        .saved_orders_details th,
+        .saved_orders_details td {
+            padding: 12px 18px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .saved_orders_details tbody tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        .saved_orders_details .no-data {
+            margin-top: 20px;
+            font-style: italic;
+            color: #777;
+            text-align: center;
+        }
+
+        .saved_orders_details h1 {
+            text-align: left;
+            color: #444;
+        }
+
+        /* === Form Full Width === */
+        .container form {
+            width: 100%;
+        }
+
+        /* === Mobile Responsiveness === */
+        @media (max-width: 768px) {
+            .page-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .saved_orders_details,
+            .container {
+                width: 95%;
+                height: auto;
+            }
+
+            .saved_orders_details th {
+                text-align: center;
+                position: relative;
+            }
+
+            .saved_orders_details td::before {
+                position: absolute;
+                top: 12px;
+                left: 15px;
+                width: 45%;
+                padding-right: 10px;
+                white-space: nowrap;
+                font-weight: bold;
+                color: #555;
+            }
+
+            .saved_orders_details td:nth-of-type(1)::before { content: "ID"; }
+            .saved_orders_details td:nth-of-type(2)::before { content: "Symbol"; }
+            .saved_orders_details td:nth-of-type(3)::before { content: "Action"; }
+            .saved_orders_details td:nth-of-type(4)::before { content: "Quantity"; }
+            .saved_orders_details td:nth-of-type(5)::before { content: "Order Type"; }
+            .saved_orders_details td:nth-of-type(6)::before { content: "Limit Price"; }
+            .saved_orders_details td:nth-of-type(7)::before { content: "Action Button"; }
+        }
+
+        /* === Buttons === */
+        button.place-order-btn,
+        button.delete-order-btn {
+            margin: 2px;
+            padding: 6px 10px;
+            border: none;
+            border-radius: 5px;
+            font-size: 12px;
+            color: white;
+            cursor: pointer;
+        }
+
+        button.place-order-btn.btn-buy {
+            background-color: #28a745;
+        }
+
+        button.place-order-btn.btn-sell {
+            background-color: #dc3545;
+        }
+
+        button.delete-order-btn {
+            background-color: #888;
+        }
+
+        .place-order-btn:hover,
+        .btn-buy:hover,
+        .btn-sell:hover {
+            opacity: 0.9;
+        }
+
+        /* === Row Background Colors === */
+        .green-row {
+            background-color: #e6ffed;
+        }
+
+        .red-row {
+            background-color: #ffe6e6;
+        }
+
+        /* === Candlestick Chart Styling === */
+        .chart-container {
+            width: 1200px;
+            height: auto;
+            box-sizing: border-box;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            overflow: auto;
+        }
+
+        /* === Chart Heading === */
+        .chart-container h1 {
+            text-align: center;
+            color: #444;
+            font-size: 24px;
+        }
+
+        /* === Responsive Layout Adjustment for 3 Panels === */
+        @media (max-width: 1024px) {
+            .page-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .saved_orders_details,
+            .container,
+            .chart-container {
+                width: 95%;
+            }
+        }
+
+        /* 🌟 Live Market Data & Positions Container */
+        .data-sections-container {
+            display: flex;
+            flex-wrap: wrap; /* Allow wrapping */
+            justify-content: space-between;
+            gap: 0px;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Market Data & Positions Sections */
+        .data-section,
+        .section {
+            flex: 1; /* Allow sections to take equal space */
+            margin: 0px;
+            padding: 15px;
+            background-color: #f4f4f4;
+            border-radius: 10px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+            min-width: 300px;
+        }
+
+        /* Market Data & Positions Table */
+        #market-data-table,
+        #positions-data {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 0px;
+        }
+
+        #market-data-table th,
+        #positions-data th,
+        #market-data-table td,
+        #positions-data td {
+            padding: 8px 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        /* Header Styling */
+        #market-data-table th,
+        #positions-data th {
+            background-color: #00ccff;
+            color: white;
+        }
+
+        /* 🌟 Responsive Design */
+        @media (max-width: 800px) {
+            /* Stack Market Data and Positions sections */
+            .data-sections-container {
+                flex-direction: column; /* Stack sections vertically */
+                align-items: center;
+                gap: 10px;
+                
+            }
+
+            .data-section,
+            .section {
+                width: 100%; /* Full width on smaller screens */
+            }
+
+            /* Ensure tables are more compact on mobile */
+            #market-data-table th,
+            #positions-data th,
+            #market-data-table td,
+            #positions-data td {
+                padding: 6px 8px;
+                font-size: 14px;
+                margin: 0px;  /* Remove any extra margin */
+            }
+        }
+
+
+
+        /* Main Flexbox Container */
+        .id-time-button-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap; /* Allow wrapping */
+            gap: 15px;
+            padding: 15px;
+            background-color: #f4f4f4;
+            border-radius: 10px;
+            box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Left Section: Logo & Navigation */
+        .logo-nav-container {
+            display: flex;
+            align-items: center;
+            /* flex-wrap: wrap; Allow wrapping */
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        /* Logo Styling */
+        .logo {
+            width: 100px;
+            height: auto;
+        }
+
+        /* Button Base Styling */
+        .back-home-button,
+        .activity-button,
+        .controller-button{
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            height: 40px;
+            text-align: center;
+            flex: 1 1 auto; /* Allow buttons to grow/shrink */
+            min-width: 100px;
+        }
+
+        /* Unique Button Colors */
+        .back-home-button { background-color: #007bff; }
+        .activity-button { background-color: #ff9800; }
+        .controller-button { background-color: #28a745; }
+
+        /* Hover Effects */
+        .back-home-button:hover { background-color: #0056b3; }
+        .activity-button:hover { background-color: #e68900; }
+        .controller-button:hover { background-color: #218838; }
+
+        /* Middle Section: ID & Time */
+        .id-time-container {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+            flex-grow: 1;
+        }
+
+        /* Individual boxes for ID Connect and Time */
+        .id-connect-box,
+        .time-box {
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            background: #ffffff;
+            border-radius: 5px;
+            box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            flex: 1 1 auto;
+            min-width: 80px;
+        }
+
+        /* Right Section: Account & Logout */
+        .button-container {
+            display: flex;
+            flex-wrap: wrap; /* Allow buttons to wrap */
+            gap: 10px;
+            align-items: center;
+        }
+       
+
+        /* Hover Effect for Dropdown Links */
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+
+        /* Show Dropdown on Hover */
+        .account-dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        /* 🌟 Responsive Design - Mobile View 🌟 */
+        @media (max-width: 768px) {
+            /* Main Flexbox Container */
+            .id-time-button-container {
+                justify-content: center;
+                padding: 5px;
+                gap: 10px;
+            }
+
+            /* Left Section: Logo & Navigation */
+            .logo-nav-container {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            /* Middle Section: ID & Time */
+            .id-time-container {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            /* Right Section: Account & Logout */
+            .button-container {
+                justify-content: center;
+                flex-wrap: wrap;
+                width: 100%;
+            }
+
+            /* Buttons should wrap horizontally */
+            .back-home-button, 
+            .activity-button, 
+            .controller-button,
+            .id-connect-box, 
+            .time-box {
+                flex: 1 1 auto;
+                padding: 8px;
+                font-size: 12px;
+                min-width: 80px;
+                height: 35px;
+            }
+
+            /* Make Logo Smaller */
+            .logo {
+                width: 80px;
+            }
+        }
+
+
+
+
+
+    </style>
+</head>
+   {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="message-container" id="messageBox">
+                <ul>
+                    {% for message in messages %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="buttons">
+                    <button class="ok-button" onclick="closeMessage()">OK</button>
+                </div>
+            </div>
+        {% endif %}
+    {% endwith %}
+    <!-- Main container for Logo, Navigation Buttons, ID & Time, and Account/Logout -->
+    <div class="id-time-button-container">
+            
+        <!-- Left Section: Logo & Navigation Buttons -->
+        <div class="logo-nav-container">
+            <img src="/static/logo.png" alt="Logo" class="logo">  <!-- Change path if needed -->
+            
+            <button class="back-home-button" onclick="window.location.href='/main';">Back to Home</button>
+            <button class="activity-button" onclick="window.location.href='/activity';">Activity</button>
+            <button class="controller-button" onclick="window.open('/controller', '_blank');">Controller</button>
+            <!-- <button class="error-log-button" onclick="window.location.href='/errorlog';">Error Log</button> -->
+        </div>
+
+        <!-- Middle Section: ID Connect & Time Container -->
+        <div class="id-time-container">
+            <div class="id-connect-box">
+                <strong>Market Data:</strong> <span id="id-connect-value">Loading...</span>
+            </div>
+            <div class="time-box" id="local-time">Local Time: Loading...</div>
+            <div class="time-box" id="time"></div>
+        </div>
+        
+            
+    </div>
+<!-- Container for Live Market Data and Live Positions (Two-Part Section) -->
+<div class="data-sections-container">
+        
+    <!-- Live Market Data Section (Left Side) -->
+    <div id="market-data-section" class="data-section">
+        <h2>Live Market Data</h2>
+        <table id="market-data-table">
+            <thead>
+                <tr>
+                    <th>Symbol</th>
+                    <th>Bid</th>
+                    <th>Ask</th>
+                    <th>Timestamp</th>
+                    <th>Notice Day</th>
+                </tr>
+            </thead>
+            <tbody id="market-data">
+                <!-- Market data rows will be dynamically inserted here -->
+            </tbody>
+        </table>
+    </div>
+
+    <div class="saved_orders_details">
+        <h1>Saved Orders</h1>
+        <table id="orders-table">
+            <thead>
+                <tr>
+                    <!-- <th>ID</th> -->
+                    <th>Symbol</th>
+                    <th>Action</th>
+                    <th>Quantity</th>
+                    <th>Order Type</th>
+                    <th>Limit Price</th>
+                    <th>Action Button</th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Dynamic rows will be inserted here -->
+            </tbody>
+        </table>
+        <p class="no-data" style="display: none;">No saved orders found.</p>
+    </div>
+</div>
+
+<!-- Main Container for Layout -->
+<div class="page-wrapper">
+    <!-- Trading Order Form Section (Right Side) -->
+    <div class="container">
+        <h1>Trading Panel</h1>
+        <!-- Display Flash Messages -->
+        
+        <form action="/place_order" method="post">
+            <div class="form-group">
+                <label for="action">Action</label>
+                <select id="action" name="action" class="select-box">
+                    <option value="BUY">Buy</option>
+                    <option value="SELL">Sell</option>
+                </select>
+            </div>
+    
+            <div class="form-group">
+                <label for="symbolname">Symbol Name</label>
+                <select id="symbolname" name="symbolname" class="select-box">
+                    <option value="ZN">ZN-(10 Years)</option>
+                    <option value="ZT">ZT-(2 Years)</option>
+                    <option value="ZB">ZB-(30 Years)</option>
+                    <option value="ZF">ZF-(5 Years)</option>
+                </select>
+            </div>
+    
+            <div class="form-group">
+                <label for="expirymonth">Expiry Month</label>
+                <select id="expirymonth" name="expirymonth" class="select-box">
+                    <option value="09">SEP</option>
+                    <option value="12">DEC</option>
+                    <option value="03">MAR</option>
+                </select>
+            </div>
+    
+            <div class="form-group">
+                <label for="qty">Quantity</label>
+                <input type="number" id="qty" name="qty" min="1" value="1" required placeholder="Enter Quantity" class="input-box" {% if user_role == 'view-only' %} disabled {% endif %}>
+                <span id="max-qty-msg" class="max-qty-msg"></span> <!-- Display max quantity here -->
+            </div>
+    
+            <div class="form-group">
+                <label for="orderType">Order Type</label>
+                <select id="orderType" name="orderType" class="select-box">
+                    <option value="LIMIT">LIMIT</option>
+                    <option value="STOP-LIMIT">STOP-LIMIT</option>
+                    <option value="BRACKETORDER">BRACKET-ORDER</option>
+                    <option value="MKT">MARKET</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="timeInForce">Time in Force</label>
+                <div class="checkbox-container">
+                    <div>
+                        <input type="checkbox" id="gtc" name="gtc" value="gtc">
+                        <label for="gtc">GTC</label>
+                    </div>
+                    <div>
+                        <input type="checkbox" id="gtd" name="gtd" value="gtd">
+                        <label for="gtd">GTD</label>
+                    </div>
+    
+                    <div>
+                        <input type="checkbox" id="rth" name="rth" value="rth">
+                        <label for="rth">RTH</label>
+                    </div>
+                </div>
+                <div class="calendar-container" id="calendar-container">
+                    <label for="date-time">Select Date and Time:</label>
+                    <input type="datetime-local" id="date-time" name="date-time">
+                </div>
+            </div>
+    
+            <!-- Hidden inputs for Time in Force and GTD Datetime -->
+            <input type="hidden" id="timeInForce" name="time_in_force" />
+            <input type="hidden" id="gtd_datetime" name="gtd_datetime" />
+    
+            <!-- Additional fields for BRACKETORDER -->
+            <div id="bracket-order-container" style="display: none;">
+                <!-- <div class="form-group">
+                    <label for="subOrderType">Sub Order Type(Bracket order)</label>
+                    <select id="subOrderType" name="subOrderType" class="select-box">
+                        <option value="LIMIT">LIMIT</option>
+                        <option value="MKT">MARKET</option>
+                    </select>
+                </div> -->
+                
+                <div class="form-group">
+                    <label for="takeProfitPrice">Take Profit Price</label>
+                    <input type="text" id="takeProfitPrice" name="takeProfitPrice" class="input-box" placeholder="Enter Take Profit Price">
+                </div>
+    
+                <div class="form-group">
+                    <label for="stopLossPrice">Stop Loss Price</label>
+                    <input type="text" id="stopLossPrice" name="stopLossPrice" class="input-box" placeholder="Enter Stop Loss Price">
+                </div>
+            </div>
+    
+            <!-- Enter Price Section with Bid/Ask Selection -->
+            <div class="form-group" id="enter-price-container">
+                <label for="enter-price">Enter Limit Price</label>
+                <div id="enter-price" class="custom-dropdown">
+                    <input type="text" id="price-input" name="enter-price" readonly placeholder="Select Limit Price" class="input-box">
+                    <div id="price-dropdown" class="dropdown-table" style="display: none; position: absolute; background: white; border: 1px solid #ccc; width: 100%;">
+                        <table id="price-table" style="width: 100%; text-align: center;">
+                            <thead>
+                                <tr>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Table rows will be dynamically populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+    
+            <!-- Stop Limit Price Section -->
+            <div class="form-group" id="stop-limit-price-container" style="display: none;">
+                <label for="stop-limit-price">Enter Stop Limit Price</label>
+                <div class="custom-dropdown">
+                    <input type="text" id="stop-limit-price" name="stop-limit-price" readonly placeholder="Select Stop Limit Price" class="input-box">
+                    <div id="stop-limit-price-dropdown" class="dropdown-table" style="display: none; position: absolute; background: white; border: 1px solid #ccc; width: 100%;">
+                        <table id="stop-limit-price-table" style="width: 100%; text-align: center;">
+                            <thead>
+                                <tr>
+                                    <th>Price</th>
+                                    <th>Qty</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Rows will be dynamically added here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button type="submit" name="submit_action" value="place" style="background-color: #c879d8;" {% if user_role == 'view-only' %} disabled {% endif %}>Place Order</button>
+                <button type="save" name="submit_action" value="save" style="background-color: #ecc171;" {% if user_role == 'view-only' %} disabled {% endif %}>Save</button>
+                <button type="reset" style="background-color: #877ceb;" {% if user_role == 'view-only' %} disabled {% endif %}>Reset Price</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Embedded Candlestick Chart -->
+    <div class="chart-container">
+        <h1>Live Candlestick Chart</h1>
+        <iframe src="/candlestick/" width="100%" height="750px" style="border: none; border-radius: 10px;"></iframe>
+    </div>
+</div>
+<!-- Live Positions Section -->
+<div class="section" id="positions-section">
+    <h2>Live Positions</h2>
+    <table class="data-table" id="positions-data" style="display:none;">
+        <thead>
+            <tr>
+                <th>Symbol</th>
+                <th>Expiry</th>
+                <th>Position</th>
+                <th>Qty</th>
+                <th>Avg Price</th>
+            </tr>
+        </thead>
+        <tbody id="positions-tbody"></tbody>
+    </table>
+</div>
+
+    <script>
+        // // this is for saved order details 
+        function fetchSavedOrders() {
+            fetch('/save_orders')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.querySelector('#orders-table tbody');
+                    const noDataMessage = document.querySelector('.no-data');
+                    tableBody.innerHTML = '';
+
+                    if (data.length > 0) {
+                        noDataMessage.style.display = 'none';
+                        data.forEach(order => {
+                            const row = document.createElement('tr');
+
+                            // Decide row color and button class based on action
+                            const rowColor = order.action === 'BUY' ? 'green-row' : 'red-row';
+                            const btnClass = order.action === 'BUY' ? 'btn-buy' : 'btn-sell';
+
+                            row.classList.add(rowColor);
+                            row.innerHTML = `
+                                <td>${order.symbol}</td>
+                                <td>${order.action}</td>
+                                <td>${order.quantity}</td>
+                                <td>${order.ordertype}</td>
+                                <td>${order.limitprice ?? ''}</td>
+                                <td>
+                                    <button class="place-order-btn ${btnClass}" data-id="${order.id}">Place Order</button>
+                                    <button class="delete-order-btn" data-id="${order.id}">Delete Order</button>
+                                </td>
+                            `;
+                            tableBody.appendChild(row);
+                        });
+                    } else {
+                        noDataMessage.style.display = 'block';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching saved orders:', error);
+                });
+        }
+
+        // // Fetch market data every 2 seconds
+        setInterval(fetchSavedOrders, 2000);
+
+
+        // Event delegation to handle dynamic buttons
+        document.addEventListener('click', function (event) {
+            if (event.target.classList.contains('place-order-btn')) {
+                const orderId = event.target.getAttribute('data-id');
+                fetch('/save_order_place', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ id: orderId }),
+                })
+                .then(response => response.json())
+                .then(data => alert(data.message))
+                .catch(err => console.error('Place order error:', err));
+            }
+
+            if (event.target.classList.contains('delete-order-btn')) {
+                const orderId = event.target.getAttribute('data-id');
+                fetch('/save_order_delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ id: orderId }),
+                })
+                .then(response => response.json())
+                .then(data => {
+                    alert(data.message);
+                    fetchSavedOrders();  // Refresh table
+                })
+                .catch(err => console.error('Delete order error:', err));
+            }
+        });
+
+
+        // this is for stop limit price container  
+        document.addEventListener("DOMContentLoaded", function () {
+            const orderType = document.getElementById("orderType");
+            const stopLimitPriceContainer = document.getElementById("stop-limit-price-container");
+
+            // Function to update visibility based on order type
+            function updatePriceVisibility() {
+                console.log("Order type changed:", orderType.value); // Debugging log
+                if (orderType.value === "STOP-LIMIT") {
+                    stopLimitPriceContainer.style.display = "block"; // Show Stop Limit Price input
+                } else {
+                    stopLimitPriceContainer.style.display = "none"; // Hide when not selected
+                }
+            }
+
+            // Event listener for order type change
+            orderType.addEventListener("change", updatePriceVisibility);
+
+            // Initial check on page load
+            updatePriceVisibility();
+        });
+                
+         // Function to fetch the max quantity based on the selected symbol
+         // Function to fetch the max quantity based on the selected symbol
+        function fetchMaxQuantities() {
+            fetch('/get_max_quantity')
+                .then(response => response.json())
+                .then(data => {
+                    const symbolQtyList = data.max_quantity;
+                    const symbolSelect = document.getElementById('symbolname');
+                    const qtyInput = document.getElementById('qty');
+                    const maxQtyMsg = document.getElementById('max-qty-msg');  // Get the element where you show the max qty message
+
+                    // Create a mapping from symbol to max_qty
+                    const symbolMaxQtyMap = {};
+                    symbolQtyList.forEach(item => {
+                        symbolMaxQtyMap[item.symbol] = item.max_qty;
+                    });
+
+                    // Function to update the max qty based on selected symbol
+                    function updateMaxQty() {
+                        const selectedSymbol = symbolSelect.value;
+                        const maxQty = symbolMaxQtyMap[selectedSymbol] || 1;  // Default to 1 if not found
+                        qtyInput.max = maxQty;  // Set max attribute for the input
+                        qtyInput.min = 1;       // Set min attribute for the input
+                        qtyInput.value = Math.max(1, qtyInput.value);  // Ensure value is at least 1
+
+                        // Reset any error message
+                        maxQtyMsg.textContent = '';
+                    }
+
+                    // Function to check if entered quantity is greater than the max
+                    function checkQty() {
+                        const enteredQty = parseInt(qtyInput.value, 10);
+                        const maxQty = parseInt(qtyInput.max, 10);
+
+                        if (enteredQty > maxQty) {
+                            maxQtyMsg.textContent = `Max quantity for this symbol is ${maxQty}.`;  // Display message
+                            maxQtyMsg.style.color = 'red';  // Optional: Change message color to red
+                        } else if (enteredQty < 1) {
+                            qtyInput.value = 1;  // Force the value to be at least 1
+                            maxQtyMsg.textContent = 'Minimum quantity is 1.';  // Display message
+                            maxQtyMsg.style.color = 'red';  // Optional: Change message color to red
+                        } else {
+                            maxQtyMsg.textContent = '';  // Clear message if qty is valid
+                        }
+                    }
+
+                    // Event listener to update max qty on symbol change
+                    symbolSelect.addEventListener('change', updateMaxQty);
+
+                    // Event listener to check qty on input change
+                    qtyInput.addEventListener('input', checkQty);
+
+                    // Initialize qty field and check on page load
+                    updateMaxQty();
+                    checkQty();
+                })
+                .catch(error => {
+                    console.error('Error fetching max quantities:', error);
+                });
+        }
+
+        // Call the function to initialize the max quantity data
+        fetchMaxQuantities();
+
+        // Call the function to fetch and set max quantities on page load
+        document.addEventListener('DOMContentLoaded', fetchMaxQuantities);
+
+        // Pop up for order  confirmation
+        document.addEventListener("DOMContentLoaded", function () {
+            const orderTypeSelect = document.getElementById("orderType");
+            const submitButton = document.querySelector("button[type='submit']");
+            const form = document.querySelector("form");
+
+            submitButton.addEventListener("click", function (event) {
+                event.preventDefault(); // Prevent form submission until confirmed
+
+                let selectedValue = orderTypeSelect.value;
+
+                // Replace selectedValue based on conditions
+                if (selectedValue === "MKT") {
+                    selectedValue = "MARKET";
+                } else if (selectedValue === "BRACKETORDER") {
+                    selectedValue = "BRACKET-ORDER";
+                }
+
+                // Use SweetAlert2 for custom confirmation
+                Swal.fire({
+                    title: `Order Type: ${selectedValue}`,
+                    icon: null, // No icon
+                    showCancelButton: true,
+                    confirmButtonText: 'Confirm',
+                    cancelButtonText: 'Cancel',
+                    customClass: {
+                        popup: 'small-popup', // Add a custom class for smaller size
+                        title: 'swal2-title-no-bold', // Add a custom class for the title
+                    },
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // If confirmed, submit the form
+                        form.submit();
+                    }
+                });
+            });
+        });
+                                    
+
+
+        
+        // Update the visibility of the price section based on the order type
+        $('#orderType').change(function() {
+            var orderType = $(this).val();
+            if (orderType === 'LIMIT' || orderType === 'STOP-LIMIT') {
+                $('#price-section').removeClass('hidden-price');
+            } else {
+                $('#price-section').addClass('hidden-price');
+            }
+        });
+
+        // Initial check on page load to hide or show the price section based on the default selected order type
+        $(document).ready(function() {
+            var initialOrderType = $('#orderType').val();
+            if (initialOrderType === 'LIMIT' || initialOrderType === 'STOP-LIMIT') {
+                $('#price-section').removeClass('hidden-price');
+            } else {
+                $('#price-section').addClass('hidden-price');
+            }
+        });
+        $(document).ready(function() {
+            $('#calendar-container').hide(); // Initially hide the calendar container
+
+        // Handle the GTC and GTD checkboxes
+        $('#gtc').change(function() {
+            if ($(this).prop('checked')) {
+                $('#timeInForce').val('gtc');
+            } else {
+                $('#timeInForce').val('');
+            }
+        });
+
+        $('#gtd').change(function() {
+            if ($(this).prop('checked')) {
+                $('#timeInForce').val('gtd');
+                $('#calendar-container').show(); // Show the date-time picker
+            } else {
+                $('#timeInForce').val('');
+                $('#calendar-container').hide(); // Hide the date-time picker
+            }
+        });
+        // Handle the RTH checkbox
+        $('#rth').change(function() {
+            if ($(this).prop('checked')) {
+                $('#timeInForce').val('rth');
+            } else {
+                $('#timeInForce').val('');
+            }
+        });
+
+        $('#date-time').change(function() {
+            const gtdDatetime = $(this).val();
+            if (gtdDatetime) {
+                $('#gtd_datetime').val(gtdDatetime);
+            }
+        });
+        // Before submitting the form, check the values in the hidden fields
+        $('form').submit(function(event) {
+            // Debugging: log the hidden field values to the console
+            console.log('Time in Force:', $('#timeInForce').val());
+            console.log('GTD Datetime:', $('#gtd_datetime').val());
+        });
+
+        // <!-- JavaScript to toggle visibility based on order type -->
+        document.getElementById('orderType').addEventListener('change', function() {
+            const orderType = this.value;
+            const bracketOrderContainer = document.getElementById('bracket-order-container');
+            
+            if (orderType === 'BRACKETORDER') {
+                bracketOrderContainer.style.display = 'block';
+            } else {
+                bracketOrderContainer.style.display = 'none';
+            }
+        });
+
+            
+        // Fetch market data from server
+        function fetchMarketData() {
+            fetch('/market_data')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('market-data');
+                    const priceSelector = document.getElementById('enter-price');
+                    
+                    tableBody.innerHTML = ''; // Clear existing data
+
+                    const symbolOrder = ['ZN', 'ZT', 'ZB', 'ZF'];
+
+                    // Loop through custom symbol order
+                    symbolOrder.forEach(symbol => {
+                        if (data[symbol]) {
+                            const row = document.createElement('tr');
+                            const bid = data[symbol].bid || 'N/A';
+                            const ask = data[symbol].ask || 'N/A';
+                            const expiry = data[symbol].Expiry || 'N/A';
+                            const datetime = data[symbol].datetime || 'N/A';
+
+                            row.innerHTML = `
+                                <td>${symbol}</td>
+                                <td>${bid}</td>
+                                <td>${ask}</td>
+                                <td>${datetime}</td>
+                                <td>${expiry}</td>
+                            `;
+                            tableBody.appendChild(row);
+
+                            const selectedSymbol = document.getElementById('symbolname').value;
+
+                        }
+                    });
+                })
+                .catch(error => console.error('Error fetching market data:', error));
+        }
+        // // Fetch market data every 2 seconds
+        setInterval(fetchMarketData, 2000);
+
+        // // // Initial fetch to populate data immediately
+    
+        // Update the price selector when symbol changes
+        $('#symbolname').change(function() {
+            event.preventDefault(); 
+            fetchMarketData();
+        });
+
+        // // Initial market data fetch
+        fetchMarketData();
+    });
+
+        // Dynamically change button color based on action selection (BUY/SELL)
+        $(document).ready(function() {
+        // Set initial button and container color on page load
+        var initialAction = $('#action').val();
+        var orderButton = $('button[type="submit"]'); // Get the 'Place Order' button
+        var panelContainer = $('.container'); // Get the trading panel container
+        
+        if (initialAction === 'BUY') {
+            orderButton.css('background-color', '#4CAF50'); // Green for BUY
+            panelContainer.css('border-color', '#4CAF50'); // Set the border color to green for BUY
+            panelContainer.css('background-color', '#e8f9e8'); // Optional: background color for BUY
+        } else if (initialAction === 'SELL') {
+            orderButton.css('background-color', '#f44336'); // Red for SELL
+            panelContainer.css('border-color', '#f44336'); // Set the border color to red for SELL
+            panelContainer.css('background-color', '#fbe6e6'); // Optional: background color for SELL
+        }
+      
+
+        // Dynamically change button color based on action selection (BUY/SELL)
+        $('#action').change(function() {
+            var action = $(this).val();
+            
+            if (action === 'BUY') {
+                orderButton.css('background-color', '#4CAF50'); // Green color for BUY
+                panelContainer.css('border-color', '#4CAF50'); // Set border color to green for BUY
+                panelContainer.css('background-color', '#e8f9e8'); // Set background color for BUY
+                 
+                //  // Change table color for BUY
+                // $('.data-table th').css('background-color', '#e8f9e8'); // Custom background for table for BUY
+
+            } else if (action === 'SELL') {
+                orderButton.css('background-color', '#f44336'); // Red color for SELL
+                panelContainer.css('border-color', '#f44336'); // Set border color to red for SELL
+                panelContainer.css('background-color', '#fbe6e6'); // Set background color for SELL
+
+                // // Change table color for sell
+                // $('.data-table th').css('background-color', '#fbe6e6'); // Custom background for table for BUY
+            }
+            
+        });
+        // fetch the id connect and diconnect
+        function fetchIDConnect() {
+            fetch('/get_id_connect')  // Flask route to get the ID Connect value
+                .then(response => response.json())
+                .then(data => {
+                    const idConnectValue = document.querySelector('#id-connect-value');
+                    let value = data.idConnect;  // Get the value from the response
+                    
+                    // Directly display the original value from the response
+                    idConnectValue.textContent = value;
+
+                    // Change the color based on the value
+                    if (value === "Live") {
+                        idConnectValue.style.color = "green";  // Set text color to green if live
+                    } else if (value === "Delayed") {
+                        idConnectValue.style.color = "red";  // Set text color to red if delayed
+                    } else {
+                        idConnectValue.style.color = "black";  // Default color if it's something else
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching ID Connect:', error);
+                    const idConnectValue = document.querySelector('#id-connect-value');
+                    idConnectValue.textContent = 'Error fetching data';
+                    idConnectValue.style.color = 'black';  // Set the color to black in case of error
+                });
+        }
+
+
+        // Call the function to fetch the value every 5 seconds (5000 ms)
+        setInterval(fetchIDConnect, 5000);
+        // Call the function to fetch the value
+        fetchIDConnect();
+        // for live time update     
+        function updateTime() {
+            const currentTime = new Date();
+
+            // Create a DateTimeFormat object with the IST timezone
+            const formatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+                timeZone: 'Asia/Kolkata'  // Set the time zone to Indian Standard Time (IST)
+            });
+
+            // Format the current time in IST
+            const timeString = `IST Time: ${formatter.format(currentTime)}`;
+            
+            document.getElementById("time").textContent = timeString;
+        }
+
+        // Update the time every second
+        setInterval(updateTime, 1000);
+
+        // Initialize the time on page load
+        updateTime();
+
+        // Function to fetch the local time from the backend
+        function fetchLocalTime() {
+            fetch('/livedatetime')
+                .then(response => response.json())
+                .then(data => {
+                    const localTime = data.local_time; // Get the local time from the backend response
+                    document.getElementById('local-time').textContent = `Dubai Time: ${localTime}`;
+                })
+                .catch(error => {
+                    console.error('Error fetching local time:', error);
+                    document.getElementById('local-time').textContent = 'Dubai Time: Error fetching data';
+                });
+        }
+
+        // Update the time every second
+        setInterval(fetchLocalTime, 1000); // Call fetchLocalTime() every second
+
+        // Initialize the time on page load
+        fetchLocalTime();  // Immediately fetch the time when the page loads
+
+
+        // Fetch and display positions data
+        function fetchPositions() {
+            $.getJSON('/live_positions', function(data) {
+                console.log('Data received:', data); 
+                if (data.length > 0) {
+                    $('#positions-data').show();
+                    // Empty the positions table body before adding new rows
+                    $('#positions-tbody').empty();
+
+                    // Create an object to track unique positions
+                    const uniquePositions = {};
+
+                    // Array of month abbreviations
+                    const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+                    // Loop through the data and add only unique positions to the table
+                    data.forEach(function(position) {
+                        // Check if Qty is 0, if so skip this position
+                        if (position.Qty === 0) {
+                            return; // Skip the rest of the loop iteration
+                        }
+
+                        const key = position.Symbol + position.Expiry; // Combine Symbol and Expiry to create a unique key
+                        if (!uniquePositions[key]) {  // If the position is not already added
+                            uniquePositions[key] = true;  // Mark this position as added
+                            
+                            // Format the Expiry date (assuming it's in YYYYMMDD format)
+                            const expiryDateStr = position.Expiry.toString();
+                            const year = expiryDateStr.substring(0, 4);
+                            const month = expiryDateStr.substring(4, 6);
+                            const day = expiryDateStr.substring(6, 8);
+
+                            // Format the date as '20 MAR 25'
+                            const formattedExpiry = `${day} ${monthNames[parseInt(month, 10) - 1]} ${year.substring(2, 4)}`;
+                            
+                            // Determine color for "Position" text
+                            let positionText = position.Position;
+                            if (positionText.toLowerCase() === 'short') {
+                                positionText = `<span style="color: red;">${positionText}</span>`; // Short in red
+                            } else if (positionText.toLowerCase() === 'long') {
+                                positionText = `<span style="color: green;">${positionText}</span>`; // Long in green
+                            }
+                            
+                            $('#positions-tbody').append(`
+                                <tr>
+                                    <td>${position.Symbol}</td>
+                                    <td>${formattedExpiry}</td>
+                                    <td>${positionText}</td>
+                                    <td>${Math.abs(position.Qty)}</td>
+                                    <td>${position.Avg_Cost}</td>
+                                </tr>
+                            `);
+                        }
+                    });
+                }
+            }).fail(function() {
+                console.error('Error loading Positions data.');
+            });
+        }
+        // Start fetching PnL and positions data every 5 seconds on page load
+        $(document).ready(function() {
+            fetchPositions();  // Fetch the Positions data once when page loads
+            setInterval(fetchPositions, 5000);  // Fetch Positions every 5 seconds
+        });
+
+        // Function to fetch and update market depth data
+       // Function to fetch and update market depth data
+        function updateMarketDepth(symbolFilter = 'ZN') {
+            fetch('/get_market_depth')
+                .then(response => response.json())
+                .then(data => {
+                    // Select price dropdown elements
+                    const priceDropdown = document.getElementById('price-dropdown');
+                    const priceTable = document.getElementById('price-table').getElementsByTagName('tbody')[0];
+
+                    // Select stop-limit price dropdown elements
+                    const stopLimitDropdown = document.getElementById('stop-limit-price-dropdown');
+                    const stopLimitTable = document.getElementById('stop-limit-price-table');
+
+                    // Clear existing table rows
+                    priceTable.innerHTML = '';
+                    stopLimitTable.innerHTML = '';
+
+                    // Filter data based on selected symbol
+                    let filteredData = data.filter(entry => entry.symbol === symbolFilter);
+
+                    // Extract and limit bid and ask data to the top 10
+                    const topBids = filteredData.filter(entry => entry.bid_price).slice(0, 10);  
+                    const topAsks = filteredData.filter(entry => entry.ask_price).slice(0, 10);
+
+                    // Reverse the bid prices to display them from highest to lowest
+                    const reversedBids = topBids.reverse();
+
+                    // Function to add rows to both price and stop-limit tables
+                    function addRow(table, price, qty, className, highlightIndex) {
+                        const row = document.createElement('tr');
+                        const priceCell = document.createElement('td');
+                        priceCell.textContent = price;
+                        const qtyCell = document.createElement('td');
+                        qtyCell.textContent = qty;
+                        row.classList.add(className);
+
+                        // Highlight specific rows
+                        if (highlightIndex) {
+                            row.style.backgroundColor = '#FFFFE0'; 
+                        }
+
+                        row.appendChild(priceCell);
+                        row.appendChild(qtyCell);
+                        table.appendChild(row);
+                    }
+
+                    // Add Bid Prices to both tables
+                    reversedBids.forEach((entry, index) => {
+                        addRow(priceTable, entry.bid_price, entry.bid_qty, 'bid', index === 9);
+                        addRow(stopLimitTable, entry.bid_price, entry.bid_qty, 'bid', index === 9);
+                    });
+
+                    // Add Ask Prices to both tables
+                    topAsks.forEach((entry, index) => {
+                        addRow(priceTable, entry.ask_price, entry.ask_qty, 'ask', index === 0);
+                        addRow(stopLimitTable, entry.ask_price, entry.ask_qty, 'ask', index === 0);
+                    });
+                })
+                .catch(error => console.error('Error fetching market depth data:', error));
+        }
+
+        // Function to enable price edit (for price-input and stop-limit-price)
+        function enablePriceEdit(inputFieldId, originalPrice) {
+            const priceInputField = document.getElementById(inputFieldId);
+            const editButton = document.createElement('button');
+            const cancelButton = document.createElement('button');
+
+            editButton.textContent = 'Save';
+            cancelButton.textContent = 'Cancel';
+
+            // Replace price input with editable field and buttons
+            priceInputField.readOnly = false;
+            priceInputField.value = originalPrice;
+            priceInputField.parentElement.appendChild(editButton);
+            priceInputField.parentElement.appendChild(cancelButton);
+
+            // Style the Cancel button (Red background)
+            cancelButton.style.backgroundColor = 'red';
+            cancelButton.style.color = 'white';
+            cancelButton.style.border = 'none';
+            cancelButton.style.padding = '5px 10px';
+            cancelButton.style.cursor = 'pointer';
+
+            // Style the Save button (Green background)
+            editButton.style.backgroundColor = 'green';
+            editButton.style.color = 'white';
+            editButton.style.border = 'none';
+            editButton.style.padding = '5px 10px';
+            editButton.style.cursor = 'pointer';
+
+            // Handle Save button click
+            editButton.addEventListener('click', function() {
+                const newPrice = priceInputField.value;
+                priceInputField.readOnly = true;  // Make input field non-editable
+                editButton.remove();  // Remove Save button
+                cancelButton.remove();  // Remove Cancel button
+
+                // Update the table rows and save the new price
+                updatePriceInTable(inputFieldId, newPrice);
+            });
+
+            // Handle Cancel button click
+            cancelButton.addEventListener('click', function() {
+                priceInputField.readOnly = true;
+                priceInputField.value = originalPrice;  // Revert to original price
+                editButton.remove();
+                cancelButton.remove();
+            });
+        }
+
+        // Function to update price in the table
+        function updatePriceInTable(inputFieldId, newPrice) {
+            const priceCells = document.querySelectorAll(`#price-table td:first-child, #stop-limit-price-table td:first-child`);
+            
+            priceCells.forEach(cell => {
+                if (cell.textContent === newPrice) {
+                    cell.textContent = newPrice; // Update the price in the table
+                }
+            });
+
+            // Optionally, update any backend or state with the new price
+            console.log(`Updated ${inputFieldId} price:`, newPrice);
+        }
+
+        // Show Enter Price dropdown when clicked
+        document.getElementById('price-input').addEventListener('click', function() {
+            const dropdown = document.getElementById('price-dropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Show Stop Limit Price dropdown when clicked
+        document.getElementById('stop-limit-price').addEventListener('click', function() {
+            const dropdown = document.getElementById('stop-limit-price-dropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', function(event) {
+            const priceDropdown = document.getElementById('price-dropdown');
+            const stopLimitDropdown = document.getElementById('stop-limit-price-dropdown');
+            const priceInput = document.getElementById('price-input');
+            const stopLimitInput = document.getElementById('stop-limit-price');
+
+            if (!priceInput.contains(event.target) && !priceDropdown.contains(event.target)) {
+                priceDropdown.style.display = 'none';
+            }
+
+            if (!stopLimitInput.contains(event.target) && !stopLimitDropdown.contains(event.target)) {
+                stopLimitDropdown.style.display = 'none';
+            }
+        });
+
+        // Select a price from the dropdown table for Enter Price
+        document.getElementById('price-table').addEventListener('click', function(event) {
+            if (event.target.tagName.toLowerCase() === 'td') {
+                const price = event.target.parentElement.cells[0].textContent;
+                document.getElementById('price-input').value = price;
+                document.getElementById('price-dropdown').style.display = 'none';
+
+                // Make the input editable
+                enablePriceEdit('price-input', price);
+            }
+        });
+
+        // Select a price from the dropdown table for Stop Limit Price
+        document.getElementById('stop-limit-price-table').addEventListener('click', function(event) {
+            if (event.target.tagName.toLowerCase() === 'td') {
+                const stop_price = event.target.parentElement.cells[0].textContent;
+                document.getElementById('stop-limit-price').value = stop_price;
+                document.getElementById('stop-limit-price-dropdown').style.display = 'none';
+
+                // Make the stop-limit price editable
+                enablePriceEdit('stop-limit-price', stop_price);
+            }
+        });
+
+        // Update market depth every 5 seconds
+        setInterval(() => {
+            const selectedSymbol = document.getElementById('symbolname').value;
+            updateMarketDepth(selectedSymbol);
+        }, 5000);
+
+        // Initial load based on default selection
+        document.getElementById('symbolname').addEventListener('change', function() {
+            const selectedSymbol = this.value;
+            updateMarketDepth(selectedSymbol);
+        });
+
+        // Initial load
+        updateMarketDepth();
+
+
+
+
+    });
+
+    // Handle the reset button click event
+    $(document).ready(function() {
+        // Handle the reset button click event
+        document.querySelector('button[type="reset"]').addEventListener('click', function(event) {
+            event.preventDefault();  // Prevent the default reset behavior of the form
+            
+            // Manually reset the "Enter Price" input value
+            const enterPriceInput = document.getElementById('price-input');  // Get the input element for Enter Price
+            enterPriceInput.value = "";  // Clear any selected value in the "Enter Price" field
+            
+            // Manually reset the "Stop Limit Price" input value
+            const stopLimitPriceInput = document.getElementById('stop-limit-price');  // Get the input element for Stop Limit Price
+            stopLimitPriceInput.value = "";  // Clear any selected value in the "Stop Limit Price" field
+        });
+    });
+
+    topBids.forEach(entry => {
+        const option = document.createElement('option');
+        option.value = entry.bid_price;
+        option.text = `${entry.bid_price}    ${entry.bid_qty}`;
+        option.classList.add('bid-price');  // Add a class for bid prices
+        priceSelector.appendChild(option);
+    });
+
+    topAsks.forEach(entry => {
+        const option = document.createElement('option');
+        option.value = entry.ask_price;
+        option.text = `${entry.ask_price}    ${entry.ask_qty}`;
+        option.classList.add('ask-price');  // Add a class for ask prices
+        priceSelector.appendChild(option);
+    });
+
+    
+    // Function to close the message box
+    function closeMessage() {
+        var messageBox = document.getElementById('messageBox');
+        messageBox.style.display = 'none';
+        }
+
+    
+    </script>
+
+</body>
+</html>

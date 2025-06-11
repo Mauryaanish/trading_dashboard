@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P&L Report</title>
+    <style>
+        /* Style for the Back to Home button */
+        .back-to-home-button {
+            display: flex;
+            position: fixed;
+            top: 10px;        /* 20px from the top of the page */
+            left: 1px;      /* 20px from the right of the page */
+            background-color: #5195df; /* Blue background color */
+            color: white;     /* White text color */
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-to-home-button:hover {
+            background-color: #0056b3; /* Darker blue on hover */
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        /* Styling for the Header (H1) */
+        h1 {
+            text-align: center;
+            color: #4CAF50; /* Green color */
+            margin-top: 50px;
+            font-size: 3em;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* Container for the content */
+        .content-container {
+            text-align: center;
+            padding: 20px;
+        }
+        .dropdown-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        /* Styling for the dropdown menu */
+        select {
+            padding: 10px 20px;
+            font-size: 16px;
+            margin: 20px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        select:hover {
+            border-color: #007bff;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+        }
+        /* Style for the ID Connect div */
+        #id-connect {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: rgb(173, 213, 231); /* Light blue background */
+            padding: 5px 10px;
+            border: 1px solid #ccc; /* Border color */
+            border-radius: 5px; /* Rounded corners */
+            font-size: 16px; /* Text size */
+            z-index: 1000; /* Make sure it's on top of other elements */
+        }
+
+        #id-connect strong {
+            font-weight: bold;
+        }
+
+        #id-connect #id-connect-value {
+            font-weight: normal;
+        }
+
+        /* For live DateTime */
+        body {
+        font-family: Arial, sans-serif;
+        padding-left: 20px; /* Add padding to the left */
+        margin-top: 10px;   /* Adjust the top margin to 10px */
+
+        }
+        #time {
+        position: absolute;
+        top: 10px;          /* Distance from the top of the page */
+        right: 10px;        /* Distance from the right side of the page */
+        background-color: rgb(173, 213, 231); /* Light blue background */
+        padding: 5px 10px;
+        border: 1px solid #ccc; /* Border color */
+        border-radius: 5px; /* Rounded corners */
+        font-size: 16px; /* Text size */
+        z-index: 1000; /* Ensure it stays on top of other elements */
+        }
+        
+        #local-time {
+        position: center;
+        top: 10px;          /* Distance from the top of the page */
+        right: 10px;        /* Distance from the right side of the page */
+        background-color:  rgb(173, 213, 231); /* Darker background color */
+        padding: 5px 10px;
+        border: 1px solid #ccc; /* Border color */
+        border-radius: 5px; /* Rounded corners */
+        font-size: 16px; /* Larger text size */
+        z-index: 1000; /* Ensure it stays on top of other elements */
+        }
+
+
+    </style>
+</head>
+<body>
+    <!-- Display ID Connect in the top-left corner -->
+    <!-- <div id="id-connect">
+        <strong>Market Data:</strong> <span id="id-connect-value">Loading...</span>
+    </div> -->
+    <!-- Local Time Display -->
+    <!-- <div id="local-time">Local Time: Loading...</div>
+
+    <div id="time"></div> -->
+
+    <h1>P&L Dashboard</h1>
+
+    <!-- Dropdown for selecting PDF -->
+    <div class="dropdown-container">
+        <label for="pdfSelect">Select Frequency: </label>
+        <select id="pdfSelect" onchange="updatePDF()">
+            <option value="MTD.pdf">MTD</option>
+            <option value="YTD.pdf">YTD</option>
+        </select>
+    </div>
+
+
+    <!-- Embed the PDF here -->
+    <embed id="pdfEmbed" src="{{ url_for('serve_pdf', filename='MTD.pdf') }}" type="application/pdf" width="1500" height="1000">
+
+    <!-- Back to Home Button at the top-right corner -->
+    <button class="back-to-home-button" onclick="window.location.href='/main';">Back to Home</button>
+
+    <script>
+        function updatePDF() {
+            var selectedPDF = document.getElementById("pdfSelect").value;
+            var pdfEmbed = document.getElementById("pdfEmbed");
+
+            // Update the source of the embed tag based on the selection
+            pdfEmbed.src = "{{ url_for('serve_pdf', filename='') }}" + selectedPDF;
+        }
+
+        // fetch the id connect and diconnect
+        function fetchIDConnect() {
+            fetch('/get_id_connect')  // Flask route to get the ID Connect value
+                .then(response => response.json())
+                .then(data => {
+                    const idConnectValue = document.querySelector('#id-connect-value');
+                    let value = data.idConnect;  // Get the value from the response
+                    
+                    // Directly display the original value from the response
+                    idConnectValue.textContent = value;
+
+                    // Change the color based on the value
+                    if (value === "Live") {
+                        idConnectValue.style.color = "green";  // Set text color to green if live
+                    } else if (value === "Delayed") {
+                        idConnectValue.style.color = "red";  // Set text color to red if delayed
+                    } else {
+                        idConnectValue.style.color = "black";  // Default color if it's something else
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching ID Connect:', error);
+                    const idConnectValue = document.querySelector('#id-connect-value');
+                    idConnectValue.textContent = 'Error fetching data';
+                    idConnectValue.style.color = 'black';  // Set the color to black in case of error
+                });
+        }
+
+
+            // Call the function to fetch the value every 5 seconds (5000 ms)
+            setInterval(fetchIDConnect, 5000);
+            // Call the function to fetch the value
+            fetchIDConnect();
+
+        // for live time update     
+        function updateTime() {
+            const currentTime = new Date();
+
+            // Create a DateTimeFormat object with the IST timezone
+            const formatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+                timeZone: 'Asia/Kolkata'  // Set the time zone to Indian Standard Time (IST)
+            });
+
+            // Format the current time in IST
+            const timeString = `IST Time: ${formatter.format(currentTime)}`;
+            
+            document.getElementById("time").textContent = timeString;
+        }
+
+        // Update the time every second
+        setInterval(updateTime, 1000);
+
+        // Initialize the time on page load
+        updateTime();
+
+        // Function to fetch the local time from the backend
+        function fetchLocalTime() {
+            fetch('/livedatetime')
+                .then(response => response.json())
+                .then(data => {
+                    const localTime = data.local_time; // Get the local time from the backend response
+                    document.getElementById('local-time').textContent = `Dubai Time: ${localTime}`;
+                })
+                .catch(error => {
+                    console.error('Error fetching local time:', error);
+                    document.getElementById('local-time').textContent = 'Dubai Time: Error fetching data';
+                });
+        }
+
+        // Update the time every second
+        setInterval(fetchLocalTime, 1000); // Call fetchLocalTime() every second
+
+        // Initialize the time on page load
+        fetchLocalTime();  // Immediately fetch the time when the page loads
+    </script>
+
+</body>
+</html>

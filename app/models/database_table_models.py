@@ -1,0 +1,346 @@
+from flask_sqlalchemy import SQLAlchemy
+from flask_login import UserMixin
+from werkzeug.security import generate_password_hash, check_password_hash
+from sqlalchemy import inspect
+from datetime import datetime
+from sqlalchemy import Numeric
+from sqlalchemy import Column, String, Integer, DateTime, UniqueConstraint
+db = SQLAlchemy()
+
+def import_dubai_time():
+    return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+# User Model
+class User(db.Model, UserMixin):
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), unique=True, nullable=False)
+    email = db.Column(db.String(100), unique=True, nullable=False)
+    password_hash = db.Column(db.String(1000), nullable=False)  # Increased length
+    is_approved = db.Column(db.Boolean, default=False)  # Super admin approval
+    permissions = db.relationship('Permission', backref='user', lazy=True)
+    is_super_admin = db.Column(db.Boolean, default=False)
+
+    def set_password(self, password):
+        self.password_hash = generate_password_hash(password)
+
+    def check_password(self, password):
+        return check_password_hash(self.password_hash, password)
+
+
+# Strategy Model
+class Strategy(db.Model):
+    __tablename__ = 'strategy'
+    __table_args__ = {'extend_existing': True}
+    id = db.Column(db.Integer, primary_key=True)
+    strategy_id = db.Column(db.Integer, nullable=True)
+    strategy_name = db.Column(db.String(50), nullable=False)
+    instrument = db.Column(db.String(50), nullable=False)
+    execution_setting = db.Column(db.String(50), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)  # New Quantity Column
+    long_slippage = db.Column(db.Integer, nullable=False)
+    short_slippage = db.Column(db.Integer, nullable=False)
+    status = db.Column(db.Boolean, default=False)  # This flag marks the strategy as deleted
+    pid = db.Column(db.Integer, nullable=True)
+    start_time = db.Column(db.String(50), default=import_dubai_time())
+    end_time = db.Column(db.String(50))
+    user = db.Column(db.String(50), nullable=True)
+    backend_status = db.Column(db.Boolean, default=False)
+
+# MacroController Model
+class MacroController(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    instrument = db.Column(db.String(50), nullable=False)
+    max_quantity = db.Column(db.Integer, nullable=False)
+    status = db.Column(db.String(10), default='active')  # Added status field
+    timestamp = db.Column(db.String(50), default=import_dubai_time())  # Timestamp when added
+
+    def __init__(self, instrument, min_quantity, max_quantity, status='active'):
+        self.instrument = instrument
+        self.min_quantity = min_quantity
+        self.max_quantity = max_quantity
+        self.status = status  # Default to active
+
+# Order Details Model
+class OrderPlaceDetails(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, nullable=False)
+    symbol = db.Column(db.String(50), nullable=False)
+    action = db.Column(db.String(50), nullable=False)
+    ordertype = db.Column(db.String(50), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    limitprice = db.Column(db.String(50), nullable=True)
+    timeinForce = db.Column(db.String(50), nullable=True, default=None)
+    gtddatetime = db.Column(db.String(50), nullable=True, default=None)
+    orderref = db.Column(db.String(50), nullable=False)
+    order_time = db.Column(db.String(50), default=import_dubai_time())
+
+# Access Log Model
+class AccessLog(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    ip_address = db.Column(db.String(50), nullable=False)
+    timestamp = db.Column(db.String(50), default=import_dubai_time())
+
+    def __init__(self, ip_address):
+        self.ip_address = ip_address
+
+
+# Permission Model
+class Permission(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
+    view_only = db.Column(db.Boolean, default=False)  # View-only access
+    full_access = db.Column(db.Boolean, default=False)  # Full access
+
+# Restart Log Model
+class RestartLog(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    ip_address = db.Column(db.String(50), nullable=False)
+    user_name = db.Column(db.String(100), nullable=False)
+    restart_type = db.Column(db.String(100),  nullable=False)
+    timestamp = db.Column(db.String(100), nullable=False)
+
+
+
+# Error log
+class errorLog(db.Model):
+    # __tablename__ = 'error_log'
+    id = db.Column(db.Integer, primary_key=True)
+    current_datetime = db.Column(db.String(50), nullable=False)
+    error_code = db.Column(db.String(50), nullable=False)
+    massage = db.Column(db.String(500), nullable=False)
+
+
+# Order id table
+class OrderId(db.Model):
+   id = db.Column(db.Integer, primary_key=True)
+   client_id = db.Column(db.Integer, nullable=False)
+   order_id = db.Column(db.Integer, nullable=False)
+
+
+
+
+## Order Draft table 
+class SavedOrder(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    action = db.Column(db.String(10) , nullable=True)
+    symbolname = db.Column(db.String(10) , nullable=True)
+    expirymonth = db.Column(db.String(10) ,nullable=True)
+    qty = db.Column(db.Integer , nullable=True)
+    order_type = db.Column(db.String(20) , nullable=True)
+    enter_price = db.Column(db.String(20) , nullable=True)
+    stop_limit_price = db.Column(db.String(20) , nullable=True)
+    take_profit = db.Column(db.String(20) , nullable=True)
+    stop_loss = db.Column(db.String(20) , nullable=True)
+    time_in_force = db.Column(db.String(20) , nullable = True)
+    gtd_datetime = db.Column(db.String(40), nullable=True)
+    save_order_time = db.Column(db.String(50), nullable = True)
+    save_active_order = db.Column(db.Boolean, default=False)
+    order_place_delete_time = db.Column(db.String(50), nullable=True)
+
+
+# order Details table
+class orderDetails(db.Model):
+    __tablename__ = 'orderDetails'
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, nullable=False)
+    symbol = db.Column(db.String(50), nullable=False)
+    action = db.Column(db.String(50), nullable=False)
+    ordertype = db.Column(db.String(50), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    limitprice = db.Column(db.String(50), nullable=True)
+    timeinForce = db.Column(db.String(50), nullable=True, default=None)
+    gtddatetime = db.Column(db.String(50), nullable=True, default=None)
+    orderref = db.Column(db.String(50), nullable=False)
+    order_time = db.Column(db.String(50), nullable=True)
+    ibker_submit_status = db.Column(db.String(50), nullable=True)
+    executed_id = db.Column(db.String(50), nullable=True)
+    executed_price = db.Column(db.String(50), nullable=True)
+    executed_order_time = db.Column(db.String(50), nullable=True)  # This is the column you're inserting into
+    executed_order_reference = db.Column(db.String(50), nullable=True)
+    executed_order_status = db.Column(db.String(50), nullable=False)
+
+
+
+# Algo Order Log Book
+class AlgoOrderLogBook(db.Model):
+    __tablename__ = 'algo_order_log_book'
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.String)
+    strategy_name = db.Column(db.String)
+    instrument = db.Column(db.String)
+    order_quantity = db.Column(db.Integer)
+    order_price = db.Column(db.Float)
+    order_time = db.Column(db.DateTime)
+    value_updated = db.Column(db.Boolean, default=False)
+    ibkr_status = db.Column(db.String, nullable=True)
+    ibkr_order_quantity = db.Column(db.Integer, nullable=True)
+    ibkr_avg_price = db.Column(db.Float, nullable=True)
+    ibkr_exec_id = db.Column(db.String,  nullable=True)
+    ibkr_order_time = db.Column(db.String,  nullable=True)
+
+
+
+
+
+# 📊 Table Schema
+class HistoricalData(db.Model):
+    __abstract__ = True
+    id = db.Column(db.Integer, primary_key=True)
+    time = db.Column(db.TIMESTAMP(timezone=True), nullable=False, unique=True)
+    open = db.Column(db.Numeric, nullable=False)
+    high = db.Column(db.Numeric, nullable=False)
+    low = db.Column(db.Numeric, nullable=False)
+    close = db.Column(db.Numeric, nullable=False)
+    volume = db.Column(db.Integer, nullable=False)
+
+
+
+
+
+
+
+
+# ZB (30-year bonds)
+class HistoricalDataZB_1m(HistoricalData):
+    __tablename__ = "historical_data_zb_1m"
+
+class HistoricalDataZB_5m(HistoricalData):
+    __tablename__ = "historical_data_zb_5m"
+
+class HistoricalDataZB_15m(HistoricalData):
+    __tablename__ = "historical_data_zb_15m"
+
+class HistoricalDataZB_30m(HistoricalData):
+    __tablename__ = "historical_data_zb_30m"
+
+class HistoricalDataZB_60m(HistoricalData):
+    __tablename__ = "historical_data_zb_60m"
+
+
+# ZN (10-year notes)
+class HistoricalDataZN_1m(HistoricalData):
+    __tablename__ = "historical_data_zn_1m"
+
+class HistoricalDataZN_5m(HistoricalData):
+    __tablename__ = "historical_data_zn_5m"
+
+class HistoricalDataZN_15m(HistoricalData):
+    __tablename__ = "historical_data_zn_15m"
+
+class HistoricalDataZN_30m(HistoricalData):
+    __tablename__ = "historical_data_zn_30m"
+
+class HistoricalDataZN_60m(HistoricalData):
+    __tablename__ = "historical_data_zn_60m"
+
+
+# ZF (5-year notes)
+class HistoricalDataZF_1m(HistoricalData):
+    __tablename__ = "historical_data_zf_1m"
+
+class HistoricalDataZF_5m(HistoricalData):
+    __tablename__ = "historical_data_zf_5m"
+
+class HistoricalDataZF_15m(HistoricalData):
+    __tablename__ = "historical_data_zf_15m"
+
+class HistoricalDataZF_30m(HistoricalData):
+    __tablename__ = "historical_data_zf_30m"
+
+class HistoricalDataZF_60m(HistoricalData):
+    __tablename__ = "historical_data_zf_60m"
+
+
+# ZT (2-year notes)
+class HistoricalDataZT_1m(HistoricalData):
+    __tablename__ = "historical_data_zt_1m"
+
+class HistoricalDataZT_5m(HistoricalData):
+    __tablename__ = "historical_data_zt_5m"
+
+class HistoricalDataZT_15m(HistoricalData):
+    __tablename__ = "historical_data_zt_15m"
+
+class HistoricalDataZT_30m(HistoricalData):
+    __tablename__ = "historical_data_zt_30m"
+
+class HistoricalDataZT_60m(HistoricalData):
+    __tablename__ = "historical_data_zt_60m"
+
+
+# For live Ltp data
+class LiveMarketData(db.Model):
+    __tablename__ = 'live_market_data'
+    id = db.Column(db.Integer, primary_key=True)
+    symbol = db.Column(db.String(10), nullable=False, unique=True)
+    midpoint_price = db.Column(db.Float, nullable=False)  # Using same column name for compatibility
+
+## Client wise position table
+class clientWisePosition(db.Model):
+    __tablename__ = 'client_wise_position'
+    id = db.Column(db.Integer, primary_key=True)
+    last_trade_time = db.Column(db.String(50) , nullable = False)
+    symbol = db.Column(db.String(50), nullable=False)
+    action = db.Column(db.String(50), nullable=False)
+    qty = db.Column(db.Integer , nullable = False)
+    order_ref = db.Column(db.String(50), nullable=False)
+    # __table_args__ = (
+    # UniqueConstraint('symbol', 'order_ref', 'last_trade_time', name='uix_symbol_order_time'),)
+
+class ProcessedExecution(db.Model):
+    __tablename__ = 'processed_executions'
+    id = db.Column(db.Integer, primary_key=True)
+    exec_id = db.Column(db.String(100), unique=True)
+
+
+
+## Error table for historical and ltp code
+class errorLogHistorical(db.Model):
+    # __tablename__ = 'error_log'
+    id = db.Column(db.Integer, primary_key=True)
+    current_datetime = db.Column(db.String(50), nullable=False)
+    error_code = db.Column(db.String(50), nullable=False)
+    massage = db.Column(db.String(500), nullable=False)
+
+class errorLogLtp(db.Model):
+    # __tablename__ = 'error_log'
+    id = db.Column(db.Integer, primary_key=True)
+    current_datetime = db.Column(db.String(50), nullable=False)
+    error_code = db.Column(db.String(50), nullable=False)
+    massage = db.Column(db.String(500), nullable=False)
+
+
+# New Account Controller Model for new user registration
+class new_account_controller(db.Model):
+    __tablename__ = 'new_account_controller'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), nullable=False)
+    email = db.Column(db.String(100), nullable=False)
+    mobile = db.Column(db.String(15), nullable=True)
+    trading_account_name = db.Column(db.String(50), nullable=False)
+    username = db.Column(db.String(50), nullable=False) 
+    password = db.Column(db.String(1000), nullable=False)
+
+    def set_password(self, password):
+        """Hash the password before saving it."""
+        self.password = generate_password_hash(password)
+
+    def check_password(self, password):
+        """Check if the given password matches the stored hashed password."""
+        return check_password_hash(self.password, password)
+
+
+# Contract details table
+class ContractDetails(db.Model):
+    __tablename__ = 'contract_details'
+    id = db.Column(db.Integer, primary_key=True)
+    symbol = db.Column(db.String(50), nullable=False)
+    sec_type = db.Column(db.String(50), nullable=False)
+    exchange = db.Column(db.String(50), nullable=False)
+    currency = db.Column(db.String(50), nullable=False)
+    notice_day = db.Column(db.String(50), nullable=False)
+    next_notice_day = db.Column(db.String(50), nullable=True)  # Optional field for next notice day
+    expiry = db.Column(db.String(50), nullable=False)
+    expiry_day_historical_ltp = db.Column(db.String(50), nullable=True)  # Optional field for expiry day for historical LTP
+    ContractDetails = db.Column(db.String(5000), nullable=True)  # Optional field for additional contract details
+

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controller</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- Include jQuery -->
+
+    <!-- Add Custom CSS for Better Design -->
+
+    <style>
+        /* Global Reset and Base Styles */
+        * {
+            box-sizing: border-box;
+        }
+    
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+    
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+            padding: 10px;
+            background-color: #ecf0f1;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+    
+        /* Grid Layout for Two Sections */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px;
+        }
+    
+        /* MACRO ORDER CONTROLLER Section */
+        .macro-order {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            grid-column: 1 / 2;
+        }
+    
+        /* STRATEGY CONTROLLER Section */
+        .strategy-controller {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            grid-column: 2 / 3;
+        }
+    
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #fff;
+            margin-top: 10px;
+        }
+    
+        th, td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #ddd;
+            font-size: 14px;
+        }
+    
+        th {
+            background-color: #3498db;
+            color: white;
+        }
+    
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    
+        /* Input and Select Styling */
+        select,
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            margin: 4px 0;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+    
+        /* Button Styling */
+        button {
+            padding: 8px 14px;
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+    
+        button:hover {
+            background-color: #27ae60;
+        }
+    
+        /* Strategy Status Styling */
+        .strategy-status {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+    
+        .strategy-status.active {
+            color: green;
+        }
+    
+        /* Forms inside Macro Controller */
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 15px;
+        }
+    
+        label {
+            font-weight: bold;
+            width: 100%;
+            margin-bottom: 4px;
+        }
+
+        /* Start Button - Medium Green */
+        button.start-btn {
+            background-color: #27ae60; /* Medium green */
+        }
+
+        button.start-btn:hover {
+            background-color: #219150;
+        }
+
+        /* Stop Button - Medium Red */
+        button.stop-btn {
+            background-color: #e74c3c; /* Medium red */
+        }
+
+        button.stop-btn:hover {
+            background-color: #c0392b;
+        }
+    
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+    
+            .macro-order,
+            .strategy-controller {
+                grid-column: 1 / 2;
+            }
+    
+            button,
+            input,
+            select {
+                width: 100%;
+            }
+        }
+        /* Adding below thing to make light green for whole row after starting */
+
+        .active-strategy-row {
+            background-color: #f7f7f7; /* Light green */
+            transition: background-color 0.3s ease;
+        }
+
+
+        /* Status Styling */
+        .strategy-status {
+            font-weight: bold;
+            margin-left: 10px;
+            transition: color 0.3s ease;
+        }
+
+        /* Color based on state */
+        .strategy-status.active {
+            color: green;
+        }
+
+        .strategy-status.inactive {
+            color: red;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Display Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <script>
+        {% for category, message in messages %}
+        alert("{{ message }}");
+        {% endfor %}
+    </script>
+    {% endif %}
+    {% endwith %}
+
+    <a href="{{ url_for('algo_status') }}" style="text-decoration:none;">
+        <button>Check Algo Status</button>
+    </a>
+    <button id="backButton" onclick="window.location.href='/main'">Back to Home</button>
+    <!-- Main Grid Container -->
+    <div class="grid-container">
+
+
+
+        <!-- MACRO ORDER CONTROLLER Section (Top-left) -->
+        <div class="macro-order">
+            <h1>MACRO ORDER CONTROLLER</h1>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Instrument</th>
+                        <th>Max Quantity</th>
+                        <th>Quantity</th> <!-- NEW COLUMN -->
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for macro in macro_orders %}
+                    <tr id="macro-{{ macro.id }}">
+                        <td>{{ macro.instrument }}</td>
+                        <td>{{ macro.max_quantity }}</td>
+                        {% if user_role == 'view-only' %}
+                            <td>
+                                <input type="number" value="{{ macro.max_quantity }}" disabled />
+                            </td>
+                            <td>
+                                <button type="submit" disabled>Update</button>
+                                <span>View Only</span>
+                            </td>
+                        {% else %}
+                            <form action="{{ url_for('update_macro_order', macro_id=macro.id) }}" method="POST">
+                                <td>
+                                    <input type="number" name="max_quantity" value="{{ macro.max_quantity }}" min="0" max="10000" required />
+                                </td>
+                                <td>
+                                    <button type="submit">Update</button>
+                                </td>
+                            </form>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+
+    <!-- Strategy Section (Top-right) -->
+    <div class="strategy-controller">
+        <h2>STRATEGY CONTROLLER</h2>
+        <table class="strategy-table">
+            <thead>
+                <tr>
+                    <th>Strategy</th>
+                    <th>Instrument</th>
+                    <th>Execution Order</th>
+                    <th>Quantity</th>
+                    <th>Entry Slippage</th>       
+                    <th>Exit Slippage</th>       
+                    <th>Action</th>
+
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Rows will be dynamically inserted by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    
+
+    <!-- JavaScript for handling stop strategy actions -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // 🔐 Validate macro order update form
+            const updateButtons = document.querySelectorAll("form[action^='/update_macro_order'] button[type='submit']");
+            updateButtons.forEach(button => {
+                button.addEventListener("click", function(event) {
+                    const form = this.closest('form');
+                    const quantityInput = form.querySelector('input[name="max_quantity"]');
+                    if (quantityInput.value < 1) {
+                        alert("Quantity must be at least 1.");
+                        event.preventDefault();
+                    } else if (quantityInput.value > 10000) {
+                        alert("Quantity cannot exceed 10000.");
+                        event.preventDefault();
+                    }
+                });
+            });
+    
+            // 🧠 Reorder active strategies to the top
+            function reorderStrategies() {
+                const strategyTableBody = document.querySelector('.strategy-table tbody');
+                const allRows = Array.from(strategyTableBody.querySelectorAll('tr'));
+                const activeRows = [];
+                const inactiveRows = [];
+    
+                allRows.forEach(row => {
+                    const statusText = row.querySelector('.strategy-status').textContent;
+                    if (statusText === 'Active') {
+                        row.classList.add('active-strategy-row');
+                        activeRows.push(row);
+                    } else {
+                        row.classList.remove('active-strategy-row');
+                        inactiveRows.push(row);
+                    }
+                });
+    
+                strategyTableBody.innerHTML = '';
+                activeRows.forEach(row => strategyTableBody.appendChild(row));
+                inactiveRows.forEach(row => strategyTableBody.appendChild(row));
+            }
+            
+            // Make it editable and non editable for column
+            function toggleEditableFields(row, disable = true) {
+                const inputsAndSelects = row.querySelectorAll('input, select');
+                inputsAndSelects.forEach(element => {
+                    element.disabled = disable;
+                });
+            }
+
+            // ✅ Turn row green
+            function colorRowGreen(row) {
+                row.style.backgroundColor = '#e8f5e9'; // Light green
+                row.classList.remove('red-strategy-row');
+                row.classList.add('green-strategy-row');
+            }
+
+            // ❌ Turn row red
+            function colorRowRed(row) {
+                row.style.backgroundColor = '#fdecea'; // Light red
+                row.classList.remove('green-strategy-row');
+                row.classList.add('red-strategy-row');
+            }
+
+            // 🔄 Toggle strategy status (used in button event)
+            function toggleStrategyStatus(button, statusSpan, row, strategyId) {
+                const isActive = statusSpan.classList.contains('active');
+                const quantityInput = row.querySelector('input[type="number"]:not([step])'); // 🛠️ fixed here
+                // const slippageInput = row.querySelector('input[type="number"][step="1"]');
+
+                const longSlippageInput = row.querySelector('input[placeholder="Long"]');
+                const shortSlippageInput = row.querySelector('input[placeholder="Short"]');
+
+                const longSlippage = longSlippageInput ? parseFloat(longSlippageInput.value) : 0;
+                const shortSlippage = shortSlippageInput ? parseFloat(shortSlippageInput.value) : 0;
+
+
+                const quantity = quantityInput ? parseInt(quantityInput.value) : 0;
+                // const slippage = slippageInput ? parseFloat(slippageInput.value) : 0;
+
+                if (!strategyId) {
+                    console.error('❗ Strategy ID is missing.');
+                    return;
+                }
+
+                if (!isActive) {
+                    // 🔥 Start strategy
+                    fetch('/controller', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            strategy: parseInt(strategyId),
+                            quantity: quantity || 0,
+                            long_slippage: longSlippage || 0,
+                            short_slippage: shortSlippage || 0,
+
+                        })
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            statusSpan.textContent = 'Active';
+                            statusSpan.classList.remove('inactive');
+                            statusSpan.classList.add('active');
+                            button.textContent = 'Stop';
+                            button.classList.remove('start-btn');
+                            button.classList.add('stop-btn');
+
+                            toggleEditableFields(row, true); // ✅ disable inputs
+                            reorderStrategies();
+                        } else {
+                            alert('❌ Failed to start strategy.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error starting strategy:', error);
+                        alert('❌ Error starting strategy.');
+                    });
+                } else {
+                    // 🛑 Stop strategy
+                    fetch(`/stop_strategy/${strategyId}`, {
+                        method: 'POST'
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            statusSpan.textContent = 'Inactive';
+                            statusSpan.classList.remove('active');
+                            statusSpan.classList.add('inactive');
+                            button.textContent = 'Start';
+                            button.classList.remove('stop-btn');
+                            button.classList.add('start-btn');
+                            toggleEditableFields(row, false); // ✅ enable inputs
+                            reorderStrategies();
+                        } else {
+                            return response.json().then(data => {
+                                throw new Error(data.message || 'Failed to stop strategy.');
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error stopping strategy:', error);
+                        alert(`❌ ${error.message}`);
+                    });
+                }
+            }
+
+    
+            // 📦 Load strategies from backend
+            const strategyTableBody = document.querySelector('.strategy-table tbody');
+    
+            fetch('/get-strategy-mapping')
+                .then(response => response.json())
+                .then(data => populateStrategyRows(data))
+                .catch(error => console.error('Error fetching strategy mapping:', error));
+    
+            function populateStrategyRows(strategyMapping) {
+                for (const strategyId in strategyMapping) {
+                    const strategy = strategyMapping[strategyId];
+                    const row = document.createElement('tr');
+                    row.dataset.strategyId = strategyId;
+    
+                    // Strategy name input
+                    const strategyCell = document.createElement('td');
+                    const strategyName = document.createElement('input');
+                    strategyName.type = 'text';
+                    strategyName.value = strategy.strategy_name;
+                    strategyName.disabled = true;
+                    strategyCell.appendChild(strategyName);
+                    row.appendChild(strategyCell);
+    
+                    // Instrument dropdown
+                    const instrumentCell = document.createElement('td');
+                    const instrumentDropdown = document.createElement('select');
+                    ['ZN', 'ZF', 'ZT', 'ZB'].forEach(instrument => {
+                        const option = document.createElement('option');
+                        option.value = instrument;
+                        option.textContent = instrument;
+                        if (instrument === strategy.instrument) option.selected = true;
+                        instrumentDropdown.appendChild(option);
+                    });
+                    instrumentCell.appendChild(instrumentDropdown);
+                    row.appendChild(instrumentCell);
+    
+                    // Execution order dropdown
+                    const executionOrderCell = document.createElement('td');
+                    const executionOrderDropdown = document.createElement('select');
+                    ['Urgent', 'Patient', 'Normal'].forEach(order => {
+                        const option = document.createElement('option');
+                        option.value = order;
+                        option.textContent = order;
+                        if (order === strategy.execution_order) option.selected = true;
+                        executionOrderDropdown.appendChild(option);
+                    });
+                    executionOrderCell.appendChild(executionOrderDropdown);
+                    row.appendChild(executionOrderCell);
+    
+                    // Quantity input
+                    const quantityCell = document.createElement('td');
+                    const quantityInput = document.createElement('input');
+                    quantityInput.type = 'number';
+                    quantityInput.value = strategy.quantity || 1;
+                    // quantityInput.value = 1;
+                    quantityInput.min = 1;
+                    quantityInput.max = 10000;
+                    quantityCell.appendChild(quantityInput);
+                    row.appendChild(quantityCell);
+
+
+
+                    // Long Slippage
+                    const longSlippageCell = document.createElement('td');
+                    const longSlippageInput = document.createElement('input');
+                    longSlippageInput.type = 'number';
+                    longSlippageInput.placeholder = 'Long';
+                    longSlippageInput.value = strategy.long_slippage || 0.0;
+                    longSlippageInput.step = "1";
+                    longSlippageInput.min = -10;
+                    longSlippageInput.max = 10;
+                    longSlippageInput.style.width = '100%';
+                    longSlippageInput.style.marginRight = '5%';
+                    longSlippageCell.appendChild(longSlippageInput);
+                    row.appendChild(longSlippageCell);
+
+                    // Short Slippage
+                    const shortSlippageCell = document.createElement('td');
+                    const shortSlippageInput = document.createElement('input');
+                    shortSlippageInput.type = 'number';
+                    shortSlippageInput.placeholder = 'Short';
+                    shortSlippageInput.value = strategy.short_slippage || 0.0;
+                    shortSlippageInput.step = "1";
+                    shortSlippageInput.min = -10;
+                    shortSlippageInput.max = 10;
+                    shortSlippageInput.style.width = '100%';
+                    shortSlippageInput.style.marginRight = '5%';
+                    shortSlippageCell.appendChild(shortSlippageInput);
+                    row.appendChild(shortSlippageCell);
+  
+
+
+
+
+
+                    // Actions cell
+                    const actionsCell = document.createElement('td');
+                    const startStopButton = document.createElement('button');
+                    const statusSpan = document.createElement('span');
+    
+                    // 🧠 Determine status from backend
+                    const isActive = strategy.status === "Active";
+
+    
+                    statusSpan.textContent = isActive ? 'Active' : 'Inactive';
+                    statusSpan.classList.add('strategy-status', isActive ? 'active' : 'inactive');
+    
+                    startStopButton.textContent = isActive ? 'Stop' : 'Start';
+                    startStopButton.classList.add(isActive ? 'stop-btn' : 'start-btn');
+    
+                    // Event listener for start/stop
+                    startStopButton.addEventListener('click', function () {
+                        toggleStrategyStatus(startStopButton, statusSpan, row, strategyId);
+                    });
+    
+                    actionsCell.appendChild(startStopButton);
+                    actionsCell.appendChild(statusSpan);
+                    row.appendChild(actionsCell);
+                    strategyTableBody.appendChild(row);
+                }
+    
+                // 📍 Reorder after initial load
+                reorderStrategies();
+            }
+        });
+    </script>
+    
+
+</body>
+
+</html>

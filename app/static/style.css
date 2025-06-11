@@ -1,0 +1,389 @@
+  /* Main Flexbox Container */
+    .id-time-button-container {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap; /* Allow wrapping */
+        gap: 15px;
+        padding: 15px;
+        background-color: #f4f4f4;
+        border-radius: 10px;
+        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Left Section: Logo & Navigation */
+    .logo-nav-container {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap; /* Allow wrapping */
+        gap: 10px;
+        flex-grow: 1;
+    }
+
+    /* Logo Styling */
+    .logo {
+        width: 100px;
+        height: auto;
+    }
+
+    /* Button Base Styling */
+    .trade-panel-button,
+    .trade-log-button,
+    .controller-button,
+    .account-button,
+    .logout-button {
+        padding: 10px 15px;
+        font-size: 14px;
+        font-weight: bold;
+        border: 2px solid #ccc;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: 0.3s;
+        height: 40px;
+        text-align: center;
+        flex: 1 1 auto; /* Allow buttons to grow/shrink */
+        min-width: 100px;
+    }
+
+    /* Unique Button Colors */
+    .trade-panel-button { background-color: #007bff; }
+    .trade-log-button { background-color: #ff9800; }
+    .controller-button { background-color: #28a745; }
+    .account-button { background-color: #ffc107; color: black; }
+    .logout-button { background-color: #dc3545; color: white; }
+
+    /* Hover Effects */
+    .trade-panel-button:hover { background-color: #0056b3; }
+    .trade-log-button:hover { background-color: #e68900; }
+    .controller-button:hover { background-color: #218838; }
+    .account-button:hover { background-color: #e0a800; }
+    .logout-button:hover { background-color: #b02a37; }
+
+    /* Middle Section: ID & Time */
+    .id-time-container {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        flex-grow: 1;
+    }
+
+    /* Individual boxes for ID Connect and Time */
+    .id-connect-box,
+    .time-box {
+        padding: 10px 15px;
+        font-size: 14px;
+        font-weight: bold;
+        background: #ffffff;
+        border-radius: 5px;
+        box-shadow: 1px 1px 10px rgba(0, 0, 0, 0.1);
+        text-align: center;
+        flex: 1 1 auto;
+        min-width: 80px;
+    }
+
+    /* Right Section: Account & Logout */
+    .button-container {
+        display: flex;
+        flex-wrap: wrap; /* Allow buttons to wrap */
+        gap: 10px;
+        align-items: center;
+    }
+    .account-dropdown {
+        position: relative;
+        overflow: visible; /* Allow content to overflow */
+    }
+    /* Dropdown Menu */
+    .dropdown-content {
+        display: none;
+        position: absolute;
+        background-color: white;
+        min-width: 180px;
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        border-radius: 5px;
+        z-index: 10;
+    }
+
+    /* Dropdown Links */
+    .dropdown-content a {
+        color: black;
+        padding: 10px 20px;
+        display: block;
+        text-decoration: none;
+        font-weight: bold;
+        width: 100%;
+    }
+
+    /* Hover Effect for Dropdown Links */
+    .dropdown-content a:hover {
+        background-color: #f1f1f1;
+    }
+
+    /* Show Dropdown on Hover */
+    .account-dropdown:hover .dropdown-content {
+        display: block;
+    }
+
+    /* 🌟 Responsive Design - Mobile View 🌟 */
+    @media (max-width: 768px) {
+        /* Main Flexbox Container */
+        .id-time-button-container {
+            justify-content: center;
+            padding: 5px;
+            gap: 10px;
+        }
+
+        /* Left Section: Logo & Navigation */
+        .logo-nav-container {
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Middle Section: ID & Time */
+        .id-time-container {
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Right Section: Account & Logout */
+        .button-container {
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        /* Buttons should wrap horizontally */
+        .trade-panel-button, 
+        .trade-log-button, 
+        .controller-button,
+        .account-button, 
+        .logout-button,
+        .id-connect-box, 
+        .time-box {
+            flex: 1 1 auto;
+            padding: 8px;
+            font-size: 12px;
+            min-width: 80px;
+            height: 35px;
+        }
+
+        /* Make Logo Smaller */
+        .logo {
+            width: 80px;
+        }
+    }
+
+
+
+
+
+    /* Here Next Container part is started for css */
+
+    /* 🌟 Live P&L Section */
+    #pnl-section {
+        margin-bottom: 5px;
+        padding: 10px;
+        background-color: #f4f4f4;
+        border-radius: 10px;
+        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    #pnl-section h2 {
+        margin-bottom: 10px;
+        font-size: 24px;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    /* P&L Table */
+    #pnl-data {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    #pnl-data th,
+    #pnl-data td {
+        padding: 8px 12px;
+        text-align: center;
+        border: 1px solid #ddd;
+    }
+
+    #pnl-data th {
+        background-color: #00ccff;
+        color: white;
+    }
+
+    /* 🌟 Live Market Data & Positions Container */
+    .data-sections-container {
+        display: flex;
+        flex-wrap: wrap; /* Allow wrapping */
+        justify-content: space-between;
+        gap: 0px;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+
+    /* Market Data & Positions Sections */
+    .data-section,
+    .section {
+        flex: 1; /* Allow sections to take equal space */
+        margin: 0px;
+        
+        padding: 15px;
+        background-color: #f4f4f4;
+        border-radius: 10px;
+        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+        min-width: 300px;
+    }
+
+    /* Market Data & Positions Table */
+    #market-data-table,
+    #positions-data {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0px;
+    }
+
+    #market-data-table th,
+    #positions-data th,
+    #market-data-table td,
+    #positions-data td {
+        padding: 8px 12px;
+        text-align: center;
+        border: 1px solid #ddd;
+    }
+
+    /* Header Styling */
+    #market-data-table th,
+    #positions-data th {
+        background-color: #00ccff;
+        color: white;
+    }
+
+    /* 🌟 Responsive Design */
+    @media (max-width: 800px) {
+        /* Stack Market Data and Positions sections */
+        .data-sections-container {
+            flex-direction: column; /* Stack sections vertically */
+            align-items: center;
+            gap: 10px;
+            
+        }
+
+        .data-section,
+        .section {
+            width: 100%; /* Full width on smaller screens */
+        }
+
+        /* Ensure P&L table is readable */
+        #pnl-data th,
+        #pnl-data td {
+            padding: 6px 8px;
+            font-size: 14px;
+        }
+
+        /* Ensure tables are more compact on mobile */
+        #market-data-table th,
+        #positions-data th,
+        #market-data-table td,
+        #positions-data td {
+            padding: 6px 8px;
+            font-size: 14px;
+            margin: 0px;  /* Remove any extra margin */
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+
+    /* Flash Message Container */
+    .message-container {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #0031f6; /* Orange background */
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        z-index: 1000;
+        min-width: 250px;
+        max-width: 400px;
+        font-size: 16px;
+        font-weight: bold;
+    }
+
+    /* Message List */
+    .message-container ul {
+        list-style-type: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* Individual Message */
+    .message-container li {
+        margin-bottom: 5px;
+    }
+
+    /* Button Container */
+    .buttons {
+        margin-top: 10px;
+    }
+
+    /* OK Button */
+    .ok-button {
+        background-color: white;
+        color: #ff9800;
+        border: 2px solid white;
+        padding: 8px 12px;
+        border-radius: 5px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .ok-button:hover {
+        background-color: #e68900;
+        color: white;
+        border-color: #e68900;
+    }
+
+
+
+    /* Custom CSS to make SweetAlert2 popup smaller */
+    .small-popup {
+        width: 300px !important; /* Adjust the width as needed */
+        font-size: 14px !important; /* Adjust the font size as needed */
+    }
+
+    /* Custom CSS to remove bold styling from the title */
+    .swal2-title-no-bold {
+        font-weight: normal !important; /* Make the title non-bold */
+    }
+
+
+
+    /* position color in strategy position */
+    .positive {
+        color: green;
+        font-weight: bold;
+    }
+    
+    .negative {
+        color: red;
+        font-weight: bold;
+    }
+    

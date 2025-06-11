@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Values</title>
+    <style>
+        /* General Body Styling */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7fc;
+            margin: 20px;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            background-color: #ffffff;
+            table-layout: auto;
+        }
+
+        /* Table Header Styling */
+        th {
+            background-color: #3498db;
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            position: sticky;
+            top: 0;
+            z-index: 1; /* Ensure header stays on top */
+        }
+
+        /* Table Cell Styling */
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f2f2f2;
+            text-align: left;
+            word-wrap: break-word; /* Allow text to wrap */
+            white-space: nowrap; /* Prevent text from breaking into multiple lines */
+        }
+
+        /* Alternating Row Colors */
+        tr:nth-child(even) {
+            background-color: #f9fafb;
+        }
+
+        tr:nth-child(odd) {
+            background-color: #ffffff;
+        }
+
+        /* Hover Effects */
+        tr:hover {
+            background-color: #ecf0f1;
+        }
+
+        /* Table Responsiveness */
+        .table-container {
+            overflow-x: auto; /* Make the table horizontally scrollable */
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 20px;
+        }
+
+        /* Ensure table does not overflow in large zoom levels */
+        table {
+            min-width: 100%; /* Makes sure the table doesn't break at high zoom levels */
+        }
+
+        @media (max-width: 800px) {
+            /* Allow table to scroll horizontally on smaller screens */
+            .table-container {
+                overflow-x: auto;
+            }
+
+            table {
+                width: 100%; /* Ensure the table stretches across the screen */
+            }
+
+            th, td {
+                padding: 10px;
+                font-size: 0.9em;
+            }
+
+            /* Remove display: block from td elements */
+            td {
+                display: table-cell;
+                width: auto;
+                text-align: left;
+            }
+
+            /* Ensure header remains sticky on mobile */
+            th {
+                position: sticky;
+                top: 0;
+                background-color: #3498db;
+                z-index: 2; /* Ensure header stays on top */
+            }
+        }
+
+        /* Styling the Empty Cells for Better Visual Appeal */
+        td:empty {
+            background-color: #f7f7f7;
+        }
+
+        /* Button Base Styling */
+        .trade-panel-button {
+            padding: 10px 15px;
+            font-size: 14px;
+            font-weight: bold;
+            border: 2px solid #ccc;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            height: 40px;
+            text-align: center;
+            flex: 1 1 auto;
+            min-width: 100px;
+        }
+
+        /* Unique Button Colors */
+        .trade-panel-button { background-color: #007bff; }
+        /* Hover Effects */
+        .trade-panel-button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <!-- Main container for Logo, Navigation Buttons, ID & Time, and Account/Logout -->
+    <div class="id-time-button-container">
+        <!-- Left Section: Logo & Navigation Buttons -->
+        <div class="logo-nav-container">
+            <button class="trade-panel-button" onclick="window.location.href='/main';">Back To Home</button>
+        </div>
+    </div>
+
+    <h1>Account Values</h1>
+    
+    <!-- Adding a container for the table to enable scrolling -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Account Key</th>
+                    <th>Value</th>
+                    <th>Currency</th>
+                    <th>Account</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for key, data in account_values.items() %}
+                    <tr>
+                        <td data-label="Account Key">{{ key }}</td>
+                        <td data-label="Value">{{ data['value'] }}</td>
+                        <td data-label="Currency">{{ data['currency'] }}</td>
+                        <td data-label="Account">{{ data['account'] }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
