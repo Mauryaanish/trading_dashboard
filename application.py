@@ -30,17 +30,17 @@ from ibapi.contract import Contract
 from ibapi.order import *
 from ibapi.ticktype import TickTypeEnum
 from ibapi.execution import Execution
-from app.dashboard_services.fi_trading_requests import *
+from main_app.dashboard_services.fi_trading_requests import *
 
 # from fi_trading_requests import *
-from app.dashboard_services.instruement_price_converter import *
-from app.dashboard_services.ZF_market_depth import *
-from app.dashboard_services.error_save import *
-from app.algo_services.strategy_config import STRATEGY_MAPPING
-from app.algo_services.algo_manager import AlgoManager
-from app.models.database_table_models import *
+from main_app.dashboard_services.instruement_price_converter import *
+from main_app.dashboard_services.ZF_market_depth import *
+from main_app.dashboard_services.error_save import *
+from main_app.algo_services.strategy_config import STRATEGY_MAPPING
+from main_app.algo_services.algo_manager import AlgoManager
+from main_app.models.database_table_models import *
 from sqlalchemy import inspect
-from app.dashboard_services.candlestick_chart_code import create_dash_app
+from main_app.dashboard_services.candlestick_chart_code import create_dash_app
 from flask import render_template
 from copy import deepcopy
 

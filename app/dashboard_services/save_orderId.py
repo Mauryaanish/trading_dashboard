@@ -1,6 +1,6 @@
 import os
 from sqlalchemy.exc import SQLAlchemyError
-from app.models.database_table_models import *
+from main_app.models.database_table_models import *
 
 def get_next_order_id():
     from application import app

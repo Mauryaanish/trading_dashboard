@@ -5,13 +5,13 @@ import subprocess
 import multiprocessing
 from datetime import datetime
 from flask import current_app as app
-from app.models.database_table_models import *
+from main_app.models.database_table_models import *
 from flask_login import current_user
-from app.dashboard_services.instruement_price_converter import *
+from main_app.dashboard_services.instruement_price_converter import *
 from flask import flash
 import time
 from pathlib import Path
-from app.algo_services.strategy_config import STRATEGY_MAPPING
+from main_app.algo_services.strategy_config import STRATEGY_MAPPING
 
 
 

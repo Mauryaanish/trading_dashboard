@@ -7,9 +7,9 @@ import time
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from datetime import datetime, timezone
 import os
-from app.dashboard_services.instruement_price_converter import *
+from main_app.dashboard_services.instruement_price_converter import *
 from error_save import *
-from app.dashboard_services.db_connection import *
+from main_app.dashboard_services.db_connection import *
 
 from dotenv import load_dotenv
 

@@ -13,8 +13,8 @@ from decimal import Decimal
 from datetime import datetime
 from ibapi.ticktype import TickTypeEnum
 from ibapi.common import TickerId
-from app.dashboard_services.save_orderId import get_next_order_id
-from app.dashboard_services.instruement_price_converter import *
+from main_app.dashboard_services.save_orderId import get_next_order_id
+from main_app.dashboard_services.instruement_price_converter import *
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime,UniqueConstraint
 from sqlalchemy.orm import sessionmaker,scoped_session
 from sqlalchemy.exc import SQLAlchemyError 
@@ -22,7 +22,7 @@ from sqlalchemy import or_
 from sqlalchemy.orm import declarative_base
 import os
 from dotenv import load_dotenv
-from app.dashboard_services.error_save import *
+from main_app.dashboard_services.error_save import *
 from dateutil.relativedelta import relativedelta
 
 

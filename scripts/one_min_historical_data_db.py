@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone  # use only this import for d
 import pandas as pd
 
 from sqlalchemy import select
-from order_place_ib_dashboad.database_table_models import *
+from main_app.models.database_table_models import *
 from order_place_ib_dashboad.db_connection import *
 
 # sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

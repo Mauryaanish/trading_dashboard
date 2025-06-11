@@ -1,8 +1,8 @@
 ## error_save.py
 import os
 from sqlalchemy.exc import SQLAlchemyError
-from app.models.database_table_models import *
-from app.dashboard_services.db_connection import *
+from main_app.models.database_table_models import *
+from main_app.dashboard_services.db_connection import *
 
 #from flask import current_app as app
 

@@ -6,7 +6,7 @@ from sqlalchemy import create_engine
 import warnings
 from sqlalchemy.exc import SAWarning
 from datetime import datetime, timezone
-from app.models.database_table_models import *
+from main_app.models.database_table_models import *
 from sqlalchemy.orm import declarative_base, sessionmaker, scoped_session
 import pytz
 from dotenv import load_dotenv

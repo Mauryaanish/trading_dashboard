@@ -9,9 +9,9 @@ from ibapi.contract import Contract
 from sqlalchemy import create_engine, Column, Integer, Numeric, TIMESTAMP, func
 from sqlalchemy.orm import declarative_base, sessionmaker, scoped_session
 import os
-from app.dashboard_services.instruement_price_converter import *
-from app.dashboard_services.error_save import *
-from app.models.database_table_models import *
+from main_app.dashboard_services.instruement_price_converter import *
+from main_app.dashboard_services.error_save import *
+from main_app.models.database_table_models import *
 from dotenv import load_dotenv
 
 load_dotenv()

@@ -6,7 +6,7 @@ from dateutil.relativedelta import relativedelta
 import os
 from dotenv import load_dotenv,set_key
 import math
-from app.dashboard_services.instruement_price_converter import *
+from main_app.dashboard_services.instruement_price_converter import *
 
 
 # Convert big and small handle to decimal
