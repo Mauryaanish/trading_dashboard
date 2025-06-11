@@ -12,3 +12,20 @@
 /main_app/__pycache__
 /main_app/algo_services/__pycache__
 /main_app/models/__pycache__
+
+
+# Python bytecode files
+__pycache__/
+*.py[cod]
+*.pyc/
+
+# Virtual environment folders
+venv/
+env/
+myenv/
+.venv/
+.env
+# Distribution and packaging
+build/
+dist/
+*.egg-info/

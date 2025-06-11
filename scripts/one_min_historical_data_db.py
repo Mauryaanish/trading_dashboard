@@ -1,3 +1,6 @@
+import os
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from ibapi.client import EClient
 from ibapi.wrapper import EWrapper
 from ibapi.contract import Contract
@@ -9,9 +12,10 @@ import pandas as pd
 
 from sqlalchemy import select
 from main_app.models.database_table_models import *
-from order_place_ib_dashboad.db_connection import *
+from main_app.dashboard_services.db_connection import *
 
-# sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# # Add the project root directory to sys.path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 engine, Session = get_engine_and_session()
 class MultiSymbolClient(EWrapper, EClient):
@@ -140,10 +144,10 @@ class MultiSymbolClient(EWrapper, EClient):
              session.close() 
 
         # Schedule next run at the next HH:MM:05 in UTC
-        # now = datetime.now(timezone.utc)
-        # next_minute = now + timedelta(minutes=1)
-        # next_run = next_minute.replace(second=8, microsecond=0)
-        # delay = (next_run - now).total_seconds()
+        now = datetime.now(timezone.utc)
+        next_minute = now + timedelta(minutes=1)
+        next_run = next_minute.replace(second=8, microsecond=0)
+        delay = (next_run - now).total_seconds()
 
         print(f"⏭️  Next run scheduled at: {next_run.strftime('%H:%M:%S')} UTC (in {delay:.2f} sec)")
         threading.Timer(delay, self.request_all_symbols).start()

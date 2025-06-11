@@ -1,3 +1,6 @@
+import os
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import threading
 import math
 import time
@@ -5,13 +8,9 @@ from datetime import datetime, timezone, timedelta
 import pandas as pd
 import numpy as np
 from sqlalchemy.orm import Session
-from db_connection import get_engine_and_session
-from database_table_models import (
-    HistoricalDataZB_1m, HistoricalDataZB_60m,
-    HistoricalDataZN_1m, HistoricalDataZN_60m,
-    HistoricalDataZF_1m, HistoricalDataZF_60m,
-    HistoricalDataZT_1m, HistoricalDataZT_60m
-)
+from main_app.models.database_table_models import *
+from main_app.dashboard_services.db_connection import *
+
 
 symbol_map_60m = {
     'ZB': (HistoricalDataZB_1m, HistoricalDataZB_60m),

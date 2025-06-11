@@ -13,7 +13,6 @@ Flask-SQLAlchemy
 greenlet
 gunicorn
 h11
-ibapi
 idna
 importlib_metadata
 itsdangerous

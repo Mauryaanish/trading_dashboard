@@ -1,3 +1,6 @@
+import os
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from dash import Dash, dcc, html
 from dash.dependencies import Input, Output
 import plotly.graph_objects as go
@@ -10,7 +13,7 @@ from main_app.models.database_table_models import *
 from sqlalchemy.orm import declarative_base, sessionmaker, scoped_session
 import pytz
 from dotenv import load_dotenv
-import os
+
 
 warnings.filterwarnings("ignore")
 load_dotenv()
@@ -115,14 +118,14 @@ def create_dash_app(flask_app):
             df = pd.concat([df, live_tick_df], ignore_index=True)
             df['time'] = pd.to_datetime(df['time'], utc=True)
             df['time'] = df['time'].dt.tz_convert('Asia/Kolkata')
-            df.set_index('time', inplace=True)
-            df_resampled = df.resample(time_frame).agg({
-                'open': 'first',
-                'high': 'max',
-                'low': 'min',
-                'close': 'last'
-            }).dropna()
-            return df_resampled.reset_index()
+            # df_resampled = df.set_index('time', inplace=True)
+            # df_resampled = df.resample(time_frame).agg({
+            #     'open': 'first',
+            #     'high': 'max',
+            #     'low': 'min',
+            #     'close': 'last'
+            # }).dropna()
+            return df
         except Exception as e:
             print(f"Database error: {e}")
             return pd.DataFrame(columns=['time', 'open', 'high', 'low', 'close'])

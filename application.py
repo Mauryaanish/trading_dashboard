@@ -72,7 +72,7 @@ def load_env():
 
 
 # Flask app setup
-app = Flask(__name__, static_folder='app/static', template_folder='app/templates')
+app = Flask(__name__, static_folder='main_app/static', template_folder='main_app/templates')
 app.config['SECRET_KEY'] = 'mysecretkey'  # Change this to a secret key
 app.secret_key = 'your_secret_key'
 print("✅ App type:", type(app))
@@ -853,52 +853,52 @@ def update_limit_price():
             return jsonify({'success': False})
 
 
-def run_ib_api():
-    load_dotenv()
-    ip = os.getenv('ip')
-    port = int(os.getenv('port'))
-    client_id = int(os.getenv('client_id'))
-
-    print("🔌 Connecting to IB API...", ip, port, client_id)
-    ib_app.connect(ip, port, client_id)
-
-    time.sleep(2)  # Give time to connect
-
-    # Start the event loop in a daemon thread
-    threading.Thread(target=ib_app.run, daemon=True).start()
-    print("✅ IB API run loop started.")
-
-    # Run continuous_requests in a loop with error handling
-    def request_loop():
-        while True:
-            try:
-                ib_app.continuous_requests()
-                time.sleep(5)  # Delay between request batches
-            except Exception as e:
-                print("❌ Error in continuous_requests:", e)
-                time.sleep(10)  # Wait before retrying
-
-    threading.Thread(target=request_loop, daemon=True).start()
-    print("✅ Continuous request loop started.")
-
 # def run_ib_api():
 #     load_dotenv()
 #     ip = os.getenv('ip')
-#     """Start IB API in a separate thread for live data"""
-#     # loadenv()
-#     #ib_app.connect(ip, port, client_id)
+#     port = int(os.getenv('port'))
+#     client_id = int(os.getenv('client_id'))
+
+#     print("🔌 Connecting to IB API...", ip, port, client_id)
+#     ib_app.connect(ip, port, client_id)
+
+#     time.sleep(2)  # Give time to connect
+
+#     # Start the event loop in a daemon thread
+#     threading.Thread(target=ib_app.run, daemon=True).start()
+#     print("✅ IB API run loop started.")
+
+#     # Run continuous_requests in a loop with error handling
+#     def request_loop():
+#         while True:
+#             try:
+#                 ib_app.continuous_requests()
+#                 time.sleep(5)  # Delay between request batches
+#             except Exception as e:
+#                 print("❌ Error in continuous_requests:", e)
+#                 time.sleep(10)  # Wait before retrying
+
+#     threading.Thread(target=request_loop, daemon=True).start()
+#     print("✅ Continuous request loop started.")
+
+def run_ib_api():
+    load_dotenv()
+    ip = os.getenv('ip')
+    """Start IB API in a separate thread for live data"""
+    # loadenv()
+    #ib_app.connect(ip, port, client_id)
    
-#     #ib_app.connect('127.0.0.1', 4002, 365)
-#     ib_app.connect('40.172.109.175', 4002, 1125)
-#     #ib_app.connect('192.168.52.139' , 4002 , 15)
-#     time.sleep(10)
-#     threading.Thread(target=ib_app.run).start()
-#     print("Starting IB API...",ip, port, client_id)
+    #ib_app.connect('127.0.0.1', 4002, 365)
+    ib_app.connect(ip, port, client_id)
+    #ib_app.connect('192.168.52.139' , 4002 , 15)
+    time.sleep(10)
+    threading.Thread(target=ib_app.run).start()
+    print("Starting IB API...",ip, port, client_id)
 
-#     print("IB API Thread started.")
-#     time.sleep(1)  # Allow time for connection
+    print("IB API Thread started.")
+    time.sleep(1)  # Allow time for connection
 
-#     ib_app.continuous_requests()  # Request market data
+    ib_app.continuous_requests()  # Request market data
     
 
 
@@ -1841,9 +1841,7 @@ def create_account():
     
     return render_template('create_new_account.html')  # Render the form page
 
-load_env()
-create_dash_app(app)
-print("Connection details are ",client_id)
+
 
 
 
@@ -1851,22 +1849,29 @@ def start_background_process():
     threading.Thread(target=run_ib_api, daemon=True).start()
     threading.Thread(target=delayed_restart_algos, daemon=True).start()
 
-if environment == 'local':
-    print("🌍 Running in Local Environment")
-    start_background_process()
-
-if environment == 'production':
-    print("🌍 Running in Production Environment")
-    # Start the background process only when the Flask app is fully initialized
-    @app.before_first_request
-    def activate_background_threads():
-        print("🚀 Flask is starting... activating background threads.")
+def code_run():
+    if environment == 'local':
+        
+        print(f"🌍 Running in Local Environment :")
+        
         start_background_process()
 
+    elif environment == 'production':
+        print("🌍 Running in Production Environment")
+        # Start the background process only when the Flask app is fully initialized
+        @app.before_first_request
+        def activate_background_threads():
+            print("🚀 Flask is starting... activating background threads.")
+            start_background_process()
 
+code_run()
+load_env()
+create_dash_app(app)           # for live
+print("Connection details are ",client_id)
 if __name__ == '__main__':
     # ✅ Run run_ib_api() in another thread
-
+    #create_dash_app(app)
+    # code_run()         # for local
     app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
     # start_background_process()
     

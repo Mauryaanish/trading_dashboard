@@ -1,3 +1,6 @@
+import os
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import threading
 import math
 import time
@@ -5,13 +8,14 @@ from datetime import datetime, timezone, timedelta
 import pandas as pd
 import numpy as np
 from sqlalchemy.orm import Session
-from db_connection import get_engine_and_session
-from database_table_models import (
-    HistoricalDataZB_1m, HistoricalDataZB_5m,
-    HistoricalDataZN_1m, HistoricalDataZN_5m,
-    HistoricalDataZF_1m, HistoricalDataZF_5m,
-    HistoricalDataZT_1m, HistoricalDataZT_5m
-)
+from main_app.models.database_table_models import *
+from main_app.dashboard_services.db_connection import *
+# from database_table_models import (
+#     HistoricalDataZB_1m, HistoricalDataZB_5m,
+#     HistoricalDataZN_1m, HistoricalDataZN_5m,
+#     HistoricalDataZF_1m, HistoricalDataZF_5m,
+#     HistoricalDataZT_1m, HistoricalDataZT_5m
+# )
 
 symbol_map = {
     'ZB': (HistoricalDataZB_1m, HistoricalDataZB_5m),
@@ -173,24 +177,6 @@ if __name__ == "__main__":
     for t in threads:
         t.join()
 
-
-
-# # Run the aligned scheduler
-# if __name__ == "__main__":
-#     now = datetime.now(timezone.utc)
-
-#     # Align to the next 5-minute mark + 10 seconds
-#     minute = now.minute
-#     next_minute = (minute // 5 + 1) * 5
-#     if next_minute >= 60:
-#         next_time = now.replace(minute=0, second=10, microsecond=0) + timedelta(hours=1)
-#     else:
-#         next_time = now.replace(minute=next_minute, second=10, microsecond=0)
-
-#     wait_seconds = (next_time - now).total_seconds()
-#     print(f"⏳ Waiting for first aligned run at {next_time.strftime('%H:%M:%S')} ({int(wait_seconds)} seconds)...\n")
-#     time.sleep(wait_seconds)
-#     run_every_5min_aligned("ZB")
 
 
 
