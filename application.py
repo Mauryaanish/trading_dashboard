@@ -1623,7 +1623,7 @@ def restart_dashboard():
             try:
                 with open(log_file, "a", buffering=1) as log:
                     log.write("Restart script started...\n")
-                    subprocess.call(["/bin/bash", "/home/ubuntu/start_live_ib.sh"], stdout=log, stderr=log)
+                    subprocess.call(["/bin/bash", "/home/ubuntu/fi_start.sh"], stdout=log, stderr=log)
                     log.write("Restart script finished.\n")
             except Exception as e:
                 with open(error_log_file, "a") as err_log:
@@ -1873,5 +1873,5 @@ if __name__ == '__main__':
     #create_dash_app(app)
     # code_run()         # for local
     app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
-    # start_background_process()
+    start_background_process()
     
