@@ -159,7 +159,11 @@ def run_loop(app):
 
 if __name__ == "__main__":
     app = MultiSymbolClient()
-    app.connect('40.172.109.175', 4002, 102)
+    ip = os.getenv('ip')
+    port = int(os.getenv('port'))
+    client_id = int(os.getenv('historical_data_client_id'))
+
+    app.connect(ip, port, client_id)
 
     thread = threading.Thread(target=run_loop, args=(app,), daemon=True)
     thread.start()
