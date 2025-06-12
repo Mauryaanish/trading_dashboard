@@ -511,23 +511,60 @@ def place_order():
     else:
         ## for place the order
         if order_type == 'BRACKETORDER':
-            ib_app.place_bracket_order(symbol=symbol, action=action, qty=qty, price=limit_price ,expiry = expiry ,
-                                        time_in_force = time_in_force ,gtd_datetime = gtd_datetime,profit_price = handle_to_decimal(price = profit_price) ,
-                                        stop_loss_price = handle_to_decimal(price = stop_loss_price),session = session)
-            
-        else:
-            ib_app.place_order(symbol=symbol, action=action, ordertype= order_type, qty=qty, price= limit_price ,expiry = expiry , time_in_force = time_in_force,
-                               gtd_datetime = gtd_datetime, stop_limit_price = stop_limit_price , session = session )
-            print('order place ')
+            if limit_price:
+                order_id = ib_app.place_bracket_order(symbol=symbol, action=action, qty=qty, price=limit_price ,expiry = expiry ,
+                                            time_in_force = time_in_force ,gtd_datetime = gtd_datetime,profit_price = handle_to_decimal(price = profit_price) ,
+                                            stop_loss_price = handle_to_decimal(price = stop_loss_price),session = session)
+                
+                ## For Order Status flash
+                time.sleep(3)
+                latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
 
-    
-        if  len(ib_app.latest_error) > 0 :
-            flash(f'Order Reject : {ib_app.latest_error[0]['massage']}')
-            
-            ib_app.latest_error =[]
+                status = latest_record.executed_order_status
+                if status == 'Order Reject Duplicate id':
+                    flash('Order Reject Duplicate id')
+                elif status == 'Open Order':
+                    flash('Order Place Successfull')
+                else:
+                    flash('Order failed to reach IBKR. Check Your API connection')
+            else:
+                flash('Limit Price is required. Please enter a value.')
+
         else:
-            flash('Order Place Successfull')
-            ib_app.latest_error =[]
+            if order_type == 'MKT':
+                order_id = ib_app.place_order(symbol=symbol, action=action, ordertype= order_type, qty=qty, price= limit_price ,expiry = expiry , time_in_force = time_in_force,
+                                gtd_datetime = gtd_datetime, stop_limit_price = stop_limit_price , session = session )
+            
+
+                ## For Order Status flash
+                time.sleep(3)
+                latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
+                status = latest_record.executed_order_status
+                if status == 'Order Reject Duplicate id':
+                    flash('Order Reject Duplicate id')
+                elif (status == 'Open Order') or (status == 'Completed Order'):
+                    flash('Order Place Successfull')
+                else:
+                    flash('Order failed to reach IBKR. Check Your API connection')
+            else:
+                if limit_price:
+                    order_id = ib_app.place_order(symbol=symbol, action=action, ordertype= order_type, qty=qty, price= limit_price ,expiry = expiry , time_in_force = time_in_force,
+                                gtd_datetime = gtd_datetime, stop_limit_price = stop_limit_price , session = session )
+            
+
+                    ## For Order Status flash
+                    time.sleep(3)
+                    latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
+                    status = latest_record.executed_order_status
+                    if status == 'Order Reject Duplicate id':
+                        flash('Order Reject Duplicate id')
+                    elif (status == 'Open Order') or (status == 'Completed Order'):
+                        flash('Order Place Successfull')
+                    else:
+                        flash('Order failed to reach IBKR. Check Your API connection')
+                else:
+                    flash('Limit Price is required. Please enter a value.')
+    
     return render_template('orderplace.html')
 
 
@@ -891,10 +928,10 @@ def run_ib_api():
     """Start IB API in a separate thread for live data"""
     print("🔌 Starting IB API...inside run_ib_api")
     # loadenv()
-    #ib_app.connect(ip, port, client_id)
-   
-    #ib_app.connect('127.0.0.1', 4002, 365)
     ib_app.connect(ip, port, client_id)
+   
+    # ib_app.connect('127.0.0.1', 4002, 365)
+    #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 4002 , 15)
     time.sleep(10)
     threading.Thread(target=ib_app.run).start()
@@ -1850,6 +1887,11 @@ def create_account():
 
 
 
+
+
+# code_run()
+# load_env()
+# create_dash_app(app)           # for live
 def start_background_process():
     print("🧵 Starting background threads...")
     threading.Thread(target=run_ib_api, daemon=True).start()
@@ -1868,5 +1910,6 @@ if __name__ == '__main__':
 
     start_background_process()
     app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
+    
     
     

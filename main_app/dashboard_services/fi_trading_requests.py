@@ -224,6 +224,7 @@ class IBApp(EWrapper, EClient):
         finally:
             session.close()
 
+        return order_id
 
     def place_bracket_order(self  ,symbol='', action='', qty=0, price=0 ,expiry = '' , time_in_force = '' ,gtd_datetime = '',profit_price = 0 , stop_loss_price = 0, session = session  ):
         """ Method to place a bracket order """
@@ -396,6 +397,8 @@ class IBApp(EWrapper, EClient):
             session.rollback()
         finally:
             session.close()
+
+        return self.order_id
 
     def order_modify(self  ,order_id = '' ,symbol='', action ='',qty = 0, new_price = 0, orderref = '' ,session = session  ):
 

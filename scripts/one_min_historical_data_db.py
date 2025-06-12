@@ -162,7 +162,7 @@ if __name__ == "__main__":
     ip = os.getenv('ip')
     port = int(os.getenv('port'))
     client_id = int(os.getenv('historical_data_client_id'))
-
+    
     app.connect(ip, port, client_id)
 
     thread = threading.Thread(target=run_loop, args=(app,), daemon=True)
