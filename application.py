@@ -79,6 +79,10 @@ print("✅ App type:", type(app))
 
 
 
+def startup():
+    print("🌍 Running in Production Environment")
+    start_background_process()
+
 
 db_ip,db_username,db_password,db_name,port,client_id, environment= load_env()
 app.config['SQLALCHEMY_DATABASE_URI'] = f'postgresql://{db_username}:{db_password}@{db_ip}/{db_name}'
@@ -1863,10 +1867,13 @@ def code_run():
         # Start the background process only when the Flask app is fully initialized
         start_background_process()
 
+
+
 code_run()
 load_env()
 create_dash_app(app)           # for live
 print("Connection details are ",client_id)
+
 if __name__ == '__main__':
 
     start_background_process()

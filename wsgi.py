@@ -1,4 +1,6 @@
-from application import app  # assuming your main Flask object is `app`
+# wsgi.py
+from application import app
 
 if __name__ == "__main__":
-    app.run()
+    print("✅ Launching Flask directly from wsgi.py")
+    app.run(host="127.0.0.1", port=8000, debug=True, threaded=True)

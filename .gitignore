@@ -29,3 +29,4 @@ myenv/
 build/
 dist/
 *.egg-info/
+*.log
