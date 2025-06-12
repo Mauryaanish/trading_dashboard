@@ -885,6 +885,7 @@ def run_ib_api():
     load_dotenv()
     ip = os.getenv('ip')
     """Start IB API in a separate thread for live data"""
+    print("🔌 Starting IB API...inside run_ib_api")
     # loadenv()
     #ib_app.connect(ip, port, client_id)
    
@@ -895,7 +896,7 @@ def run_ib_api():
     threading.Thread(target=ib_app.run).start()
     print("Starting IB API...",ip, port, client_id)
 
-    print("IB API Thread started.")
+    print("IB API Thread started. proceeding for continuous requests")
     time.sleep(1)  # Allow time for connection
 
     ib_app.continuous_requests()  # Request market data
@@ -1846,6 +1847,7 @@ def create_account():
 
 
 def start_background_process():
+    print("🧵 Starting background threads...")
     threading.Thread(target=run_ib_api, daemon=True).start()
     threading.Thread(target=delayed_restart_algos, daemon=True).start()
 
@@ -1859,19 +1861,15 @@ def code_run():
     elif environment == 'production':
         print("🌍 Running in Production Environment")
         # Start the background process only when the Flask app is fully initialized
-        @app.before_first_request
-        def activate_background_threads():
-            print("🚀 Flask is starting... activating background threads.")
-            start_background_process()
+        start_background_process()
 
 code_run()
 load_env()
 create_dash_app(app)           # for live
 print("Connection details are ",client_id)
 if __name__ == '__main__':
-    # ✅ Run run_ib_api() in another thread
-    #create_dash_app(app)
-    # code_run()         # for local
-    app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
+
     start_background_process()
+    app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
+    
     
