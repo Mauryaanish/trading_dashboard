@@ -631,7 +631,7 @@ class IBApp(EWrapper, EClient):
         else:
             return 'Unknown'
         
-    def live_price(self):
+    def request_live_market_data(self):
         # expiry_date = auto_shift_expiry()
         expiry_date = os.getenv('expiry_day')
 
@@ -997,10 +997,9 @@ class IBApp(EWrapper, EClient):
             return 'ZT'
         return None
 
-    def run_trade_app(self):
+    def request_marketDepth(self):
         # expiry_date = auto_shift_expiry()
         expiry_date = os.getenv('expiry_day')
-        #print('in market depth price expiry day*********************************' , expiry_date)
         contracts = [
             {'symbol': 'ZB', 'lastTradeDateOrContractMonth': expiry_date},
             {'symbol': 'ZN', 'lastTradeDateOrContractMonth': expiry_date},
@@ -1022,8 +1021,8 @@ class IBApp(EWrapper, EClient):
     def continuous_requests(self):
         print("Running inside continuous requests")
         """Keep requesting PnL and positions at regular intervals"""
-        self.run_trade_app()
-        self.live_price()  # Live Price Fetching
+        self.request_marketDepth()
+        self.request_live_market_data()  # Live Price Fetching
         self.request_pnL() # Request Pnl
         self.request_positions()
         load_dotenv()

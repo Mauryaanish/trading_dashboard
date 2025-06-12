@@ -428,143 +428,136 @@ def order_place():
 @app.route('/place_order', methods=['POST'])
 @login_required
 def place_order():
-    submit_action = request.form.get('submit_action')  # 'place' or 'save'
-
-    # print('submit action value' , submit_action)
-    time_in_force = None
-    gtd_datetime = None
-    # Get form data
-    action = request.form['action']
-    symbol = request.form['symbolname']
-    expiry = request.form['expirymonth']
-    order_type = request.form['orderType']
-    qty = request.form['qty']
-    # bracket_order_sub_type = request.form['subOrderType']
+    form = request.form
+    submit_action = form.get('submit_action')
     
-    limit_price = request.form['enter-price'] if request.form.get('enter-price') else None
-    #stop_limit_price = request.form.get('stop-limit-price')
-    stop_limit_price=request.form['stop-limit-price'] if request.form.get('stop-limit-price') else None
+    # Extract basic order data
+    action = form['action']
+    symbol = form['symbolname']
+    expiry = form['expirymonth']
+    order_type = form['orderType']
+    qty = int(form['qty'])
 
+    # Optional prices
+    limit_price = handle_to_decimal(form.get('enter-price')) if form.get('enter-price') else None
+    stop_limit_price = handle_to_decimal(form.get('stop-limit-price')) if form.get('stop-limit-price') else None
+    profit_price = handle_to_decimal(form.get('takeProfitPrice')) if form.get('takeProfitPrice') else None
+    stop_loss_price = handle_to_decimal(form.get('stopLossPrice')) if form.get('stopLossPrice') else None
 
-    ## Bracket order target and stop loss price
-    profit_price=request.form['takeProfitPrice'] if request.form.get('takeProfitPrice') else None
-    stop_loss_price=request.form['stopLossPrice'] if request.form.get('stopLossPrice') else None
-    
-    # print('stop limit price -----' , stop_limit_price)
-    # Handle the "Time in Force" data
-    time_in_force = request.form.get('time_in_force')  or None
+    # Time in force and GTD
+    time_in_force = form.get('time_in_force')
+    time_in_force = time_in_force.upper() if time_in_force else None
+    gtd_datetime = form.get('gtd_datetime')
 
-
-    # Check if 'time_in_force' is not None and call .upper() only if it exists
-    if time_in_force:
-        time_in_force = time_in_force.upper()  # Can be "GTC" or "GTD"
-
-
-    gtd_datetime = request.form.get('gtd_datetime')  or None
-   
-    if limit_price != None:
-        limit_price = handle_to_decimal(price = limit_price)
-
-    if stop_limit_price != None:
-        stop_limit_price = handle_to_decimal(price = stop_limit_price)
-
-    
     # Print out form values for debugging
-    #print(f'Symbol: {symbol} | Action: {action} | Order Type: {order_type} | Quantity: {qty} | Limit Price: {limit_price} | Stop limit : {stop_limit_price} | expiry : {expiry} | time in force : {time_in_force} | gtd_datetime : {gtd_datetime}')
-
-
-    # Read the qunatity in macro controller data base
+    print(f'Symbol: {symbol} | Action: {action} | Order Type: {order_type} | Quantity: {qty} | Limit Price: {limit_price} | Stop limit : {stop_limit_price} | expiry : {expiry} | time in force : {time_in_force} | gtd_datetime : {gtd_datetime}')
+    
+    # Adjust quantity based on macro controller
     macro_record = MacroController.query.filter_by(instrument=symbol).first()
     if macro_record:
-        max_quantity = int(macro_record.max_quantity)  # Convert to int for comparison
-        if int(qty) > max_quantity:
-            qty = max_quantity  # Adjust order quantity
+        max_qty = int(macro_record.max_quantity)
+        qty = min(qty, max_qty)
+
+    # Save order
     if submit_action == 'save':
-        try:
-            saved_order = SavedOrder(
-                action = action,
-                symbolname = symbol,
-                expirymonth = expiry,
-                qty = qty,
-                order_type = order_type,
-                enter_price = limit_price,
-                stop_limit_price = stop_limit_price,
-                take_profit = profit_price,
-                stop_loss = stop_loss_price,
-                time_in_force = time_in_force,
-                gtd_datetime = gtd_datetime,
-                save_order_time = import_dubai_time(),
-                save_active_order = True,
-                order_place_delete_time = ''
+        if (order_type == 'MKT'):
+            try:
+                saved_order = SavedOrder(
+                    action=action,
+                    symbolname=symbol,
+                    expirymonth=expiry,
+                    qty=qty,
+                    order_type=order_type,
+                    enter_price=limit_price,
+                    stop_limit_price=stop_limit_price,
+                    take_profit=profit_price,
+                    stop_loss=stop_loss_price,
+                    time_in_force=time_in_force,
+                    gtd_datetime=gtd_datetime,
+                    save_order_time=import_dubai_time(),
+                    save_active_order=True,
+                    order_place_delete_time=''
+                )
+                db.session.add(saved_order)
+                db.session.commit()
+                flash('Order saved successfully!', 'success')
+            except Exception as e:
+                db.session.rollback()
+                flash(f"Error saving order: {e}", 'danger')
 
-            )
-            db.session.add(saved_order)
-            db.session.commit()
-            flash('Order saved successfully!', 'success')
-
-        except Exception as e:
-            db.session.rollback()
-            flash(f"Error saving order: {e}", 'danger')
-
-        
-        return redirect('/orderplace')
-    else:
-        ## for place the order
-        if order_type == 'BRACKETORDER':
-            if limit_price:
-                order_id = ib_app.place_bracket_order(symbol=symbol, action=action, qty=qty, price=limit_price ,expiry = expiry ,
-                                            time_in_force = time_in_force ,gtd_datetime = gtd_datetime,profit_price = handle_to_decimal(price = profit_price) ,
-                                            stop_loss_price = handle_to_decimal(price = stop_loss_price),session = session)
-                
-                ## For Order Status flash
-                time.sleep(3)
-                latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
-
-                status = latest_record.executed_order_status
-                if status == 'Order Reject Duplicate id':
-                    flash('Order Reject Duplicate id')
-                elif status == 'Open Order':
-                    flash('Order Place Successfull')
-                else:
-                    flash('Order failed to reach IBKR. Check Your API connection')
-            else:
-                flash('Limit Price is required. Please enter a value.')
-
+            return redirect('/orderplace')
         else:
-            if order_type == 'MKT':
-                order_id = ib_app.place_order(symbol=symbol, action=action, ordertype= order_type, qty=qty, price= limit_price ,expiry = expiry , time_in_force = time_in_force,
-                                gtd_datetime = gtd_datetime, stop_limit_price = stop_limit_price , session = session )
-            
+            if not limit_price:
+                flash('Limit Price is required. Please enter a value.')
+                return render_template('orderplace.html')
+            try:
+                saved_order = SavedOrder(
+                    action=action,
+                    symbolname=symbol,
+                    expirymonth=expiry,
+                    qty=qty,
+                    order_type=order_type,
+                    enter_price=limit_price,
+                    stop_limit_price=stop_limit_price,
+                    take_profit=profit_price,
+                    stop_loss=stop_loss_price,
+                    time_in_force=time_in_force,
+                    gtd_datetime=gtd_datetime,
+                    save_order_time=import_dubai_time(),
+                    save_active_order=True,
+                    order_place_delete_time=''
+                )
+                db.session.add(saved_order)
+                db.session.commit()
+                flash('Order saved successfully!', 'success')
+            except Exception as e:
+                db.session.rollback()
+                flash(f"Error saving order: {e}", 'danger')
 
-                ## For Order Status flash
-                time.sleep(3)
-                latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
-                status = latest_record.executed_order_status
-                if status == 'Order Reject Duplicate id':
-                    flash('Order Reject Duplicate id')
-                elif (status == 'Open Order') or (status == 'Completed Order'):
-                    flash('Order Place Successfull')
-                else:
-                    flash('Order failed to reach IBKR. Check Your API connection')
-            else:
-                if limit_price:
-                    order_id = ib_app.place_order(symbol=symbol, action=action, ordertype= order_type, qty=qty, price= limit_price ,expiry = expiry , time_in_force = time_in_force,
-                                gtd_datetime = gtd_datetime, stop_limit_price = stop_limit_price , session = session )
-            
+            return redirect('/orderplace')
 
-                    ## For Order Status flash
-                    time.sleep(3)
-                    latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
-                    status = latest_record.executed_order_status
-                    if status == 'Order Reject Duplicate id':
-                        flash('Order Reject Duplicate id')
-                    elif (status == 'Open Order') or (status == 'Completed Order'):
-                        flash('Order Place Successfull')
-                    else:
-                        flash('Order failed to reach IBKR. Check Your API connection')
-                else:
-                    flash('Limit Price is required. Please enter a value.')
-    
+    # Place order
+    if order_type == 'BRACKETORDER':
+        if not limit_price:
+            flash('Limit Price is required. Please enter a value.')
+            return render_template('orderplace.html')
+
+        order_id = ib_app.place_bracket_order(
+            symbol=symbol, action=action, qty=qty, price=limit_price,
+            expiry=expiry, time_in_force=time_in_force, gtd_datetime=gtd_datetime,
+            profit_price=profit_price, stop_loss_price=stop_loss_price, session=session
+        )
+
+    elif order_type == 'MKT':
+        order_id = ib_app.place_order(
+            symbol=symbol, action=action, ordertype=order_type, qty=qty, price=limit_price,
+            expiry=expiry, time_in_force=time_in_force, gtd_datetime=gtd_datetime,
+            stop_limit_price=stop_limit_price, session=session
+        )
+
+    else:  # Limit/Stop orders
+        if not limit_price:
+            flash('Limit Price is required. Please enter a value.')
+            return render_template('orderplace.html')
+
+        order_id = ib_app.place_order(
+            symbol=symbol, action=action, ordertype=order_type, qty=qty, price=limit_price,
+            expiry=expiry, time_in_force=time_in_force, gtd_datetime=gtd_datetime,
+            stop_limit_price=stop_limit_price, session=session
+        )
+
+    # Check order status
+    time.sleep(3)
+    latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
+    status = latest_record.executed_order_status if latest_record else 'Unknown'
+
+    if status == 'Order Reject Duplicate id':
+        flash('Order Rejected: Duplicate ID', 'danger')
+    elif status in ['Open Order', 'Completed Order']:
+        flash('Order Placed Successfully', 'success')
+    else:
+        flash('Order failed to reach IBKR. Check your API connection.', 'danger')
+
     return render_template('orderplace.html')
 
 
@@ -602,8 +595,8 @@ def save_order_place():
         order = SavedOrder.query.filter_by(id=order_id).first()
 
         if not order:
-            flash('Order not found')
-            return redirect('/orderplace')
+            flash('Order Not Found!', 'danger')
+            return render_template('orderplace.html')
 
         symbol = order.symbolname
         action = order.action
@@ -655,13 +648,13 @@ def save_order_place():
 
         # Commit changes
         db.session.commit()
-        flash('Order placed and updated successfully')
-        return redirect('/orderplace')
+        flash('Order placed and updated successfully' , 'success')
+        return render_template('orderplace.html')
 
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash("Error placing order:")
-        return redirect('/orderplace')
+        flash("Error placing order:" , 'danger')
+        return render_template('orderplace.html')
 
 #4. Order Management Module
 # 4. Save Order Delete
@@ -675,7 +668,7 @@ def save_order_delete():
         order = SavedOrder.query.filter_by(id=order_id).first()
 
         if not order:
-            flash('Order not found')
+            flash('Order not found' , 'danger')
             return redirect('/orderplace')
 
         # Update flags
@@ -684,12 +677,12 @@ def save_order_delete():
 
         # Commit changes
         db.session.commit()
-        flash('Order Delete successfully')
+        flash('Order Delete successfully' , 'success')
         return redirect('/orderplace')
 
     except SQLAlchemyError as e:
         db.session.rollback()
-        flash("Error order delete:")
+        flash("Error order delete:" ,'danger' )
         return redirect('/orderplace')
     
 
@@ -932,9 +925,9 @@ def run_ib_api():
     """Start IB API in a separate thread for live data"""
     print("🔌 Starting IB API...inside run_ib_api")
     # loadenv()
-    ib_app.connect(ip, port, client_id)
+    #ib_app.connect(ip, port, client_id)
    
-    # ib_app.connect('127.0.0.1', 4002, 365)
+    ib_app.connect('127.0.0.1', 4002, 365)
     #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 4002 , 15)
     time.sleep(10)
