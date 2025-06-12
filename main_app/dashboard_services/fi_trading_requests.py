@@ -1020,7 +1020,7 @@ class IBApp(EWrapper, EClient):
             
 
     def continuous_requests(self):
-        # print("Running inside continuous requests")
+        print("Running inside continuous requests")
         """Keep requesting PnL and positions at regular intervals"""
         self.run_trade_app()
         self.live_price()  # Live Price Fetching
@@ -1032,7 +1032,7 @@ class IBApp(EWrapper, EClient):
         while True:
             # self.live_position_data.clear()
             self.reqAllOpenOrders() # Request for all position
-            #print('--------------------' , self.open_orders)
+            print('--------------------' , self.open_orders)
             # print("Running while True requests") #debugging
             # self.live_position_data.clear()
             self.reqAllOpenOrders() # Request for all position

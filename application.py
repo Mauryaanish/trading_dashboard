@@ -712,7 +712,11 @@ def serve_pdf(filename):
 # 2. Live PnL from IBKR
 @app.route('/live_pnl')
 def live_pnl():
-    print("Live PnL data:", ib_app.live_pnl_data)
+    if not ib_app.live_pnl_data:
+        pass
+        # print("No live PnL data available.")
+    else:
+        print("Live PnL data:", ib_app.live_pnl_data)
     return jsonify(ib_app.live_pnl_data)
 
 
