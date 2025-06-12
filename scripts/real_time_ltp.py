@@ -29,6 +29,7 @@ class IBApp(EWrapper, EClient):
         self.connected_flag = True
 
     def error(self, reqId, errorCode, errorString, advancedOrderRejectJson=''):
+        print( f"Error {reqId}: {errorCode} - {errorString}")
         error_msg = f"Error {reqId}: {errorCode} - {errorString}"
         current_datetime = import_dubai_time()
         error_log_save_hist_ltp(current_datetime = current_datetime , error_code = errorCode, massage = errorString , py_file ='Ltp_error')

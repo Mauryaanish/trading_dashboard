@@ -317,7 +317,7 @@ def approve_users():
 @login_required
 def index():
     # Only allow access to error log for specific users
-    allowed_users = ['Anand','anish']
+    allowed_users = ['Anand','Anish']
     show_error_log = current_user.username in allowed_users
     return render_template('dashboard_main.html', show_error_log=show_error_log)
 
@@ -450,7 +450,8 @@ def place_order():
     gtd_datetime = form.get('gtd_datetime')
 
     # Print out form values for debugging
-    print(f'Symbol: {symbol} | Action: {action} | Order Type: {order_type} | Quantity: {qty} | Limit Price: {limit_price} | Stop limit : {stop_limit_price} | expiry : {expiry} | time in force : {time_in_force} | gtd_datetime : {gtd_datetime}')
+    current_datetime = import_dubai_time()
+    print(f'Current Date Time : {current_datetime} | Symbol: {symbol} | Action: {action} | Order Type: {order_type} | Quantity: {qty} | Limit Price: {limit_price} | Stop limit : {stop_limit_price} | expiry : {expiry} | time in force : {time_in_force} | gtd_datetime : {gtd_datetime}')
     
     # Adjust quantity based on macro controller
     macro_record = MacroController.query.filter_by(instrument=symbol).first()
@@ -705,11 +706,12 @@ def serve_pdf(filename):
 # 2. Live PnL from IBKR
 @app.route('/live_pnl')
 def live_pnl():
+    current_datetime = import_dubai_time()
     if not ib_app.live_pnl_data:
         pass
         # print("No live PnL data available.")
     else:
-        print("Live PnL data:", ib_app.live_pnl_data)
+        print(f"Current Date Time: {current_datetime} | Live PnL data: {ib_app.live_pnl_data}")
     return jsonify(ib_app.live_pnl_data)
 
 
@@ -921,9 +923,10 @@ def update_limit_price():
 
 def run_ib_api():
     load_dotenv()
+    current_datetime = import_dubai_time()
     ip = os.getenv('ip')
     """Start IB API in a separate thread for live data"""
-    print("🔌 Starting IB API...inside run_ib_api")
+    print(f"Current Date Time: {current_datetime} | Starting IB API...inside run_ib_api")
     # loadenv()
     #ib_app.connect(ip, port, client_id)
    
@@ -932,9 +935,9 @@ def run_ib_api():
     #ib_app.connect('192.168.52.139' , 4002 , 15)
     time.sleep(10)
     threading.Thread(target=ib_app.run).start()
-    print("Starting IB API...",ip, port, client_id)
+    print(f"Current Date Time:{current_datetime} | Starting IB API... Ip : {ip} | Port: {port} | Client ID: {client_id}")
 
-    print("IB API Thread started. proceeding for continuous requests")
+    print(f"Current Date Time : {current_datetime} | IB API Thread started. proceeding for continuous requests")
     time.sleep(1)  # Allow time for connection
 
     ib_app.continuous_requests()  # Request market data
@@ -1890,13 +1893,15 @@ def create_account():
 # load_env()
 # create_dash_app(app)           # for live
 def start_background_process():
-    print("🧵 Starting background threads...")
+    current_datetime = import_dubai_time()
+    print(f"Current Date Time : {current_datetime} | 🧵 Starting background threads...")
     threading.Thread(target=run_ib_api, daemon=True).start()
     threading.Thread(target=delayed_restart_algos, daemon=True).start()
 
 
 def initialize_flask():
-    print("🌍 Initializing Flask app and background processes")
+    current_datetime = import_dubai_time()
+    print(f"Current Date Time : {current_datetime} 🌍 Initializing Flask app and background processes")
     # Set env, create dash apps, IB login, etc.
     load_env()
     create_dash_app(app)
