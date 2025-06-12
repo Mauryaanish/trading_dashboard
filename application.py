@@ -1855,24 +1855,14 @@ def start_background_process():
     threading.Thread(target=run_ib_api, daemon=True).start()
     threading.Thread(target=delayed_restart_algos, daemon=True).start()
 
-def code_run():
-    if environment == 'local':
-        
-        print(f"🌍 Running in Local Environment :")
-        
-        start_background_process()
 
-    elif environment == 'production':
-        print("🌍 Running in Production Environment")
-        # Start the background process only when the Flask app is fully initialized
-        start_background_process()
-
-
-
-code_run()
-load_env()
-create_dash_app(app)           # for live
-print("Connection details are ",client_id)
+def initialize_flask():
+    print("🌍 Initializing Flask app and background processes")
+    # Set env, create dash apps, IB login, etc.
+    load_env()
+    create_dash_app(app)
+    start_background_process()
+    return app
 
 if __name__ == '__main__':
 
