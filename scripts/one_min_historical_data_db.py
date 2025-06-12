@@ -164,6 +164,7 @@ if __name__ == "__main__":
     client_id = int(os.getenv('historical_data_client_id'))
     
     app.connect(ip, port, client_id)
+    print("App is connected",ip, port, client_id)
 
     thread = threading.Thread(target=run_loop, args=(app,), daemon=True)
     thread.start()
