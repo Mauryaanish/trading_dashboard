@@ -317,7 +317,7 @@ def approve_users():
 @login_required
 def index():
     # Only allow access to error log for specific users
-    allowed_users = ['Anand','Anish']
+    allowed_users = ['Anish', 'abhisar', 'eanand']
     show_error_log = current_user.username in allowed_users
     return render_template('dashboard_main.html', show_error_log=show_error_log)
 
