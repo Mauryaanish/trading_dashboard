@@ -870,7 +870,7 @@
                     <th>Ask</th>
                     <th>Timestamp</th>
                     <th>Notice Day</th>
-                    <th>Set Alert</th> <!-- New Column -->
+                    <!-- <th>Set Alert</th> New Column -->
                 </tr>
             </thead>
             <tbody id="market-data">
@@ -879,7 +879,7 @@
         </table>
     </div>
 
-    <!-- Alert Modal -->
+    <!-- Alert Modal
    <div id="alertModal" style="display:none; position:fixed; top:20%; left:35%; background:#fff; border:1px solid #ccc; padding:20px; z-index:1000;">
         <h3>Set Alert</h3>
         <form id="alertForm">
@@ -898,7 +898,7 @@
             <button type="button" onclick="submitAlert()">Set Alert</button>
             <button type="button" onclick="closeAlertModal()">Cancel</button>
         </form>
-    </div>
+    </div> -->
 
 
 
@@ -1432,47 +1432,47 @@
         });
 
         // for alert
-        function openAlertModal(symbol, bid) {
-            console.log("Opening alert modal for", symbol, "with bid", bid); // Debug log
-            document.getElementById('alertSymbol').value = symbol;
-            document.getElementById('alertPrice').value = bid;
-            document.getElementById('alertModal').style.display = 'block';
-        }
+        // function openAlertModal(symbol, bid) {
+        //     console.log("Opening alert modal for", symbol, "with bid", bid); // Debug log
+        //     document.getElementById('alertSymbol').value = symbol;
+        //     document.getElementById('alertPrice').value = bid;
+        //     document.getElementById('alertModal').style.display = 'block';
+        // }
 
 
 
-        function closeAlertModal() {
-            document.getElementById('alertModal').style.display = 'none';
-        }
+        // function closeAlertModal() {
+        //     document.getElementById('alertModal').style.display = 'none';
+        // }
 
-        function submitAlert() {
-            const symbol = document.getElementById('alertSymbol').value;
-            const price = document.getElementById('alertPrice').value;
-            const condition = document.getElementById('alertCondition').value;
+        // function submitAlert() {
+        //     const symbol = document.getElementById('alertSymbol').value;
+        //     const price = document.getElementById('alertPrice').value;
+        //     const condition = document.getElementById('alertCondition').value;
 
-            fetch('/set_alert', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ symbol, price, condition })
-            })
-            .then(response => {
-                if (response.ok) {
-                    alert('Alert saved!');
-                } else {
-                    alert('Failed to save alert.');
-                }
-                closeAlertModal();
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error sending alert.');
-                closeAlertModal();
-            });
-        }
+        //     fetch('/set_alert', {
+        //         method: 'POST',
+        //         headers: { 'Content-Type': 'application/json' },
+        //         body: JSON.stringify({ symbol, price, condition })
+        //     })
+        //     .then(response => {
+        //         if (response.ok) {
+        //             alert('Alert saved!');
+        //         } else {
+        //             alert('Failed to save alert.');
+        //         }
+        //         closeAlertModal();
+        //     })
+        //     .catch(error => {
+        //         console.error('Error:', error);
+        //         alert('Error sending alert.');
+        //         closeAlertModal();
+        //     });
+        // }
 
-        function closeAlertModal() {
-            document.getElementById('alertModal').style.display = 'none';
-        }
+        // function closeAlertModal() {
+        //     document.getElementById('alertModal').style.display = 'none';
+        // }
 
 
 
