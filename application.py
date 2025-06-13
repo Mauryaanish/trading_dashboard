@@ -891,8 +891,19 @@ def update_limit_price():
         except Exception as e:
             print(f"Error updating limit price: {e}")
             return jsonify({'success': False})
+       
+#  or Alert Funcation
+@app.route('/set_alert', methods=['POST'])
+def set_alert():
+    data = request.get_json()
+    symbol = data.get('symbol')
+    price = data.get('price')
+    condition = data.get('condition')
 
+    # Do something with the alert (e.g., save to DB)
+    print(f"Alert received: {symbol} @ {price} ({condition})")
 
+    return jsonify({"status": "success"})
 # def run_ib_api():
 #     load_dotenv()
 #     ip = os.getenv('ip')
@@ -928,9 +939,9 @@ def run_ib_api():
     """Start IB API in a separate thread for live data"""
     print(f"Current Date Time: {current_datetime} | Starting IB API...inside run_ib_api")
     # loadenv()
-    #ib_app.connect(ip, port, client_id)
+    ib_app.connect(ip, port, client_id)
    
-    ib_app.connect('127.0.0.1', 4002, 365)
+    #ib_app.connect('127.0.0.1', 4002, 365)
     #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 4002 , 15)
     time.sleep(10)
