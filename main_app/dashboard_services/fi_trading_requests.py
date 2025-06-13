@@ -21,6 +21,8 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import or_
 from sqlalchemy.orm import declarative_base
 import os
+import sys
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from dotenv import load_dotenv
 from main_app.dashboard_services.error_save import *
 from dateutil.relativedelta import relativedelta
@@ -812,12 +814,13 @@ class IBApp(EWrapper, EClient):
     def cancelOrder(self, orderId):
         
         print(f"Cancelling order_id: {orderId}")
-        # from ibapi.order_cancel import OrderCancel
-        # cancel_obj = OrderCancel()  # create a blank cancel object
-        # EClient.cancelOrder(self, orderId, cancel_obj)
+        from ibapi.order_cancel import OrderCancel
+        cancel_obj = OrderCancel()  # create a blank cancel object
+        EClient.cancelOrder(self, orderId, cancel_obj)
 
-        super().cancelOrder(orderId)  # For ubantu and for later version 
-
+        #super().cancelOrder(orderId)  # For ubantu and for later version 
+       
+       
 
 
 

@@ -870,7 +870,6 @@
                     <th>Ask</th>
                     <th>Timestamp</th>
                     <th>Notice Day</th>
-                    <!-- <th>Set Alert</th> New Column -->
                 </tr>
             </thead>
             <tbody id="market-data">
@@ -878,29 +877,6 @@
             </tbody>
         </table>
     </div>
-
-    <!-- Alert Modal
-   <div id="alertModal" style="display:none; position:fixed; top:20%; left:35%; background:#fff; border:1px solid #ccc; padding:20px; z-index:1000;">
-        <h3>Set Alert</h3>
-        <form id="alertForm">
-            <label for="alertSymbol">Symbol:</label>
-            <input type="text" id="alertSymbol" name="symbol" readonly><br><br>
-
-            <label for="alertPrice">Price:</label>
-            <input type="text" id="alertPrice" name="price" required><br><br>
-
-            <label for="alertCondition">Condition:</label>
-            <select id="alertCondition" name="condition">
-                <option value="cross_over">Cross Over</option>
-                <option value="cross_down">Cross Down</option>
-            </select><br><br>
-
-            <button type="button" onclick="submitAlert()">Set Alert</button>
-            <button type="button" onclick="closeAlertModal()">Cancel</button>
-        </form>
-    </div> -->
-
-
 
     <div class="saved_orders_details">
         <h1>Saved Orders</h1>
@@ -1387,6 +1363,8 @@
                 .then(response => response.json())
                 .then(data => {
                     const tableBody = document.getElementById('market-data');
+                    const priceSelector = document.getElementById('enter-price');
+                    
                     tableBody.innerHTML = ''; // Clear existing data
 
                     const symbolOrder = ['ZN', 'ZT', 'ZB', 'ZF'];
@@ -1406,16 +1384,16 @@
                                 <td>${ask}</td>
                                 <td>${datetime}</td>
                                 <td>${expiry}</td>
-                                 <td><button onclick="openAlertModal('${symbol}', '${String(bid)}')">Alert</button></td>
                             `;
-
                             tableBody.appendChild(row);
+
+                            const selectedSymbol = document.getElementById('symbolname').value;
+
                         }
                     });
                 })
                 .catch(error => console.error('Error fetching market data:', error));
         }
-
         // // Fetch market data every 2 seconds
         setInterval(fetchMarketData, 2000);
 
@@ -1429,54 +1407,7 @@
 
         // // Initial market data fetch
         fetchMarketData();
-        });
-
-        // for alert
-        // function openAlertModal(symbol, bid) {
-        //     console.log("Opening alert modal for", symbol, "with bid", bid); // Debug log
-        //     document.getElementById('alertSymbol').value = symbol;
-        //     document.getElementById('alertPrice').value = bid;
-        //     document.getElementById('alertModal').style.display = 'block';
-        // }
-
-
-
-        // function closeAlertModal() {
-        //     document.getElementById('alertModal').style.display = 'none';
-        // }
-
-        // function submitAlert() {
-        //     const symbol = document.getElementById('alertSymbol').value;
-        //     const price = document.getElementById('alertPrice').value;
-        //     const condition = document.getElementById('alertCondition').value;
-
-        //     fetch('/set_alert', {
-        //         method: 'POST',
-        //         headers: { 'Content-Type': 'application/json' },
-        //         body: JSON.stringify({ symbol, price, condition })
-        //     })
-        //     .then(response => {
-        //         if (response.ok) {
-        //             alert('Alert saved!');
-        //         } else {
-        //             alert('Failed to save alert.');
-        //         }
-        //         closeAlertModal();
-        //     })
-        //     .catch(error => {
-        //         console.error('Error:', error);
-        //         alert('Error sending alert.');
-        //         closeAlertModal();
-        //     });
-        // }
-
-        // function closeAlertModal() {
-        //     document.getElementById('alertModal').style.display = 'none';
-        // }
-
-
-
-
+    });
 
         // Dynamically change button color based on action selection (BUY/SELL)
         $(document).ready(function() {
