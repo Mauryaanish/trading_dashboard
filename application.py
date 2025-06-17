@@ -1220,7 +1220,7 @@ def get_market_depth():
     #print('market depth data-----------------' , market_depth_data)
     return jsonify(market_depth_data)  # Return the data as JSON
 
-@app.route('/livedatetime')
+@app.route('/livedatetime', methods=['GET', 'HEAD'])
 def get_live_datetime():
     # Get the Dubai timezone
     dubai_tz = pytz.timezone('Asia/Dubai')
