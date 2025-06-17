@@ -393,49 +393,34 @@
         fetchIDConnect();
 
         // for live time update     
+        // for live Indian time
         function updateTime() {
             const currentTime = new Date();
 
-            // Create a DateTimeFormat object with the IST timezone
-            const formatter = new Intl.DateTimeFormat('en-IN', {
+            // IST
+            const istFormatter = new Intl.DateTimeFormat('en-IN', {
                 hour: '2-digit',
                 minute: '2-digit',
                 second: '2-digit',
                 hour12: false,
-                timeZone: 'Asia/Kolkata'  // Set the time zone to Indian Standard Time (IST)
+                timeZone: 'Asia/Kolkata'
             });
 
-            // Format the current time in IST
-            const timeString = `IST Time: ${formatter.format(currentTime)}`;
-            
-            document.getElementById("time").textContent = timeString;
+            // Dubai
+            const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+                timeZone: 'Asia/Dubai'
+            });
+
+            document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
+            document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
         }
+        updateTime();  // Run once on page load
+        setInterval(updateTime, 1000);  // Update every second
 
-        // Update the time every second
-        setInterval(updateTime, 1000);
-
-        // Initialize the time on page load
-        updateTime();
-
-        // Function to fetch the local time from the backend
-        function fetchLocalTime() {
-            fetch('/livedatetime')
-                .then(response => response.json())
-                .then(data => {
-                    const localTime = data.local_time; // Get the local time from the backend response
-                    document.getElementById('local-time').textContent = `Dubai Time: ${localTime}`;
-                })
-                .catch(error => {
-                    console.error('Error fetching local time:', error);
-                    document.getElementById('local-time').textContent = 'Dubai Time: Error fetching data';
-                });
-        }
-
-        // Update the time every second
-        setInterval(fetchLocalTime, 1000); // Call fetchLocalTime() every second
-
-        // Initialize the time on page load
-        fetchLocalTime();  // Immediately fetch the time when the page loads
     </script>
 </body>
 </html>

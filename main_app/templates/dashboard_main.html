@@ -487,26 +487,7 @@
         }
         updateTime();  // Run once on page load
         setInterval(updateTime, 1000);  // Update every second
-        // Function to fetch the local time from the backend
-        // function fetchLocalTime() {
-        //     fetch('/livedatetime')
-        //         .then(response => response.json())
-        //         .then(data => {
-        //             const localTime = data.local_time; // Get the local time from the backend response
-        //             document.getElementById('local-time').textContent = `Dubai: ${localTime}`;
-        //         })
-        //         .catch(error => {
-        //             console.error('Error fetching local time:', error);
-        //             document.getElementById('local-time').textContent = 'Dubai: Error fetching data';
-        //         });
-        // }
 
-        // // Update the time every second
-        // setInterval(fetchLocalTime, 1000); // Call fetchLocalTime() every second
-
-        // // Initialize the time on page load
-        // fetchLocalTime();  // Immediately fetch the time when the page loads
-        
 
             // Function to close the message box
         function closeMessage() {
