@@ -49,8 +49,9 @@ def resample_and_save_5m(symbol: str):
         else:
             query = session.query(table_1m).order_by(table_1m.time.asc())
             
-
+        current_time = import_dubai_time()
         df = pd.read_sql(query.statement, session.bind)
+        print(f'before resample 5 min candle {symbol}  | Current time {current_time}' , df )
         # print('dataframe' , df.head(100))
         last_record =  df.iloc[-1]
         df = df.drop(df.index[-1])
@@ -61,8 +62,8 @@ def resample_and_save_5m(symbol: str):
         
         df['time'] = pd.to_datetime(df['time'])
         df['bucket'] = df['time'].dt.floor('5min')
-        #print('dataframe 5 min' , df)
-        df.to_csv('smaple data_5min' , index=False)
+
+
         def custom_ohlc(group):
             nonzero = group[group['volume'] > 0]
             source = nonzero if not nonzero.empty else group
@@ -78,6 +79,7 @@ def resample_and_save_5m(symbol: str):
         df_5m = df.drop(columns='bucket').groupby(df['bucket']).apply(custom_ohlc).reset_index()
 
         df_5m = df_5m.rename(columns={'bucket': 'time'})
+        print(f'after resample 5 min candle {symbol}  | Current time {current_time}' , df_5m )
 
         # add custom open price in dataframe
         last_row_df = pd.DataFrame([last_record])
@@ -112,6 +114,8 @@ def resample_and_save_5m(symbol: str):
         if not filtered_records:
             print("No new 5-min records to insert.")
             return
+        
+        #print('filtered_records' , filtered_records)
         session.bulk_save_objects(filtered_records)
         session.commit()
 

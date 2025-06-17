@@ -30,7 +30,10 @@ class MultiSymbolClient(EWrapper, EClient):
             4: ("ZT", "202509"),
         }
 
-  
+    def error(self, reqId, errorCode, errorString, advancedOrderRejectJson=''):
+        current_time = import_dubai_time()
+        print( f"current time {current_time} | Error {reqId}| {errorCode} | {errorString}")
+
     def historicalData(self, reqId: int, bar: BarData):
         table_class = self.contract_map.get(reqId, None)
         if not table_class:

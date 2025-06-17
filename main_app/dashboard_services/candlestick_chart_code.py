@@ -118,13 +118,7 @@ def create_dash_app(flask_app):
             df = pd.concat([df, live_tick_df], ignore_index=True)
             df['time'] = pd.to_datetime(df['time'], utc=True)
             df['time'] = df['time'].dt.tz_convert('Asia/Kolkata')
-            # df_resampled = df.set_index('time', inplace=True)
-            # df_resampled = df.resample(time_frame).agg({
-            #     'open': 'first',
-            #     'high': 'max',
-            #     'low': 'min',
-            #     'close': 'last'
-            # }).dropna()
+           
             return df
         except Exception as e:
             print(f"Database error: {e}")
@@ -248,8 +242,15 @@ def create_dash_app(flask_app):
                 ticktext=tick_labels,
             ),
             hovermode="x unified",
-        )
+            xaxis=dict(
+                rangebreaks=[
+                    # Skip full-day weekends (Saturday and Sunday)
+                    dict(bounds=["sat", "sun"]),
+                    dict(bounds=["sun", "mon"]),
+                ]
+            )
 
+        )
         return fig
 
     return dash_app

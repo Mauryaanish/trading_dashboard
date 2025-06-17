@@ -39,7 +39,12 @@ def resample_and_save_60m(symbol: str):
         else:
             query = session.query(table_1m).order_by(table_1m.time.asc())
 
+       
+
+        current_time = import_dubai_time()
         df = pd.read_sql(query.statement, session.bind)
+        print(f'before resample 60 min candle {symbol}  | Current time {current_time}' , df )
+
         last_record = df.iloc[-1]
         df = df.drop(df.index[-1])
 
@@ -62,6 +67,9 @@ def resample_and_save_60m(symbol: str):
             })
 
         df_60m = df.drop(columns='bucket').groupby(df['bucket']).apply(custom_ohlc).reset_index()
+
+        print(f'after resample 60 min candle {symbol}  | Current time {current_time}' , df_60m )
+
         df_60m = df_60m.rename(columns={'bucket': 'time'})
         df_60m = pd.concat([df_60m, pd.DataFrame([last_record])], ignore_index=True)
 
