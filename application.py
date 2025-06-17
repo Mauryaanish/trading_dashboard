@@ -72,7 +72,11 @@ def load_env():
 
 
 # Flask app setup
-app = Flask(__name__, static_folder='main_app/static', template_folder='main_app/templates')
+# app = Flask(__name__, static_folder='main_app/static', template_folder='main_app/templates')
+app = Flask(__name__,
+            static_folder='main_app/static',
+            static_url_path='/static',
+            template_folder='main_app/templates')
 app.config['SECRET_KEY'] = 'mysecretkey'  # Change this to a secret key
 app.secret_key = 'your_secret_key'
 print("✅ App type:", type(app))
