@@ -351,3 +351,18 @@ class GunicornLog(db.Model):
     log_time = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     log_level = db.Column(db.Text, nullable=True)
     message = db.Column(db.Text, nullable=True)
+# order alert details table
+class OrderAlert(db.Model):
+    __tablename__ = 'order_alert'
+    id = db.Column(db.Integer, primary_key=True)
+    username = db.Column(db.String(50), nullable=True)
+    time = db.Column(db.TIMESTAMP(timezone=True), nullable=True, unique=False)
+    symbol = db.Column(db.String(50), nullable=True)
+    expiry = db.Column(db.String(50), nullable=True)
+    condition = db.Column(db.String(50), nullable=True)
+    alert_price = db.Column(db.String(50), nullable=True)
+    current_price = db.Column(db.String(50), nullable=True)
+    Expiration = db.Column(db.String(50), nullable=True) 
+    cancel_alert = db.Column(db.String(50), nullable=True)
+    status = db.Column(db.String(50), nullable=True)  
+    cancel_alert = db.Column(db.Boolean, default=True)  

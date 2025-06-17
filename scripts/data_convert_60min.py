@@ -35,7 +35,7 @@ def resample_and_save_60m(symbol: str):
 
         last_row = session.query(table_60m).order_by(table_60m.time.desc()).first()
         if last_row:
-            query = session.query(table_1m).filter(table_1m.time >= last_row.time).order_by(table_1m.time.asc())
+            query = session.query(table_1m).filter(table_1m.time > last_row.time).order_by(table_1m.time.asc())
         else:
             query = session.query(table_1m).order_by(table_1m.time.asc())
 

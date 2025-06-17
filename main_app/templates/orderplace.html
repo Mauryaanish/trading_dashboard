@@ -812,7 +812,52 @@
             }
         }
 
+        /* for price alert pop-up */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
 
+        .modal-content {
+            background-color: #fefefe;
+            margin: 2% auto;
+            padding: 0;
+            border: 1px solid #888;
+            width: 80%;               /* Increase width */
+            height: 90vh;             /* Set height based on viewport */
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        #alertFormFrame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            padding: 8px 16px;
+            cursor: pointer;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+        }
 
 
 
@@ -870,6 +915,7 @@
                     <th>Ask</th>
                     <th>Timestamp</th>
                     <th>Notice Day</th>
+                    <th>Set Alert</th> <!-- New column -->
                 </tr>
             </thead>
             <tbody id="market-data">
@@ -877,6 +923,16 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Modal for Alert Form -->
+    <!-- Modal -->
+    <div id="alertModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAlertPopup()">&times;</span>
+            <iframe id="alertFormFrame" src="" frameborder="0" width="100%" height="500px"></iframe>
+        </div>
+    </div>
+
 
     <div class="saved_orders_details">
         <h1>Saved Orders</h1>
@@ -1358,18 +1414,30 @@
 
             
         // Fetch market data from server
+        function openAlertPopup(symbol, price) {
+            const alertModal = document.getElementById("alertModal");
+            const alertFormFrame = document.getElementById("alertFormFrame");
+
+            alertFormFrame.src = `/set_alert_form?symbol=${encodeURIComponent(symbol)}&price=${encodeURIComponent(price)}`;
+            alertModal.style.display = "block";
+        }
+
+        function closeAlertPopup() {
+            const alertModal = document.getElementById("alertModal");
+            const alertFormFrame = document.getElementById("alertFormFrame");
+            alertModal.style.display = "none";
+            alertFormFrame.src = "";
+        }
+
         function fetchMarketData() {
             fetch('/market_data')
                 .then(response => response.json())
                 .then(data => {
                     const tableBody = document.getElementById('market-data');
-                    const priceSelector = document.getElementById('enter-price');
-                    
                     tableBody.innerHTML = ''; // Clear existing data
 
                     const symbolOrder = ['ZN', 'ZT', 'ZB', 'ZF'];
 
-                    // Loop through custom symbol order
                     symbolOrder.forEach(symbol => {
                         if (data[symbol]) {
                             const row = document.createElement('tr');
@@ -1384,18 +1452,40 @@
                                 <td>${ask}</td>
                                 <td>${datetime}</td>
                                 <td>${expiry}</td>
+                                <td>
+                                    <button 
+                                        class="open-alert-btn" 
+                                        data-symbol="${symbol}" 
+                                        data-price="${bid}">
+                                        Set Alert
+                                    </button>
+                                </td>
                             `;
                             tableBody.appendChild(row);
-
-                            const selectedSymbol = document.getElementById('symbolname').value;
-
                         }
                     });
+
+                    // After adding rows, bind click events
+                    attachAlertButtonHandlers();
                 })
                 .catch(error => console.error('Error fetching market data:', error));
         }
-        // // Fetch market data every 2 seconds
+
+        function attachAlertButtonHandlers() {
+            const alertButtons = document.querySelectorAll('.open-alert-btn');
+            alertButtons.forEach(button => {
+                button.onclick = function () {
+                    const symbol = this.getAttribute('data-symbol');
+                    const price = this.getAttribute('data-price');
+                    openAlertPopup(symbol, price);
+                };
+            });
+        }
+
+        // Fetch every 2 seconds
         setInterval(fetchMarketData, 2000);
+        // Initial fetch
+        // fetchMarketData();
 
         // // // Initial fetch to populate data immediately
     
@@ -1407,8 +1497,36 @@
 
         // // Initial market data fetch
         fetchMarketData();
-    });
+        });
 
+
+        // for price alert pop-up
+        function openAlertPopup(symbol, price) {
+            const alertModal = document.getElementById("alertModal");
+            const alertFormFrame = document.getElementById("alertFormFrame");
+
+            // Set iframe src with symbol and price
+            alertFormFrame.src = `/set_alert_form?symbol=${encodeURIComponent(symbol)}&price=${encodeURIComponent(price)}`;
+            alertModal.style.display = "block";
+        }
+
+        function closeAlertPopup() {
+            const alertModal = document.getElementById("alertModal");
+            const alertFormFrame = document.getElementById("alertFormFrame");
+            alertModal.style.display = "none";
+            alertFormFrame.src = "";
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            document.addEventListener("click", function (e) {
+                if (e.target && e.target.classList.contains("open-alert-btn")) {
+                    const symbol = e.target.getAttribute("data-symbol");
+                    const price = e.target.getAttribute("data-price");
+                    openAlertPopup(symbol, price);
+                }
+            });
+        });
+        
         // Dynamically change button color based on action selection (BUY/SELL)
         $(document).ready(function() {
         // Set initial button and container color on page load
@@ -1828,6 +1946,7 @@
         var messageBox = document.getElementById('messageBox');
         messageBox.style.display = 'none';
         }
+
 
     
     </script>

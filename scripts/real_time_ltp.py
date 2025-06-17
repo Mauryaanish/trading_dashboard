@@ -13,7 +13,8 @@ import os
 from main_app.dashboard_services.instruement_price_converter import *
 from main_app.dashboard_services.error_save import *
 from main_app.dashboard_services.db_connection import *
-
+from main_app.models.database_table_models import *
+from scripts.email_alert import *
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -41,6 +42,9 @@ class IBApp(EWrapper, EClient):
         if tickType == 4:  # Last Traded Price (LTP)
             symbol = self.symbol_map.get(reqId, f"Unknown_{reqId}")
             time_readable = datetime.now(tz=timezone.utc).strftime('%Y-%m-%d-%H:%M:%S')
+            print('before hit the fucation ********** : ')
+            fetch_price_sent_alert(symbol=symbol , price = price)
+            print('after hit the fucation ********** : ')
             session = Session()
             try:
                 existing_data = session.query(LiveMarketData).filter_by(symbol=symbol).first()
@@ -69,6 +73,7 @@ class IBApp(EWrapper, EClient):
 
     def start_streaming(self):
         expiry_day = os.getenv('expiry_day_historical_ltp')
+        print('expiry_day'  ,expiry_day)
         contracts = {
             "ZB": self.make_future_contract("ZB", expiry_day, "CBOT"),
             "ZN": self.make_future_contract("ZN", expiry_day, "CBOT"),

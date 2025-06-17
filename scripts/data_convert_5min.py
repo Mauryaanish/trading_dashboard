@@ -42,15 +42,16 @@ def resample_and_save_5m(symbol: str):
 
         # Get last record time from 5-min table
         last_row = session.query(table_5m).order_by(table_5m.time.desc()).first()
-
+        
         if last_row:
             print('Last 5-minute record time:', last_row.time)
-            query = session.query(table_1m).filter(table_1m.time >= last_row.time).order_by(table_1m.time.asc())
+            query = session.query(table_1m).filter(table_1m.time > last_row.time).order_by(table_1m.time.asc())
         else:
             query = session.query(table_1m).order_by(table_1m.time.asc())
+            
 
         df = pd.read_sql(query.statement, session.bind)
-      
+        # print('dataframe' , df.head(100))
         last_record =  df.iloc[-1]
         df = df.drop(df.index[-1])
        
@@ -60,7 +61,8 @@ def resample_and_save_5m(symbol: str):
         
         df['time'] = pd.to_datetime(df['time'])
         df['bucket'] = df['time'].dt.floor('5min')
-
+        #print('dataframe 5 min' , df)
+        df.to_csv('smaple data_5min' , index=False)
         def custom_ohlc(group):
             nonzero = group[group['volume'] > 0]
             source = nonzero if not nonzero.empty else group
@@ -72,9 +74,8 @@ def resample_and_save_5m(symbol: str):
                 'volume': source['volume'].sum()
             })
 
-        #df_5m = df.groupby('bucket').apply(custom_ohlc).reset_index()
+       
         df_5m = df.drop(columns='bucket').groupby(df['bucket']).apply(custom_ohlc).reset_index()
-
 
         df_5m = df_5m.rename(columns={'bucket': 'time'})
 
@@ -111,7 +112,6 @@ def resample_and_save_5m(symbol: str):
         if not filtered_records:
             print("No new 5-min records to insert.")
             return
-        #print('resmaple data ----------------- ' , filtered_records)
         session.bulk_save_objects(filtered_records)
         session.commit()
 
