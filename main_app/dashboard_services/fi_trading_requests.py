@@ -447,11 +447,10 @@ class IBApp(EWrapper, EClient):
         self.order_status = status
     
     def error(self, reqId, errorCode, errorString , advancedOrderRejectJson = ''):
-    #def error(self, reqId: TickerId, errorTime: int, errorCode: int, errorString: str, advancedOrderRejectJson = ""):
         """Handle error messages from the API."""
         current_datetime = import_dubai_time()
         error_message = f"Datetime : {current_datetime} : Error (ReqId: {reqId}): {errorCode} - {errorString}"
-        print(f"Error: {errorCode} - {errorString}")
+        print(f"Error: {error_message}")
         error_log_save(current_datetime = current_datetime, error_code = str(errorCode) , massage = errorString )
         # List of error codes to handle
         errorCode_list = [103, 109, 110, 10147]

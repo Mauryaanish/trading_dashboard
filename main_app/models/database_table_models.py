@@ -6,9 +6,8 @@ from datetime import datetime
 from sqlalchemy import Numeric
 from sqlalchemy import Column, String, Integer, DateTime, UniqueConstraint
 db = SQLAlchemy()
+from main_app.dashboard_services.instruement_price_converter import import_dubai_time
 
-def import_dubai_time():
-    return datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
 # User Model
 class User(db.Model, UserMixin):
