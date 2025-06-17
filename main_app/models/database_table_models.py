@@ -343,3 +343,11 @@ class ContractDetails(db.Model):
     expiry_day_historical_ltp = db.Column(db.String(50), nullable=True)  # Optional field for expiry day for historical LTP
     ContractDetails = db.Column(db.String(5000), nullable=True)  # Optional field for additional contract details
 
+
+# Gunicorn Log Model
+class GunicornLog(db.Model):
+    __tablename__ = 'gunicorn_logs'
+    id = db.Column(db.Integer, primary_key=True)
+    log_time = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    log_level = db.Column(db.Text, nullable=True)
+    message = db.Column(db.Text, nullable=True)
