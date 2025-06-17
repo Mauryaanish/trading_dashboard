@@ -715,7 +715,7 @@ def serve_pdf(filename):
 
 # 5. Dashboard Module
 # 2. Live PnL from IBKR
-@app.route('/live_pnl')
+@app.route('/live_pnl', methods=['GET', 'HEAD'])
 def live_pnl():
     current_datetime = import_dubai_time()
     if not ib_app.live_pnl_data:
@@ -727,7 +727,7 @@ def live_pnl():
 
 
 
-@app.route('/live_positions')
+@app.route('/live_positions', methods=['GET', 'HEAD'])
 def live_positions():
     # print('live position ---------' , ib_app.live_position_data)
     
@@ -740,7 +740,7 @@ def account_value():
 
 
 
-@app.route('/market_data')
+@app.route('/market_data', methods=['GET', 'HEAD'])
 def market_data():
     #print('++++++++++++++ live price' ,ib_app.market_data )
     return jsonify(ib_app.market_data)
@@ -749,7 +749,7 @@ def market_data():
 
 
 # For client wise position
-@app.route('/client_wise/data')
+@app.route('/client_wise/data', methods=['GET', 'HEAD'])
 def client_wise_position():
         # Always fetch all records to return
         all_records = session.query(clientWisePosition).all()
@@ -1134,7 +1134,7 @@ def cancel_order_endpoint():
 
 
 ## Check id connect and not connect
-@app.route('/get_id_connect')
+@app.route('/get_id_connect', methods=['GET', 'HEAD'])
 def get_id_connect():
     error_data = "Live Price Is Not Coming"  # Default message
     
