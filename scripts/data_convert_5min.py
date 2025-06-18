@@ -32,11 +32,22 @@ def resample_and_save_5m(symbol: str):
 
     try:
         last_row = session.query(table_5m).order_by(table_5m.time.desc()).first()
+        
 
-        if last_row:
+        if last_row.time.minute % 5 != 0:
+            last_two_rows = session.query(table_5m).order_by(table_5m.time.desc()).limit(2).all()
+            for row in last_two_rows:
+                session.delete(row)
+                print(f"✅ Deleted record from {table_5m.__tablename__} with time {row.time}")
+            session.commit()
+            print(f"✅ Deleted last record from {table_5m.__tablename__} with time {last_row.time}")
+            last_row = session.query(table_5m).order_by(table_5m.time.desc()).first()
+
+        elif last_row.time.minute % 5 == 0:
             session.delete(last_row)
             session.commit()
             print(f"✅ Deleted last record from {table_5m.__tablename__} with time {last_row.time}")
+        
         else:
             print("⚠️ No record found to delete.")
 
@@ -154,24 +165,24 @@ def run_every_5min_aligned(symbol):
 
 
 def start_symbol_thread(symbol):
-    now = datetime.now(timezone.utc)
-    print('Start first aligned 5 Min ')
-    # Align to the next 5-minute mark + 10 seconds
-    minute = now.minute
-    next_minute = (minute // 5 + 1) * 5
-    if next_minute >= 60:
-        next_time = now.replace(minute=0, second=10, microsecond=0) + timedelta(hours=1)
-    else:
-        next_time = now.replace(minute=next_minute, second=10, microsecond=0)
+    # now = datetime.now(timezone.utc)
+    # print('Start first aligned 5 Min ')
+    # # Align to the next 5-minute mark + 10 seconds
+    # minute = now.minute
+    # next_minute = (minute // 5 + 1) * 5
+    # if next_minute >= 60:
+    #     next_time = now.replace(minute=0, second=10, microsecond=0) + timedelta(hours=1)
+    # else:
+    #     next_time = now.replace(minute=next_minute, second=10, microsecond=0)
 
-    wait_seconds = (next_time - now).total_seconds()
-    print(f"[{symbol}] ⏳ Waiting for first aligned run at {next_time.strftime('%H:%M:%S')} ({int(wait_seconds)} seconds)...\n")
-    time.sleep(wait_seconds)
+    # wait_seconds = (next_time - now).total_seconds()
+    # print(f"[{symbol}] ⏳ Waiting for first aligned run at {next_time.strftime('%H:%M:%S')} ({int(wait_seconds)} seconds)...\n")
+    # time.sleep(wait_seconds)
 
     run_every_5min_aligned(symbol)
 
 if __name__ == "__main__":
-    symbols = ["ZN" , "ZB" , "ZF" , "ZT"]
+    symbols = ["ZN" , "ZB" , "ZT" , "ZF"]
     threads = []
 
     for sym in symbols:
