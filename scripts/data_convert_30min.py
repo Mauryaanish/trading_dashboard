@@ -32,9 +32,9 @@ def resample_and_save_30m(symbol: str):
         else:
             print("⚠️ No record found to delete.")
 
-        last_row = session.query(table_30m).order_by(table_30m.time.desc()).first()
+        
         if last_row:
-            query = session.query(table_1m).filter(table_1m.time > last_row.time).order_by(table_1m.time.asc())
+            query = session.query(table_1m).filter(table_1m.time >= last_row.time).order_by(table_1m.time.asc())
         else:
             query = session.query(table_1m).order_by(table_1m.time.asc())
 
@@ -131,17 +131,17 @@ def run_every_30min_aligned(symbol):
 def start_symbol_thread(symbol):
     now = datetime.now(timezone.utc)
     print('Start first aligned 30 Min ')
-    # # Align to the next 30-minute mark + 10 seconds
-    # minute = now.minute
-    # next_minute = (minute // 30 + 1) * 30
-    # if next_minute >= 60:
-    #     next_time = now.replace(minute=0, second=10, microsecond=0) + timedelta(hours=1)
-    # else:
-    #     next_time = now.replace(minute=next_minute, second=10, microsecond=0)
+    # Align to the next 30-minute mark + 10 seconds
+    minute = now.minute
+    next_minute = (minute // 30 + 1) * 30
+    if next_minute >= 60:
+        next_time = now.replace(minute=0, second=10, microsecond=0) + timedelta(hours=1)
+    else:
+        next_time = now.replace(minute=next_minute, second=10, microsecond=0)
 
-    # wait_seconds = (next_time - now).total_seconds()
-    # print(f"[{symbol}] ⏳ Waiting for first aligned run at {next_time.strftime('%H:%M:%S')} ({int(wait_seconds)} seconds)...\n")
-    # time.sleep(wait_seconds)
+    wait_seconds = (next_time - now).total_seconds()
+    print(f"[{symbol}] ⏳ Waiting for first aligned run at {next_time.strftime('%H:%M:%S')} ({int(wait_seconds)} seconds)...\n")
+    time.sleep(wait_seconds)
 
     run_every_30min_aligned(symbol)
 
