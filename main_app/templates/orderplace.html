@@ -64,7 +64,7 @@
             padding: 12px;
             font-size: 16px;
             background-color: #4CAF50;
-            color: white;
+            /* color: white; */
             border: none;
             border-radius: 33px;
             cursor: pointer;
@@ -859,7 +859,44 @@
             text-decoration: none;
         }
 
+        /* Add arrow styling */
+        .input-with-arrows {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
 
+        .input-with-arrows input {
+            width: 100%;
+            padding-right: 30px; /* space for arrows */
+        }
+
+        .arrow-buttons {
+            position: absolute;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #f0f0f0;
+            border-left: 1px solid #ccc;
+        }
+
+        .arrow-buttons button {
+            width: 100%;
+            height: 50%;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .arrow-buttons button:hover {
+            background: #e0e0e0;
+        }
 
     </style>
 </head>
@@ -1056,26 +1093,32 @@
             </div>
     
             <!-- Enter Price Section with Bid/Ask Selection -->
+            <!-- Enter Price Section with Bid/Ask Selection -->
             <div class="form-group" id="enter-price-container">
                 <label for="enter-price">Enter Limit Price</label>
-                <div id="enter-price" class="custom-dropdown">
-                    <input type="text" id="price-input" name="enter-price" readonly placeholder="Select Limit Price" class="input-box">
-                    <div id="price-dropdown" class="dropdown-table" style="display: none; position: absolute; background: white; border: 1px solid #ccc; width: 100%;">
-                        <table id="price-table" style="width: 100%; text-align: center;">
-                            <thead>
-                                <tr>
-                                    <th>Price</th>
-                                    <th>Qty</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- Table rows will be dynamically populated here -->
-                            </tbody>
-                        </table>
+                <div id="enter-price" class="custom-dropdown input-with-arrows">
+                    <input type="text" id="price-input" name="enter-price"
+                        placeholder="Select Limit Price" class="input-box" 
+                        onkeydown="return false;">
+                    <div class="arrow-buttons">
+                    <button id="arrow-up" type="button">▲</button>
+                    <button id="arrow-down" type="button">▼</button>
+                    </div>
+
+                    <!-- Your price table dropdown -->
+                    <div id="price-dropdown" class="dropdown-table"
+                        style="display: none; position: absolute; background: white; border: 1px solid #ccc; width: 100%;">
+                    <table id="price-table" style="width: 100%; text-align: center;">
+                        <thead>
+                        <tr><th>Price</th><th>Qty</th></tr>
+                        </thead>
+                        <tbody>
+                        <!-- populated dynamically -->
+                        </tbody>
+                    </table>
                     </div>
                 </div>
-            </div>
-    
+                </div>
             <!-- Stop Limit Price Section -->
             <div class="form-group" id="stop-limit-price-container" style="display: none;">
                 <label for="stop-limit-price">Enter Stop Limit Price</label>
@@ -1128,6 +1171,108 @@
 </div>
 
     <script>
+
+        // Already defined earlier
+        const SYMBOL_STEP_MAP = {
+            ZB: 8,  // 1/32
+            ZN: 4,  // 0.5/32
+            ZF: 2,  // 0.25/32
+            ZT: 1   // 0.125/32
+        };
+
+        let currentSymbol = 'ZN'; // default
+
+        function parsePrice(str) {
+            if (!str.includes('-')) return 0;
+            const [whole, frac = "0"] = str.split('-');
+            const [ticks = "0", decimal = "0"] = frac.split('.');
+            const base = parseInt(whole) * 32 * 8;
+            const tickVal = parseInt(ticks) * 8;
+
+            let fractionVal = 0;
+            switch (decimal) {
+                case "125": fractionVal = 1; break;
+                case "25":  fractionVal = 2; break;
+                case "375": fractionVal = 3; break;
+                case "5":   fractionVal = 4; break;
+                case "625": fractionVal = 5; break;
+                case "75":  fractionVal = 6; break;
+                case "875": fractionVal = 7; break;
+                default:    fractionVal = 0;
+            }
+
+            return base + tickVal + fractionVal;
+        }
+
+        function formatPrice(qTicks) {
+            const totalTicks = Math.floor(qTicks / 8);
+            const whole = Math.floor(totalTicks / 32);
+            const tick = totalTicks % 32;
+            const remainder = qTicks % 8;
+
+            let fraction = "";
+            switch (remainder) {
+                case 1: fraction = ".125"; break;
+                case 2: fraction = ".25"; break;
+                case 3: fraction = ".375"; break;
+                case 4: fraction = ".5"; break;
+                case 5: fraction = ".625"; break;
+                case 6: fraction = ".75"; break;
+                case 7: fraction = ".875"; break;
+                default: fraction = ""; break;
+            }
+
+            return `${whole}-${tick}${fraction}`;
+        }
+
+        function stepPriceInput(direction) {
+            const input = document.getElementById("price-input");
+            if (!input) return;
+
+            const currentValue = input.value.trim();
+
+            // ✅ Do nothing if input is empty
+            if (!currentValue) {
+                console.log("No price selected — skipping step");
+                return;
+            }
+
+            let qTicks = parsePrice(currentValue);
+            const step = SYMBOL_STEP_MAP[currentSymbol] || 4;
+
+            qTicks += direction * step;
+            if (qTicks < 0) qTicks = 0;
+
+            const newValue = formatPrice(qTicks);
+            input.value = newValue;
+
+            console.log("Updated value to:", newValue, "Step:", step, "Symbol:", currentSymbol);
+        }
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const up = document.getElementById("arrow-up");
+            const down = document.getElementById("arrow-down");
+            const symbolSelect = document.getElementById("symbolname");
+
+            // Set default symbol
+            currentSymbol = symbolSelect.value.split('-')[0];
+
+            symbolSelect.addEventListener('change', () => {
+                currentSymbol = symbolSelect.value.split('-')[0];
+                console.log("Symbol changed to:", currentSymbol);
+            });
+
+            if (up) up.addEventListener("click", () => stepPriceInput(1));
+            else console.warn("arrow-up not found");
+
+            if (down) down.addEventListener("click", () => stepPriceInput(-1));
+            else console.warn("arrow-down not found");
+        });
+
+
+
+
         // // this is for saved order details 
         function fetchSavedOrders() {
             fetch('/save_orders')
@@ -1931,7 +2076,6 @@
         var messageBox = document.getElementById('messageBox');
         messageBox.style.display = 'none';
         }
-
 
     
     </script>

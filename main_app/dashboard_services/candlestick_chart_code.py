@@ -111,7 +111,7 @@ def create_dash_app(flask_app):
                     SELECT time, open, high, low, close
                     FROM {table_name}
                     ORDER BY time DESC
-                    LIMIT 1200
+                    LIMIT 90
                 """
                 df = pd.read_sql(query, engine)
 
@@ -243,12 +243,12 @@ def create_dash_app(flask_app):
             ),
             hovermode="x unified",
             xaxis=dict(
-                rangebreaks=[
-                    # Skip full-day weekends (Saturday and Sunday)
-                    dict(bounds=["sat", "sun"]),
-                    dict(bounds=["sun", "mon"]),
-                ]
-            )
+            rangebreaks=[
+                # Skip full-day weekends (Saturday and Sunday)
+                dict(bounds=["sat", "sun"]),
+                dict(bounds=["sun", "mon"]),
+            ]
+        )
 
         )
         return fig

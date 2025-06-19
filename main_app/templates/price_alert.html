@@ -195,8 +195,21 @@
             <label for="symbol">Symbol:</label>
             <input type="text" name="symbol" value="{{ symbol }}" readonly>
 
-            <label for="price">Price:</label>
-            <input type="text" name="price" value="{{ price }}" required>
+            <label for="price_condition">Condition</label>
+            <select id="price_condition" name="price_condition" required>
+                <option value="">--Select--</option>
+                <option value="cross_up">Cross UP</option>
+                <option value="cross_down">Cross Down</option>
+            </select>
+
+            <div style="display: flex; align-items: center; gap: 5px;">
+                <input type="text" id="alert-price" name="price" value="{{ price }}" required style="flex: 1; text-align: left; padding-left: 8px;">
+                <div style="display: flex; flex-direction: row; gap: 3px;">
+                    <button type="button" id="price-up" style="padding: 2px 6px;">▲</button>
+                    <button type="button" id="price-down" style="padding: 2px 6px;">▼</button>
+                </div>
+            </div>
+
 
 
             <div class="button-group">
@@ -253,6 +266,86 @@
     </div>
   {% endif %}
 {% endwith %}
+
+
+<script>
+    const SYMBOL_STEP_MAP = {
+        ZB: 8,   // 1/32
+        ZN: 4,   // 0.5/32
+        ZF: 2,   // 0.25/32
+        ZT: 1    // 0.125/32
+    };
+
+    // Parse price like "110-15.5" → quantized ticks
+    function parsePrice(str) {
+        if (!str.includes('-')) return 0;
+        const [whole, frac = "0"] = str.split('-');
+        const [ticks = "0", decimal = "0"] = frac.split('.');
+        const base = parseInt(whole) * 32 * 8;
+        const tickVal = parseInt(ticks) * 8;
+
+        let fractionVal = 0;
+        switch (decimal) {
+            case "125": fractionVal = 1; break;
+            case "25":  fractionVal = 2; break;
+            case "375": fractionVal = 3; break;
+            case "5":   fractionVal = 4; break;
+            case "625": fractionVal = 5; break;
+            case "75":  fractionVal = 6; break;
+            case "875": fractionVal = 7; break;
+            default:    fractionVal = 0;
+        }
+
+        return base + tickVal + fractionVal;
+    }
+
+    // Format ticks → "110-15.5"
+    function formatPrice(qTicks) {
+        const totalTicks = Math.floor(qTicks / 8);
+        const whole = Math.floor(totalTicks / 32);
+        const tick = totalTicks % 32;
+        const remainder = qTicks % 8;
+
+        let fraction = "";
+        switch (remainder) {
+            case 1: fraction = ".125"; break;
+            case 2: fraction = ".25"; break;
+            case 3: fraction = ".375"; break;
+            case 4: fraction = ".5"; break;
+            case 5: fraction = ".625"; break;
+            case 6: fraction = ".75"; break;
+            case 7: fraction = ".875"; break;
+        }
+
+        return `${whole}-${tick}${fraction}`;
+    }
+
+    function stepAlertPriceInput(direction) {
+        const input = document.getElementById("alert-price");
+        if (!input) return;
+
+        const symbolInput = document.querySelector('input[name="symbol"]');
+        if (!symbolInput || !symbolInput.value) return;
+
+        const symbol = symbolInput.value.trim().toUpperCase();
+        const step = SYMBOL_STEP_MAP[symbol] || 4;
+
+        const currentValue = input.value.trim();
+        if (!currentValue.includes("-")) return;  // Do nothing until price is manually set
+
+        let qTicks = parsePrice(currentValue);
+        qTicks += direction * step;
+        if (qTicks < 0) qTicks = 0;
+
+        input.value = formatPrice(qTicks);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("price-up").addEventListener("click", () => stepAlertPriceInput(1));
+        document.getElementById("price-down").addEventListener("click", () => stepAlertPriceInput(-1));
+    });
+</script>
+
 
 </body>
 </html>

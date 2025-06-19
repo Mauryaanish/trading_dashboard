@@ -904,17 +904,75 @@ def update_limit_price():
             return jsonify({'success': False})
        
 #  or Alert Funcation
-@app.route('/set_alert', methods=['POST'])
-def set_alert():
-    data = request.get_json()
-    symbol = data.get('symbol')
-    price = data.get('price')
-    condition = data.get('condition')
+@app.route('/set_alert_form', methods=['GET', 'POST'])
+def set_alert_form():
+    if request.method == 'POST':
+        try:
+            price = request.form.get('price')
+            symbol = request.form.get('symbol')
+            time_in_force = request.form.get('time_in_force')
+            alert_time = request.form.get('order_time')
+            price_condition = request.form.get('price_condition')
 
-    # Do something with the alert (e.g., save to DB)
-    print(f"Alert received: {symbol} @ {price} ({condition})")
+            alert_time = datetime.strptime(alert_time, "%Y-%m-%dT%H:%M")
+            current_seconds = datetime.now().second
+            final_alert_time = alert_time.replace(second=current_seconds)
 
-    return jsonify({"status": "success"})
+            user_name = 'anish'  # Or use: current_user.username
+
+            new_alert = OrderAlert(
+                username=user_name,
+                time=final_alert_time,
+                symbol=symbol,
+                expiry='202506',
+                condition=price_condition,
+                alert_price=price,
+                current_price=None,
+                Expiration=time_in_force,
+                cancel_alert=True,
+                status='Active'
+            )
+
+            db.session.add(new_alert)
+            db.session.commit()
+            flash("Alert set successfully", "success")
+        except Exception as e:
+            db.session.rollback()
+            flash("Failed to set alert", "error")
+            print(str(e))
+        finally:
+            db.session.close()
+
+        return redirect(url_for('set_alert_form'))
+    # 🛠️ GET request — FIXED: fetch symbol and price from query
+    symbol = request.args.get('symbol', '')
+    price = request.args.get('price', '')
+
+    alerts = OrderAlert.query.filter_by(status='Active').order_by(OrderAlert.id.desc()).all()
+    return render_template('price_alert.html', alerts=alerts, symbol=symbol, price=price)
+
+
+@app.route('/deactivate_alert', methods=['POST'])
+def deactivate_alert():
+    alert_id = request.form.get('alert_id')
+
+    try:
+        alert = OrderAlert.query.get(alert_id)
+        if alert and alert.username == current_user.username:
+            alert.status = 'Inactive'
+            db.session.commit()
+            flash("Alert deactivated successfully", "success")
+        else:
+            flash("Invalid alert or permission denied", "error")
+    except Exception as e:
+        db.session.rollback()
+        flash("Failed to deactivate alert", "error")
+        print(str(e))
+    finally:
+        db.session.close()
+
+    return redirect(url_for('set_alert_form'))
+
 # def run_ib_api():
 #     load_dotenv()
 #     ip = os.getenv('ip')
@@ -1931,7 +1989,7 @@ def initialize_flask():
     return app
 
 if __name__ == '__main__':
-
+    # initialize_flask()
     start_background_process()
     app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
     
