@@ -19,7 +19,7 @@ from flask_migrate import Migrate
 from dotenv import load_dotenv
 from flask_login import UserMixin, LoginManager, login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-import pytz
+from pytz import timezone, utc
 import requests
 import re
 
@@ -742,8 +742,19 @@ def account_value():
 
 @app.route('/market_data', methods=['GET', 'HEAD'])
 def market_data():
-    #print('++++++++++++++ live price' ,ib_app.market_data )
-    return jsonify(ib_app.market_data)
+    # data = {}
+    # records = (LiveBidAskData).query.all()
+    # for row in records:
+    #     dubai_time = row.datetime_utc.replace(tzinfo=utc).astimezone(timezone("Asia/Dubai")) if row.datetime_utc else None
+    #     data[row.symbol] = {
+    #         'bid': row.bid_price,
+    #         'ask': row.ask_price,
+    #         'Expiry': row.notice_day,
+    #         'datetime': dubai_time.strftime('%H:%M:%S') if dubai_time else None
+    #     }
+   
+    return  jsonify(ib_app.market_data)
+
 
 
 
@@ -752,7 +763,7 @@ def market_data():
 @app.route('/client_wise/data', methods=['GET', 'HEAD'])
 def client_wise_position():
         # Always fetch all records to return
-        all_records = session.query(clientWisePosition).all()
+        all_records = (clientWisePosition).query.all()
         if all_records:
             df = pd.DataFrame([
                 {
@@ -1989,7 +2000,7 @@ def initialize_flask():
     return app
 
 if __name__ == '__main__':
-    # initialize_flask()
+    #initialize_flask()        # for local 
     start_background_process()
     app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
     

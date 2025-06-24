@@ -153,3 +153,11 @@ def convert_price_to_handle(price , symbol , position):
 
 
     return price_str
+
+
+
+# import Utc time
+def import_utc_time():
+    utc_time = datetime.now(pytz.utc)
+    utc_datetime = utc_time.strftime("%Y-%m-%d %H:%M:%S")
+    return utc_datetime

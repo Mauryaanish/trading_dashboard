@@ -42,12 +42,12 @@ def create_dash_app(flask_app):
         dcc.Dropdown(
             id='timeframe-dropdown',
             options=[
-                {'label': '5 Min', 'value': '5m'},
-                {'label': '15 Min', 'value': '15m'},
-                {'label': '30 Min', 'value': '30m'},
-                {'label': '1 Hour', 'value': '60m'},
+                {'label': '5 Min', 'value': '5min'},
+                {'label': '15 Min', 'value': '15min'},
+                {'label': '30 Min', 'value': '30min'},
+                {'label': '1 Hour', 'value': '60min'},
             ],
-            value='60m',
+            value='60min',
             style={'width': '40%', 'margin': 'auto', 'marginTop': '10px'}
         ),
         dcc.Graph(id='candlestick-chart'),
@@ -78,9 +78,8 @@ def create_dash_app(flask_app):
         else:
             return f"{price:.2f}"
 
-    def fetch_data(symbol, time_frame="60m", start_time=None):
-        table_name = f"historical_data_{symbol}_{time_frame}"
-
+    def fetch_data(symbol, time_frame="60min", start_time=None):
+        table_name = f"market_data_{symbol}_{time_frame}"
         live_tick_df = pd.DataFrame()
         midpoint_data = LiveMarketData.query.filter_by(symbol=symbol.upper()).first()
 
@@ -88,41 +87,42 @@ def create_dash_app(flask_app):
             tick_price = midpoint_data.midpoint_price
             live_tick_utc_now = datetime.now(timezone.utc)
             live_tick_data = {
-                'time': live_tick_utc_now,
-                'open': tick_price,
-                'high': tick_price,
-                'low': tick_price,
-                'close': tick_price
+                'time_utc': live_tick_utc_now,
+                'open_price': tick_price,
+                'high_price': tick_price,
+                'low_price': tick_price,
+                'close_price': tick_price
             }
             live_tick_df = pd.DataFrame([live_tick_data])
-            live_tick_df['time'] = pd.to_datetime(live_tick_df['time'], unit='s')
+            live_tick_df['time_utc'] = pd.to_datetime(live_tick_df['time_utc'], unit='s')
 
         try:
             if start_time:
                 query = f"""
-                    SELECT time, open, high, low, close
+                    SELECT time_utc, open_price, high_price, low_price, close_price
                     FROM {table_name}
-                    WHERE time >= %(start_time)s
-                    ORDER BY time ASC
+                    WHERE time_utc >= %(start_time)s
+                    ORDER BY time_utc ASC
                 """
                 df = pd.read_sql(query, engine, params={"start_time": start_time})
             else:
                 query = f"""
-                    SELECT time, open, high, low, close
+                    SELECT time_utc, open_price, high_price, low_price, close_price
                     FROM {table_name}
-                    ORDER BY time DESC
+                    ORDER BY time_utc DESC
                     LIMIT 90
                 """
                 df = pd.read_sql(query, engine)
-
+            
             df = pd.concat([df, live_tick_df], ignore_index=True)
-            df['time'] = pd.to_datetime(df['time'], utc=True)
-            df['time'] = df['time'].dt.tz_convert('Asia/Kolkata')
+
+            df['time_utc'] = pd.to_datetime(df['time_utc'], utc=True)
+            df['time_utc'] = df['time_utc'].dt.tz_convert('Asia/Kolkata')
            
             return df
         except Exception as e:
             print(f"Database error: {e}")
-            return pd.DataFrame(columns=['time', 'open', 'high', 'low', 'close'])
+            return pd.DataFrame(columns=['time_utc', 'open_price', 'high_price', 'low_price', 'close_price'])
 
     @dash_app.callback(
         Output('candlestick-chart', 'figure'),
@@ -143,16 +143,26 @@ def create_dash_app(flask_app):
                 start_time = None
 
         df = fetch_data(selected_symbol, selected_timeframe, start_time=start_time)
+
         if df.empty:
             return go.Figure()
+        
+        # for index , row in df.iterrows():
+        #     time = row['time_utc']
+        #     open = row['open_price']
+        #     high = row['high_price']
+        #     low = row['low_price']
+        #     close = row['close_price']
 
+        #     print('---------------------------------')
+        #     print(f'time : {time} | open : {open} | high : {high} | low : {low} | close : {close}')
         df['hover_text'] = df.apply(lambda row: (
-            f"Time: {row['time'].strftime('%Y-%m-%d %H:%M')}<br>"
-            f"Open: {convert_price_format(row['open'])}<br>"
-            f"High: {convert_price_format(row['high'])}<br>"
-            f"Low: {convert_price_format(row['low'])}<br>"
-            f"Close: {convert_price_format(row['close'])}"), axis=1)
-
+            f"Time: {row['time_utc'].strftime('%Y-%m-%d %H:%M')}<br>"
+            f"Open: {convert_price_format(row['open_price'])}<br>"
+            f"High: {convert_price_format(row['high_price'])}<br>"
+            f"Low: {convert_price_format(row['low_price'])}<br>"
+            f"Close: {convert_price_format(row['close_price'])}"), axis=1)
+        
         if selected_symbol == 'zb':
             tick_step = 1 / 32
         elif selected_symbol == 'zn':
@@ -162,10 +172,10 @@ def create_dash_app(flask_app):
         elif selected_symbol == 'zt':
             tick_step = 1 / 256
         else:
-            tick_step = (df['high'].max() - df['low'].min()) / 6
+            tick_step = (df['high_price'].max() - df['low_price'].min()) / 6
 
-        y_min = df['low'].min()
-        y_max = df['high'].max()
+        y_min = df['low_price'].min()
+        y_max = df['high_price'].max()
 
         tick_vals = []
         current_tick = y_min
@@ -178,16 +188,16 @@ def create_dash_app(flask_app):
         tick_vals = tick_vals[::skip]
         tick_labels = [format_tick(val, selected_symbol) for val in tick_vals]
 
-        last_close_price = df['close'].iloc[-1]
+        last_close_price = df['close_price'].iloc[-1]
         last_close_formatted = format_tick(last_close_price, selected_symbol)
 
         fig = go.Figure(data=[
             go.Candlestick(
-                x=df['time'],
-                open=df['open'],
-                high=df['high'],
-                low=df['low'],
-                close=df['close'],
+                x=df['time_utc'],
+                open=df['open_price'],
+                high=df['high_price'],
+                low=df['low_price'],
+                close=df['close_price'],
                 increasing_line_color='green',
                 decreasing_line_color='red',
                 hovertext=df['hover_text'],
@@ -195,8 +205,8 @@ def create_dash_app(flask_app):
                 showlegend=False
             ),
             go.Scatter(
-                x=df['time'],
-                y=df['close'],
+                x=df['time_utc'],
+                y=df['close_price'],
                 mode='markers',
                 marker=dict(color='rgba(0,0,0,0)'),
                 hoverinfo='skip',
@@ -206,8 +216,8 @@ def create_dash_app(flask_app):
 
         fig.add_shape(
             type="line",
-            x0=df['time'].min(),
-            x1=df['time'].max(),
+            x0=df['time_utc'].min(),
+            x1=df['time_utc'].max(),
             y0=last_close_price,
             y1=last_close_price,
             line=dict(color="green", width=0.8, dash="dot"),

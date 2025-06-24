@@ -351,6 +351,9 @@ class GunicornLog(db.Model):
     log_time = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     log_level = db.Column(db.Text, nullable=True)
     message = db.Column(db.Text, nullable=True)
+
+
+
 # order alert details table
 class OrderAlert(db.Model):
     __tablename__ = 'order_alert'
@@ -366,3 +369,32 @@ class OrderAlert(db.Model):
     cancel_alert = db.Column(db.String(50), nullable=True)
     status = db.Column(db.String(50), nullable=True)  
     cancel_alert = db.Column(db.Boolean, default=True)  
+
+
+
+#Save live BID and ASK Price 
+class LiveBidAskData(db.Model):
+    __tablename__ = 'live_bid_ask_data'
+    id = db.Column(db.Integer, primary_key=True)
+    symbol = db.Column(db.String(10), nullable=False, unique=True)
+    bid_price = db.Column(db.String(10), nullable=False)  
+    ask_price = db.Column(db.String(10), nullable=False)
+    datetime_utc = db.Column(db.TIMESTAMP(timezone=True), nullable=True, unique=False)
+    notice_day = db.Column(db.String(50), nullable=True)
+
+
+
+class MarketDepthLevel(db.Model):
+    __tablename__ = 'market_depth_levels'
+
+    id = db.Column(db.Integer, primary_key=True)
+    symbol = db.Column(db.String(10), nullable=False)
+    position = db.Column(db.Integer, nullable=False)
+    side = db.Column(db.String(5), nullable=False)  # 'Bid' or 'Ask'
+    price = db.Column(db.String(15), nullable=False)
+    size = db.Column(db.Numeric(precision=12, scale=2), nullable=False)
+    timestamp = db.Column(db.TIMESTAMP(timezone=True), nullable=False)
+
+    __table_args__ = (
+        db.UniqueConstraint('symbol', 'position', 'side', name='unique_depth_level'),
+    )

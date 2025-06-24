@@ -26,7 +26,7 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from dotenv import load_dotenv
 from main_app.dashboard_services.error_save import *
 from dateutil.relativedelta import relativedelta
-
+from sqlalchemy.dialects.postgresql import insert
 
 
 
@@ -590,35 +590,64 @@ class IBApp(EWrapper, EClient):
         elif tickType == TickTypeEnum.ASK:
             self.update_market_data(reqId, 'ask', price )
         
-    def update_market_data(self, reqId, price_type, price ):
+    def update_market_data(self, reqId, price_type, price):
         symbol = self.reqId_to_symbol(reqId)
         if symbol not in self.market_data:
             self.market_data[symbol] = {'bid': None, 'ask': None}
 
-        ## Convert float to big handle and small handle 
+        # Convert float to formatted price string
         big_handle = int(price)
-        small_handle = (price - big_handle)/0.03125
-        price = f"{big_handle}-{small_handle}"
-        if symbol == 'ZB':
-            price = price[0:-2]
-        elif symbol == 'ZN':
-            price = price[0:8]
-        elif symbol =='ZF':
-            if len(price) < 10:
-                price = price + '0'
-            price =price[:9]
-        elif symbol == 'ZT':
-            if len(price) < 10:
-                price = price + '00' 
-            price = price[:10]
+        small_handle = (price - big_handle) / 0.03125
+        price_str = f"{big_handle}-{small_handle}"
 
-        self.market_data[symbol][price_type] = price
-        self.market_data[symbol]['Expiry'] = self.notice_day                 ## This is first notice data for manually add cme website 
-        # In your code where you need only the time:
-        dubai_time_str = import_dubai_time()  # Get the string from the function
-        dubai_time_obj = datetime.strptime(dubai_time_str, "%Y-%m-%d %H:%M:%S")  # Convert string to datetime object
-        # Now get only the time part
-        self.market_data[symbol]['datetime'] = dubai_time_obj.strftime('%H:%M:%S')
+        if symbol == 'ZB':
+            price_str = price_str[0:-2]
+        elif symbol == 'ZN':
+            price_str = price_str[0:8]
+        elif symbol == 'ZF':
+            price_str = price_str.ljust(9, '0')[:9]
+        elif symbol == 'ZT':
+            price_str = price_str.ljust(10, '0')[:10]
+
+        self.market_data[symbol][price_type] = price_str
+        self.market_data[symbol]['Expiry'] = self.notice_day
+
+        # Parse datetime from your custom import
+        utc_time_str = import_utc_time()
+        utc_time_obj = datetime.strptime(utc_time_str, "%Y-%m-%d %H:%M:%S")
+        self.market_data[symbol]['datetime'] = utc_time_obj.strftime('%H:%M:%S')
+
+        # ✅ Save to database
+        try:
+            
+            existing_entry = session.query(LiveBidAskData).filter_by(symbol=symbol).first()
+            if not existing_entry:
+                # Insert new
+                new_entry = LiveBidAskData(
+                    symbol=symbol,
+                    bid_price=price_str if price_type == 'bid' else '0-00',
+                    ask_price=price_str if price_type == 'ask' else '0-00',
+                    datetime_utc=utc_time_obj,
+                    notice_day=self.notice_day
+                )
+                session.add(new_entry)
+            else:
+                # Update existing
+                if price_type == 'bid':
+                    existing_entry.bid_price = price_str
+                elif price_type == 'ask':
+                    existing_entry.ask_price = price_str
+
+                existing_entry.datetime_utc = utc_time_obj
+                existing_entry.notice_day = self.notice_day
+
+            session.commit()
+        except Exception  as e:
+            print(f'Error in live Bid and Ask funcation: {e}')
+            session.rollback()
+        finally:
+            session.close()
+
         # print(self.market_data) #debugging
     def reqId_to_symbol(self, reqId):
         if reqId == 0:
@@ -948,37 +977,62 @@ class IBApp(EWrapper, EClient):
     def updateMktDepth(self, reqId: TickerId, position: int, operation: int, side: int, price: float, size: Decimal):
         operation_str = {0: 'Insert', 1: 'Update', 2: 'Delete'}.get(operation, 'Unknown')
         side_str = {0: 'Ask', 1: 'Bid'}.get(side, 'Unknown')
-        current_datetime = datetime.now()
-        symbol = self.get_symbol_from_req_id(reqId)
+        current_datetime = datetime.utcnow()
 
-        # For change price decimal to big and small handle 
         symbol = self.get_symbol_from_req_id(reqId)
+        if not symbol or side_str == 'Unknown':
+            return
+
+        # Convert float price to handle format
         big_handle = int(price)
-        small_handle = (price - big_handle)/0.03125
-        price = f"{big_handle}-{small_handle}"
+        small_handle = (price - big_handle) / 0.03125
+        price_str = f"{big_handle}-{small_handle:.1f}"
+
+        if symbol == 'ZT' and len(price_str) < 10:
+            price_str = price_str.ljust(10, '0')
+
+        # Update in-memory structure
+        level_data = (position, price_str, size, current_datetime)
+
+        if side == 0:
+            if len(self.symbols_data[symbol]['ask_levels']) < 10:
+                self.symbols_data[symbol]['ask_levels'].append(level_data)
+            else:
+                self.symbols_data[symbol]['ask_levels'][position] = level_data
+        elif side == 1:
+            if len(self.symbols_data[symbol]['bid_levels']) < 10:
+                self.symbols_data[symbol]['bid_levels'].append(level_data)
+            else:
+                self.symbols_data[symbol]['bid_levels'][position] = level_data
+
+        # Save to DB with try-except-finally
+        try:
+            stmt = insert(MarketDepthLevel).values(
+                symbol=symbol,
+                position=position,
+                side=side_str,
+                price=price_str,
+                size=size,
+                timestamp=current_datetime
+            ).on_conflict_do_update(
+                index_elements=['symbol', 'position', 'side'],
+                set_={
+                    'price': price_str,
+                    'size': size,
+                    'timestamp': current_datetime
+                }
+            )
+
+            session.execute(stmt)
+            session.commit()
+        except SQLAlchemyError as e:
+            session.rollback()
+            print(f"[DB ERROR] Failed to save market depth: {e}")
+        finally:
+            session.close()
+
+
         
-        ## For look ZT Price 
-        if symbol == 'ZT':
-            if len(price) < 10:
-                # Pad with zeros at the end to make it length 10
-                price = price.ljust(10, '0')
-
-        if symbol:
-            if side == 0:
-                if len(self.symbols_data[symbol]['ask_levels']) < 10:
-                    self.symbols_data[symbol]['ask_levels'].append((position, price, size ,current_datetime ))
-                else:
-                    self.symbols_data[symbol]['ask_levels'][position] = (position, price, size , current_datetime)
-            elif side == 1:
-                if len(self.symbols_data[symbol]['bid_levels']) < 10:
-                    self.symbols_data[symbol]['bid_levels'].append((position, price, size ,current_datetime))
-                else:
-                    self.symbols_data[symbol]['bid_levels'][position] = (position, price, size ,current_datetime)
-
-            # print(f"UpdateMarketDepth for {symbol}. ReqId: {reqId}, Position: {position}, Operation: {operation_str}, "
-            #       f"Side: {side_str}, Price: {price}, Size: {size}")
-            # print(f"{symbol} Bid Levels: {self.symbols_data[symbol]['bid_levels']}")
-            # print(f"{symbol} Ask Levels: {self.symbols_data[symbol]['ask_levels']}")
 
     def updateMktDepthL2(self, reqId: TickerId, position: int, marketMaker: str, operation: int, side: int, price: float, size: Decimal, isSmartDepth: bool):
         operation_str = {0: 'Insert', 1: 'Update', 2: 'Delete'}.get(operation, 'Unknown')
