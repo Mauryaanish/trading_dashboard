@@ -1,7 +1,10 @@
+# main_app/dashboard_services/db_connection.py
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker, scoped_session
 import os
 from dotenv import load_dotenv
+from contextlib import contextmanager
+
 
 load_dotenv()
 
@@ -22,3 +25,16 @@ def get_engine_and_session():
         SessionFactory = scoped_session(sessionmaker(bind=engine))
 
     return engine, SessionFactory
+
+@contextmanager
+def get_db_session():
+    _, SessionFactory = get_engine_and_session()
+    session = SessionFactory()
+    try:
+        yield session
+        session.commit()
+    except:
+        session.rollback()
+        raise
+    finally:
+        session.close()
