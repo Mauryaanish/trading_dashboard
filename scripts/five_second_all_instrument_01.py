@@ -1,3 +1,4 @@
+# scripts/five_second_all_instrument_01.py
 import threading
 import time
 import os

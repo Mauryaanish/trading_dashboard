@@ -1,3 +1,4 @@
+
 import os
 import sys
 import time
@@ -160,6 +161,7 @@ class IBHistoricalApp(EWrapper, EClient):
         self.disconnect()
         api_thread.join(timeout=2)
         print(f"[{self.symbol}] 🛑 Completed all 3 runs and disconnected.")
+
 
 
 def start_thread(symbol, expiry):
