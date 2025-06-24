@@ -124,8 +124,7 @@
         button {
             padding: 5px 10px;
             border: none;
-            background-color: #ff4d4d;
-            color: white;
+            color: #ff4d4d;
             border-radius: 4px;
             cursor: pointer;
         }
@@ -203,12 +202,17 @@
             </select>
 
             <div style="display: flex; align-items: center; gap: 5px;">
-                <input type="text" id="alert-price" name="price" value="{{ price }}" required style="flex: 1; text-align: left; padding-left: 8px;">
+                <input type="text" id="alert-price" name="price" value="{{ price }}" required 
+                    style="flex: 1; text-align: left; padding-left: 8px; font-size: 16px;">
+                
                 <div style="display: flex; flex-direction: row; gap: 3px;">
-                    <button type="button" id="price-up" style="padding: 2px 6px;">▲</button>
-                    <button type="button" id="price-down" style="padding: 2px 6px;">▼</button>
+                    <button type="button" id="price-up" 
+                            style="padding: 10px 12px; font-size: 24px; color: green;">▲</button>
+                    <button type="button" id="price-down" 
+                            style="padding: 10px 12px; font-size: 24px; color: red;">▼</button>
                 </div>
             </div>
+
 
 
 
