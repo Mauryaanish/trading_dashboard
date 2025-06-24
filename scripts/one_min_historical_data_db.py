@@ -141,6 +141,8 @@ class MultiSymbolClient(EWrapper, EClient):
                     chartOptions=[]
                 )
                 time.sleep(0.1)
+                print(f"📊 Requesting {symbol} historical data for {duration_str}...")
+                print(f"contract: {contract.symbol}, expiry: {contract.lastTradeDateOrContractMonth}, reqId: {reqId}")
         except Exception as e:
             session.rollback()
         finally:
@@ -176,7 +178,7 @@ if __name__ == "__main__":
 
     # Wait until the next `HH:MM:05` in UTC
     now = datetime.now(timezone.utc)
-    if now.second >= 8:
+    if now.second >= 3:
         next_run = (now + timedelta(minutes=1)).replace(second=8, microsecond=0)
     else:
         next_run = now.replace(second=8, microsecond=0)
