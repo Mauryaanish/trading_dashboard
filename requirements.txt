@@ -43,3 +43,4 @@ urllib3
 Werkzeug
 wsproto
 zipp
+matplotlib
