@@ -1,3 +1,4 @@
+# main_app/models/database_table_models.py
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import UserMixin
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -178,93 +179,116 @@ class AlgoOrderLogBook(db.Model):
     ibkr_order_time = db.Column(db.String,  nullable=True)
 
 
-
-
-
-# 📊 Table Schema
-class HistoricalData(db.Model):
+# 📊 Enhanced Abstract Table for 5s Real-Time Bars
+class MarketData5s(db.Model):
     __abstract__ = True
     id = db.Column(db.Integer, primary_key=True)
-    time = db.Column(db.TIMESTAMP(timezone=True), nullable=False, unique=True)
-    open = db.Column(db.Numeric, nullable=False)
-    high = db.Column(db.Numeric, nullable=False)
-    low = db.Column(db.Numeric, nullable=False)
-    close = db.Column(db.Numeric, nullable=False)
+    time_utc = Column(DateTime(timezone=True), unique=True, nullable=False)
+    open_price = db.Column(db.Numeric, nullable=False)
+    high_price = db.Column(db.Numeric, nullable=False)
+    low_price = db.Column(db.Numeric, nullable=False)
+    close_price = db.Column(db.Numeric, nullable=False)
+    volume = db.Column(db.Numeric, nullable=False)  # Decimal for futures
+    wap = db.Column(db.Numeric, nullable=False)
+    count = db.Column(db.Integer, nullable=False)
+
+
+class MarketDataZB5s(MarketData5s):
+    __tablename__ = "market_data_zb_5sec"
+
+class MarketDataZN5s(MarketData5s):
+    __tablename__ = "market_data_zn_5sec"
+
+class MarketDataZF5s(MarketData5s):
+    __tablename__ = "market_data_zf_5sec"
+
+class MarketDataZT5s(MarketData5s):
+    __tablename__ = "market_data_zt_5sec"
+
+
+
+# 📊 Abstract Base Table
+class MarketData(db.Model):
+    __abstract__ = True
+    id = db.Column(db.Integer, primary_key=True)
+    time_utc = Column(DateTime(timezone=True), unique=True, nullable=False)
+    open_price = db.Column(db.Numeric, nullable=False)
+    high_price = db.Column(db.Numeric, nullable=False)
+    low_price = db.Column(db.Numeric, nullable=False)
+    close_price = db.Column(db.Numeric, nullable=False)
     volume = db.Column(db.Integer, nullable=False)
 
-
-
-
-
-
-
-
 # ZB (30-year bonds)
-class HistoricalDataZB_1m(HistoricalData):
-    __tablename__ = "historical_data_zb_1m"
 
-class HistoricalDataZB_5m(HistoricalData):
-    __tablename__ = "historical_data_zb_5m"
+class MarketDataZB1m(MarketData):
+    __tablename__ = "market_data_zb_1min"
 
-class HistoricalDataZB_15m(HistoricalData):
-    __tablename__ = "historical_data_zb_15m"
+class MarketDataZB5m(MarketData):
+    __tablename__ = "market_data_zb_5min"
 
-class HistoricalDataZB_30m(HistoricalData):
-    __tablename__ = "historical_data_zb_30m"
+class MarketDataZB15m(MarketData):
+    __tablename__ = "market_data_zb_15min"
 
-class HistoricalDataZB_60m(HistoricalData):
-    __tablename__ = "historical_data_zb_60m"
+class MarketDataZB30m(MarketData):
+    __tablename__ = "market_data_zb_30min"
 
+class MarketDataZB60m(MarketData):
+    __tablename__ = "market_data_zb_60min"
 
 # ZN (10-year notes)
-class HistoricalDataZN_1m(HistoricalData):
-    __tablename__ = "historical_data_zn_1m"
 
-class HistoricalDataZN_5m(HistoricalData):
-    __tablename__ = "historical_data_zn_5m"
 
-class HistoricalDataZN_15m(HistoricalData):
-    __tablename__ = "historical_data_zn_15m"
+class MarketDataZN1m(MarketData):
+    __tablename__ = "market_data_zn_1min"
 
-class HistoricalDataZN_30m(HistoricalData):
-    __tablename__ = "historical_data_zn_30m"
+class MarketDataZN5m(MarketData):
+    __tablename__ = "market_data_zn_5min"
 
-class HistoricalDataZN_60m(HistoricalData):
-    __tablename__ = "historical_data_zn_60m"
+class MarketDataZN15m(MarketData):
+    __tablename__ = "market_data_zn_15min"
 
+class MarketDataZN30m(MarketData):
+    __tablename__ = "market_data_zn_30min"
+
+class MarketDataZN60m(MarketData):
+    __tablename__ = "market_data_zn_60min"
 
 # ZF (5-year notes)
-class HistoricalDataZF_1m(HistoricalData):
-    __tablename__ = "historical_data_zf_1m"
 
-class HistoricalDataZF_5m(HistoricalData):
-    __tablename__ = "historical_data_zf_5m"
 
-class HistoricalDataZF_15m(HistoricalData):
-    __tablename__ = "historical_data_zf_15m"
+class MarketDataZF1m(MarketData):
+    __tablename__ = "market_data_zf_1min"
 
-class HistoricalDataZF_30m(HistoricalData):
-    __tablename__ = "historical_data_zf_30m"
+class MarketDataZF5m(MarketData):
+    __tablename__ = "market_data_zf_5min"
 
-class HistoricalDataZF_60m(HistoricalData):
-    __tablename__ = "historical_data_zf_60m"
+class MarketDataZF15m(MarketData):
+    __tablename__ = "market_data_zf_15min"
 
+class MarketDataZF30m(MarketData):
+    __tablename__ = "market_data_zf_30min"
+
+class MarketDataZF60m(MarketData):
+    __tablename__ = "market_data_zf_60min"
 
 # ZT (2-year notes)
-class HistoricalDataZT_1m(HistoricalData):
-    __tablename__ = "historical_data_zt_1m"
 
-class HistoricalDataZT_5m(HistoricalData):
-    __tablename__ = "historical_data_zt_5m"
 
-class HistoricalDataZT_15m(HistoricalData):
-    __tablename__ = "historical_data_zt_15m"
+class MarketDataZT1m(MarketData):
+    __tablename__ = "market_data_zt_1min"
 
-class HistoricalDataZT_30m(HistoricalData):
-    __tablename__ = "historical_data_zt_30m"
+class MarketDataZT5m(MarketData):
+    __tablename__ = "market_data_zt_5min"
 
-class HistoricalDataZT_60m(HistoricalData):
-    __tablename__ = "historical_data_zt_60m"
+class MarketDataZT15m(MarketData):
+    __tablename__ = "market_data_zt_15min"
+
+class MarketDataZT30m(MarketData):
+    __tablename__ = "market_data_zt_30min"
+
+class MarketDataZT60m(MarketData):
+    __tablename__ = "market_data_zt_60min"
+
 
 
 # For live Ltp data
