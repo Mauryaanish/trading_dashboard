@@ -43,6 +43,7 @@ from sqlalchemy import inspect
 from main_app.dashboard_services.candlestick_chart_code import create_dash_app
 from flask import render_template
 from copy import deepcopy
+from main_app.dashboard_services.volume_distribution_chart import *
 
 
 
@@ -1975,8 +1976,35 @@ def create_account():
     return render_template('create_new_account.html')  # Render the form page
 
 
+## for volume distribution 
+@app.route('/volume_chart', methods=['GET', 'POST'])
+def volume_chart():
+    chart = None
+    if request.method == 'POST':
+        symbol = request.form['symbol']
+        session = request.form['session']
+        custom_start = request.form.get('custom_start', '')
+        custom_end = request.form.get('custom_end', '')
 
+        session_times = {
+            'asia': ('03:30', '11:29'),
+            'london': ('11:30', '19:29'),
+            'us': ('19:30', '01:29'),
+            'custom': (custom_start, custom_end)
+        }
 
+        start_time, end_time = session_times[session]
+
+        try:
+            engine = create_db_engine()
+            df = fetch_intraday_data_ist(engine, symbol)
+            df_filtered = filter_by_ist_time(df, start_time, end_time)
+            chart = plot_volume_histogram_base64(df_filtered, symbol, session)
+        except Exception as e:
+            print(f"Error: {e}")
+            chart = None
+
+    return render_template('volume_chart.html', chart=chart)
 
 
 
