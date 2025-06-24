@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Volume Histogram</title>
+</head>
+<body>
+    <h2>Generate Volume Histogram</h2>
+    <form method="post">
+        <label>Symbol:</label>
+        <input type="text" name="symbol" value="zn" required><br><br>
+
+        <label>Session:</label>
+        <select name="session">
+            <option value="asia">Asia</option>
+            <option value="london">London</option>
+            <option value="us">US</option>
+            <option value="custom">Custom</option>
+        </select><br><br>
+
+        <label>Custom Start (HH:MM):</label>
+        <input type="text" name="custom_start" value="11:30"><br><br>
+
+        <label>Custom End (HH:MM):</label>
+        <input type="text" name="custom_end" value="19:29"><br><br>
+
+        <button type="submit">Generate Chart</button>
+    </form>
+
+    {% if chart %}
+        <hr>
+        <h3>Chart:</h3>
+        <img src="data:image/png;base64,{{ chart }}" alt="Volume Histogram">
+    {% endif %}
+</body>
+</html>

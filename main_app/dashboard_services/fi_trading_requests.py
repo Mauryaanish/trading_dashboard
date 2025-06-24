@@ -612,41 +612,45 @@ class IBApp(EWrapper, EClient):
         self.market_data[symbol][price_type] = price_str
         self.market_data[symbol]['Expiry'] = self.notice_day
 
-        # Parse datetime from your custom import
-        utc_time_str = import_utc_time()
-        utc_time_obj = datetime.strptime(utc_time_str, "%Y-%m-%d %H:%M:%S")
-        self.market_data[symbol]['datetime'] = utc_time_obj.strftime('%H:%M:%S')
+        dubai_time_str = import_dubai_time()
+        dubai_time_obj = datetime.strptime(dubai_time_str, "%Y-%m-%d %H:%M:%S")
+        self.market_data[symbol]['datetime'] = dubai_time_obj.strftime('%H:%M:%S')
 
-        # ✅ Save to database
-        try:
+        # # Parse datetime from your custom import
+        # utc_time_str = import_utc_time()
+        # utc_time_obj = datetime.strptime(utc_time_str, "%Y-%m-%d %H:%M:%S")
+        # self.market_data[symbol]['datetime'] = utc_time_obj.strftime('%H:%M:%S')
+
+        # # ✅ Save to database
+        # try:
             
-            existing_entry = session.query(LiveBidAskData).filter_by(symbol=symbol).first()
-            if not existing_entry:
-                # Insert new
-                new_entry = LiveBidAskData(
-                    symbol=symbol,
-                    bid_price=price_str if price_type == 'bid' else '0-00',
-                    ask_price=price_str if price_type == 'ask' else '0-00',
-                    datetime_utc=utc_time_obj,
-                    notice_day=self.notice_day
-                )
-                session.add(new_entry)
-            else:
-                # Update existing
-                if price_type == 'bid':
-                    existing_entry.bid_price = price_str
-                elif price_type == 'ask':
-                    existing_entry.ask_price = price_str
+        #     existing_entry = session.query(LiveBidAskData).filter_by(symbol=symbol).first()
+        #     if not existing_entry:
+        #         # Insert new
+        #         new_entry = LiveBidAskData(
+        #             symbol=symbol,
+        #             bid_price=price_str if price_type == 'bid' else '0-00',
+        #             ask_price=price_str if price_type == 'ask' else '0-00',
+        #             datetime_utc=utc_time_obj,
+        #             notice_day=self.notice_day
+        #         )
+        #         session.add(new_entry)
+        #     else:
+        #         # Update existing
+        #         if price_type == 'bid':
+        #             existing_entry.bid_price = price_str
+        #         elif price_type == 'ask':
+        #             existing_entry.ask_price = price_str
 
-                existing_entry.datetime_utc = utc_time_obj
-                existing_entry.notice_day = self.notice_day
+        #         existing_entry.datetime_utc = utc_time_obj
+        #         existing_entry.notice_day = self.notice_day
 
-            session.commit()
-        except Exception  as e:
-            print(f'Error in live Bid and Ask funcation: {e}')
-            session.rollback()
-        finally:
-            session.close()
+        #     session.commit()
+        # except Exception  as e:
+        #     print(f'Error in live Bid and Ask funcation: {e}')
+        #     session.rollback()
+        # finally:
+        #     session.close()
 
         # print(self.market_data) #debugging
     def reqId_to_symbol(self, reqId):
