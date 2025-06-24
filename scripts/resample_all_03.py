@@ -1,4 +1,4 @@
-# scripts/3_resample_all.py
+# scripts/resample_all_03.py
 import pandas as pd
 from datetime import datetime, timedelta, timezone
 import os

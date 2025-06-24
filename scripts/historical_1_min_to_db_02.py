@@ -1,4 +1,4 @@
-
+# scripts/historical_1_min_to_db_02.py
 import os
 import sys
 import time
@@ -6,6 +6,7 @@ import pytz
 import threading
 from datetime import datetime, timedelta, timezone
 from dateutil import parser
+import subprocess
 
 from ibapi.client import EClient
 from ibapi.wrapper import EWrapper
@@ -161,6 +162,7 @@ class IBHistoricalApp(EWrapper, EClient):
         self.disconnect()
         api_thread.join(timeout=2)
         print(f"[{self.symbol}] 🛑 Completed all 3 runs and disconnected.")
+        # run resample code here
 
 
 
@@ -187,5 +189,19 @@ def main():
 
     print("✅ All historical 1-minute data fetched and saved.")
 
+def trigger_resample_via_supervisor():
+    try:
+        print("🚀 Triggering resample_all via Supervisor...")
+        result = subprocess.run(["supervisorctl", "restart", "resample_all"], capture_output=True, text=True)
+        
+        if result.returncode == 0:
+            print(f"✅ Resample start triggered:\n{result.stdout.strip()}")
+        else:
+            print(f"❌ Failed to trigger resample:\n{result.stderr.strip()}")
+    except Exception as e:
+        print(f"🔥 Error while triggering resample: {e}")
+
+
 if __name__ == "__main__":
     main()
+    trigger_resample_via_supervisor()
