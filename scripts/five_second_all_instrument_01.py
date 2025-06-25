@@ -92,6 +92,19 @@ class TradeApp(EWrapper, EClient):
         self.reqRealTimeBars(self.req_id, contract, 5, "TRADES", 0, [])
         self.run()  # Blocking call inside a thread
 
+def clear_existing_data():
+    print("🧹 Clearing existing 5s market data tables...")
+    with get_db_session() as session:
+        try:
+            for model in SYMBOL_MODEL_MAP.values():
+                num_deleted = session.query(model).delete()
+                print(f"🗑️ Cleared {num_deleted} rows from {model.__tablename__}")
+            session.commit()
+        except Exception as e:
+            session.rollback()
+            print(f"❌ Error clearing data: {e}")
+
+
 def start_streaming_thread(symbol, expiry):
     app = TradeApp(symbol, expiry)
     thread = threading.Thread(target=app.start, daemon=True)
@@ -99,6 +112,11 @@ def start_streaming_thread(symbol, expiry):
     return thread
 
 def main():
+    # Clear existing data before starting new streams
+    print("🔄 Clearing existing 5s market data...")
+    clear_existing_data()
+
+
     instruments = {
         "ZB": "202509",
         "ZN": "202509",

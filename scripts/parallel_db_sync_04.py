@@ -3,6 +3,10 @@ import time
 from datetime import timedelta
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from dotenv import load_dotenv
+
+load_dotenv()
+
 import os
 import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -14,9 +18,20 @@ from main_app.models.database_table_models import (
     MarketDataZT1m, MarketDataZT5m, MarketDataZT15m, MarketDataZT30m, MarketDataZT60m,
 )
 
+db_user = os.getenv("db_username")
+db_pass = os.getenv("db_password")
+db_name = os.getenv("db_name")
+paper_db_name = os.getenv("db_paper_name")
+paper_db_pass = os.getenv("db_paper_password")
+db_host = os.getenv("db_ip", "40.172.109.175")  # optional default
+
 # ✅ DB URIs
-LIVE_DB_URI = "postgresql://postgres:FiTrading!123@40.172.109.175:5432/fi_trading"
-PAPER_DB_URI = "postgresql://postgres:FiTrading!123@40.172.109.175:5432/paper_fi_trading"
+# LIVE_DB_URI = "postgresql://postgres:FiTrading!123@40.172.109.175:5432/fi_trading"
+# PAPER_DB_URI = "postgresql://postgres:FiTrading!123@40.172.109.175:5432/paper_fi_trading"
+
+LIVE_DB_URI = f"postgresql://{db_user}:{db_pass}@{db_host}:5432/{db_name}"
+PAPER_DB_URI = f"postgresql://{db_user}:{paper_db_pass}@{db_host}:5432/{paper_db_name}"
+print(f"Connecting to Live DB: {LIVE_DB_URI} and Paper DB: {PAPER_DB_URI} db_host: {db_host}")
 
 # 🔄 Symbol & timeframe mappings
 INSTRUMENTS = ["zb", "zn", "zf", "zt"]

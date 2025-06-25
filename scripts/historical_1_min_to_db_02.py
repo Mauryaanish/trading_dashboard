@@ -127,9 +127,19 @@ class IBHistoricalApp(EWrapper, EClient):
                 self.done.wait(timeout=120)
 
                 # --- Save to DB ---
+                # --- Save to DB ---
                 if self.data:
                     current_minute_utc = datetime.utcnow().replace(second=0, microsecond=0, tzinfo=timezone.utc)
-                    self.data = [row for row in self.data if row["time_utc"] < current_minute_utc]
+
+                    # Filter out volume == 0, but print them
+                    for row in self.data:
+                        if row["volume"] == 0:
+                            print(f"[{self.symbol}] ⏭ Skipped 0-volume bar: {row['time_utc']}")
+                    
+                    self.data = [
+                        row for row in self.data
+                        if row["time_utc"] < current_minute_utc and row["volume"] > 0
+                    ]
 
                     with get_db_session() as session:
                         existing_times = set(
@@ -148,7 +158,10 @@ class IBHistoricalApp(EWrapper, EClient):
                             session.add_all(new_records)
                             try:
                                 session.commit()
-                                print(f"[{self.symbol}] ✅ Inserted {len(new_records)} new bars.")
+                                print(f"[{self.symbol}] ✅ Inserted {len(new_records)} new bars:")
+                                for rec in new_records:
+                                    print(f"[{self.symbol}] ✅ {rec.time_utc} | O: {rec.open_price}, H: {rec.high_price}, L: {rec.low_price}, C: {rec.close_price}, V: {rec.volume}")
+
                             except Exception as e:
                                 session.rollback()
                                 print(f"[{self.symbol}] ❌ DB Error during insert: {e}")
