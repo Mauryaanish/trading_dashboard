@@ -45,11 +45,11 @@ class TradeApp(EWrapper, EClient):
         if reqId != self.req_id:
             return
 
-        if volume == 0:  # Optional: skip 0-volume bars
-            return
-
         readable_time = self.convert_time(time_)
         print(f"[{self.symbol}] Time: {readable_time}, O: {open_}, H: {high}, L: {low}, C: {close}, V: {volume}, WAP: {wap}")
+
+        if volume == 0:  # still print, but skip DB insert
+            return
 
         model_class = SYMBOL_MODEL_MAP.get(self.symbol)
         if not model_class:
