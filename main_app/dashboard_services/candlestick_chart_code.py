@@ -79,7 +79,7 @@ def create_dash_app(flask_app):
             return f"{price:.2f}"
 
     def fetch_data(symbol, time_frame="60min", start_time=None):
-        table_name = f"market_data_{symbol}_{time_frame}min"
+        table_name = f"market_data_{symbol}_{time_frame}"
         live_tick_df = pd.DataFrame()
         midpoint_data = LiveMarketData.query.filter_by(symbol=symbol.upper()).first()
 

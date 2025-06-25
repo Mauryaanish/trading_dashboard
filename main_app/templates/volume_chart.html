@@ -2,34 +2,230 @@
 <html>
 <head>
     <title>Volume Histogram</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+
+        h2 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .layout-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: space-between;
+        }
+
+        .form-section {
+            flex: 0 0 30%;
+            min-width: 280px;
+        }
+
+        .chart-section {
+            flex: 0 0 68%;
+            min-width: 300px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        form {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #2980b9;
+            color: white;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background-color: #3498db;
+        }
+
+        #custom-time {
+            display: none;
+        }
+
+        img {
+            max-width: 100%;
+            border: 1px solid #ccc;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+
+        /* Flash Popup Modal */
+        #popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        #popup-box {
+            background-color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 400px;
+            position: relative;
+            font-size: 16px;
+            color: #cc0000;
+            border: 2px solid #cc0000;
+        }
+
+        #popup-box.success {
+            color: #155724;
+            border-color: #28a745;
+        }
+
+        .popup-content {
+            margin-bottom: 10px;
+        }
+
+        .ok-btn {
+            background-color: #2980b9;
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .ok-btn:hover {
+            background-color: #3498db;
+        }
+
+        /* Mobile Responsive */
+        @media screen and (max-width: 768px) {
+            .layout-wrapper {
+                flex-direction: column;
+            }
+
+            .form-section, .chart-section {
+                flex: 100%;
+            }
+        }
+    </style>
+    <script>
+        function toggleCustomTime() {
+            const session = document.querySelector("select[name='session']").value;
+            const customTimeDiv = document.getElementById("custom-time");
+            customTimeDiv.style.display = session === "custom" ? "block" : "none";
+        }
+
+        function closePopup() {
+            const overlay = document.getElementById('popup-overlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+        }
+
+        window.onload = function () {
+            toggleCustomTime();
+            document.querySelector("select[name='session']").addEventListener("change", toggleCustomTime);
+        };
+    </script>
 </head>
 <body>
     <h2>Generate Volume Histogram</h2>
-    <form method="post">
-        <label>Symbol:</label>
-        <input type="text" name="symbol" value="zn" required><br><br>
 
-        <label>Session:</label>
-        <select name="session">
-            <option value="asia">Asia</option>
-            <option value="london">London</option>
-            <option value="us">US</option>
-            <option value="custom">Custom</option>
-        </select><br><br>
+    <!-- Flash Popup -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div id="popup-overlay">
+          {% for category, message in messages %}
+            <div id="popup-box" class="{{ category }}">
+              <div class="popup-content">
+                {{ message }}
+              </div>
+              <button class="ok-btn" onclick="closePopup()">OK</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
 
-        <label>Custom Start (HH:MM):</label>
-        <input type="text" name="custom_start" value="11:30"><br><br>
+    <div class="layout-wrapper">
+        <!-- Left: Form -->
+        <div class="form-section">
+            <form method="post">
+                <label for="symbol">Symbol:</label>
+                <select name="symbol" id="symbol" required>
+                    <option value="zb">ZB</option>
+                    <option value="zn" selected>ZN</option>
+                    <option value="zt">ZT</option>
+                    <option value="zf">ZF</option>
+                </select>
 
-        <label>Custom End (HH:MM):</label>
-        <input type="text" name="custom_end" value="19:29"><br><br>
+                <label for="session">Session:</label>
+                <select name="session" id="session">
+                    <option value="asia">Asia</option>
+                    <option value="london">London</option>
+                    <option value="us">US</option>
+                    <option value="custom">Custom</option>
+                </select>
 
-        <button type="submit">Generate Chart</button>
-    </form>
+                <div id="custom-time">
+                    <label for="custom_start">Custom Start (HH:MM):</label>
+                    <input type="text" name="custom_start" id="custom_start" value="06:00">
 
-    {% if chart %}
-        <hr>
-        <h3>Chart:</h3>
-        <img src="data:image/png;base64,{{ chart }}" alt="Volume Histogram">
-    {% endif %}
+                    <label for="custom_end">Custom End (HH:MM):</label>
+                    <input type="text" name="custom_end" id="custom_end" value="11:29">
+                </div>
+
+                <button type="submit">Generate Chart</button>
+            </form>
+        </div>
+
+        <!-- Right: Chart -->
+        <div class="chart-section">
+            {% if chart %}
+                <h3>Chart:</h3>
+                <img src="data:image/png;base64,{{ chart }}" alt="Volume Histogram">
+            {% else %}
+                <p style="color: #888;">No chart to display. Submit the form to generate one.</p>
+            {% endif %}
+        </div>
+    </div>
 </body>
 </html>
