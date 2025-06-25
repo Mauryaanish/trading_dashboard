@@ -83,43 +83,54 @@ def insert_data_from_csv(folder, symbol_file):
         print(f"⚠️ Empty CSV skipped: {file_path}")
         return
 
-    # Rename and parse columns if needed
     df.columns = [col.lower().strip() for col in df.columns]
     df.rename(columns={'time': 'time_utc'}, inplace=True)
 
-    # Convert time string to datetime
+    # Handle 'datetime' column if needed
     if 'datetime' in df.columns:
         df.rename(columns={'datetime': 'time_utc'}, inplace=True)
-    else:
-        raise ValueError(f"❌ 'datetime' column not found in {filepath}")
+    elif 'time_utc' not in df.columns:
+        raise ValueError(f"❌ 'datetime' or 'time_utc' column not found in {file_path}")
 
     df['time_utc'] = pd.to_datetime(df['time_utc'], utc=True)
 
-
     # Convert rows to list of model instances
     records = []
+    skipped_count = 0
+
     for _, row in df.iterrows():
         try:
+            volume = int(row['volume']) if not pd.isna(row['volume']) else 0
+
+            if volume == 0:
+                skipped_count += 1
+                print(f"⏭ Skipped zero-volume row: {row.to_dict()}")
+                continue
+
             obj = model(
                 time_utc=row['time_utc'],
                 open_price=Decimal(str(row['open'])),
                 high_price=Decimal(str(row['high'])),
                 low_price=Decimal(str(row['low'])),
                 close_price=Decimal(str(row['close'])),
-                volume=int(row['volume']) if not pd.isna(row['volume']) else 0
+                volume=volume
             )
+
+            print(f"✅ Will insert row: {row.to_dict()}")
             records.append(obj)
+
         except Exception as e:
-            print(f"❌ Error on row: {row}, Error: {e}")
+            print(f"❌ Error on row: {row.to_dict()}, Error: {e}")
 
     # Bulk insert
     try:
         session.bulk_save_objects(records)
         session.commit()
-        print(f"✅ Inserted {len(records)} into {key}")
+        print(f"✅ Inserted {len(records)} rows into {key}. Skipped {skipped_count} zero-volume rows.")
     except Exception as e:
         session.rollback()
         print(f"❌ DB Error for {key}: {e}")
+
 
 def main():
     for folder in os.listdir(BASE_PATH):
