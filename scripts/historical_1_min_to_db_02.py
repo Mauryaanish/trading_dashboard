@@ -18,7 +18,9 @@ from main_app.models.database_table_models import (
     MarketDataZB1m, MarketDataZN1m, MarketDataZF1m, MarketDataZT1m
 )
 from main_app.dashboard_services.db_connection import get_db_session
+from dotenv import load_dotenv
 
+load_dotenv()
 # Mapping for symbol → model
 SYMBOL_MODEL_MAP = {
     "ZB": MarketDataZB1m,
@@ -69,9 +71,11 @@ class IBHistoricalApp(EWrapper, EClient):
         model_class = SYMBOL_MODEL_MAP[self.symbol]
 
         # --- Establish IBKR connection once ---
+        ip = os.getenv('ip')
         client_id = 9000 + hash(self.symbol) % 1000
         print(f"[{self.symbol}] Connecting with client ID: {client_id}")
-        self.connect("40.172.109.175", 4002, clientId=client_id)
+        self.connect(ip, 4002, clientId=client_id)
+        print(f"[{self.symbol}] Connected to IBKR API at {ip} with client ID {client_id}")
 
         api_thread = threading.Thread(target=self.run, daemon=True)
         api_thread.start()

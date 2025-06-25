@@ -16,6 +16,9 @@ from main_app.models.database_table_models import (
     MarketDataZB5s, MarketDataZN5s, MarketDataZF5s, MarketDataZT5s
 )
 from main_app.dashboard_services.db_connection import get_db_session
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Map each symbol to its SQLAlchemy model
 SYMBOL_MODEL_MAP = {
@@ -69,7 +72,9 @@ class TradeApp(EWrapper, EClient):
 
 
     def start(self):
-        self.connect("40.172.109.175", 4002, clientId=self.req_id)
+        ip = os.getenv('ip')
+        self.connect(ip, 4002, clientId=self.req_id)
+        print(f"Connecting to IBKR at {ip} with client ID {self.req_id}..."
         print(f"Connecting to IB for {self.symbol} with request ID {self.req_id}...")
         contract = Contract()
         contract.symbol = self.symbol
@@ -97,9 +102,10 @@ def main():
     }
 
     threads = []
-    for i, (symbol, expiry) in enumerate(instruments.items(), start=3001):
+    for i, (symbol, expiry) in enumerate(instruments.items(), start=51):
         thread = start_streaming_thread(symbol, expiry, req_id=i)
         threads.append(thread)
+        time.sleep(5)
 
     try:
         while True:
