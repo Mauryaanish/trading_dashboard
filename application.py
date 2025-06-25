@@ -1976,7 +1976,6 @@ def create_account():
     return render_template('create_new_account.html')  # Render the form page
 
 
-## for volume distribution 
 @app.route('/volume_chart', methods=['GET', 'POST'])
 def volume_chart():
     chart = None
@@ -2002,10 +2001,10 @@ def volume_chart():
             chart = plot_volume_histogram_base64(df_filtered, symbol, session)
         except Exception as e:
             print(f"Error: {e}")
+            flash("Error generating chart. Check session timings.", 'error')
             chart = None
 
-    return render_template('volume_chart.html', chart=chart)
-
+    return render_template('orderplace.html', chart=chart)
 
 
 # code_run()
