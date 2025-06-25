@@ -99,11 +99,11 @@ def plot_volume_histogram_base64(df: pd.DataFrame, symbol: str, session_name: st
     ax.set_xticklabels(tick_labels, rotation=45)
     ax.xaxis.set_major_formatter(plt.FuncFormatter(bond_price_formatter))
 
-    for bar in bars:
-        height = bar.get_height()
-        if height > 0:
-            ax.text(bar.get_x() + bar.get_width() / 2, height, f'{int(height)}',
-                    ha='center', va='bottom', fontsize=10, rotation=90)
+    # for bar in bars:
+    #     height = bar.get_height()
+    #     if height > 0:
+    #         ax.text(bar.get_x() + bar.get_width() / 2, height, f'{int(height)}',
+    #                 ha='center', va='bottom', fontsize=10, rotation=90)
 
     # Add padding above the plot to avoid title overlap
     plt.tight_layout(rect=[0, 0, 1, 0.95])  # top=0.95 leaves space for the title
