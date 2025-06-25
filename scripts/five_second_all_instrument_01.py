@@ -74,7 +74,7 @@ class TradeApp(EWrapper, EClient):
     def start(self):
         ip = os.getenv('ip')
         self.connect(ip, 4002, clientId=self.req_id)
-        print(f"Connecting to IBKR at {ip} with client ID {self.req_id}..."
+        print(f"Connecting to IBKR at {ip} with client ID {self.req_id}...")
         print(f"Connecting to IB for {self.symbol} with request ID {self.req_id}...")
         contract = Contract()
         contract.symbol = self.symbol
