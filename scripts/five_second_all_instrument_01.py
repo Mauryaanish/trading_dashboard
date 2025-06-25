@@ -10,17 +10,19 @@ import pytz
 from ibapi.client import EClient
 from ibapi.wrapper import EWrapper
 from ibapi.contract import Contract
+from sqlalchemy.dialects.postgresql import insert
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from main_app.models.database_table_models import (
     MarketDataZB5s, MarketDataZN5s, MarketDataZF5s, MarketDataZT5s
 )
 from main_app.dashboard_services.db_connection import get_db_session
-from dotenv import load_dotenv
 
-load_dotenv()
-
-# Map each symbol to its SQLAlchemy model
+# Symbol to DB table mapping
 SYMBOL_MODEL_MAP = {
     "ZB": MarketDataZB5s,
     "ZN": MarketDataZN5s,
@@ -29,11 +31,11 @@ SYMBOL_MODEL_MAP = {
 }
 
 class TradeApp(EWrapper, EClient):
-    def __init__(self, symbol, expiry, req_id):
-        EClient.__init__(self, self)
+    def __init__(self, symbol, expiry):
         self.symbol = symbol
         self.expiry = expiry
-        self.req_id = req_id
+        self.req_id = 1000 + abs(hash(symbol)) % 500  # Dynamic reqId/clientId
+        EClient.__init__(self, self)
 
     def convert_time(self, timestamp):
         utc_time = datetime.fromtimestamp(timestamp, tz=timezone.utc)
@@ -41,6 +43,9 @@ class TradeApp(EWrapper, EClient):
 
     def realtimeBar(self, reqId, time_, open_, high, low, close, volume, wap, count):
         if reqId != self.req_id:
+            return
+
+        if volume == 0:  # Optional: skip 0-volume bars
             return
 
         readable_time = self.convert_time(time_)
@@ -53,7 +58,7 @@ class TradeApp(EWrapper, EClient):
 
         with get_db_session() as session:
             try:
-                record = model_class(
+                insert_stmt = insert(model_class).values(
                     time_utc=datetime.fromtimestamp(time_, tz=timezone.utc),
                     open_price=open_,
                     high_price=high,
@@ -62,20 +67,21 @@ class TradeApp(EWrapper, EClient):
                     volume=volume,
                     wap=wap,
                     count=count
-                )
-                session.add(record)
+                ).on_conflict_do_nothing(index_elements=['time_utc'])
+
+                session.execute(insert_stmt)
                 session.commit()
             except Exception as e:
                 session.rollback()
                 print(f"[{self.symbol}] ❌ DB Insert Error: {e}")
 
-
-
     def start(self):
         ip = os.getenv('ip')
-        self.connect(ip, 4002, clientId=self.req_id)
         print(f"Connecting to IBKR at {ip} with client ID {self.req_id}...")
         print(f"Connecting to IB for {self.symbol} with request ID {self.req_id}...")
+
+        self.connect(ip, 4002, clientId=self.req_id)
+
         contract = Contract()
         contract.symbol = self.symbol
         contract.secType = "FUT"
@@ -84,11 +90,10 @@ class TradeApp(EWrapper, EClient):
         contract.lastTradeDateOrContractMonth = self.expiry
 
         self.reqRealTimeBars(self.req_id, contract, 5, "TRADES", 0, [])
-        self.run()  # This blocks, so must be in a thread
+        self.run()  # Blocking call inside a thread
 
-# Starts one real-time stream per instrument
-def start_streaming_thread(symbol, expiry, req_id):
-    app = TradeApp(symbol, expiry, req_id)
+def start_streaming_thread(symbol, expiry):
+    app = TradeApp(symbol, expiry)
     thread = threading.Thread(target=app.start, daemon=True)
     thread.start()
     return thread
@@ -102,16 +107,16 @@ def main():
     }
 
     threads = []
-    for i, (symbol, expiry) in enumerate(instruments.items(), start=51):
-        thread = start_streaming_thread(symbol, expiry, req_id=i)
+    for symbol, expiry in instruments.items():
+        thread = start_streaming_thread(symbol, expiry)
         threads.append(thread)
-        time.sleep(5)
+        time.sleep(5)  # Delay between each connection
 
     try:
         while True:
             time.sleep(1.5)
     except KeyboardInterrupt:
-        print("Stopping all real-time streams...")
+        print("🛑 Stopping all real-time streams...")
 
 if __name__ == "__main__":
     main()
