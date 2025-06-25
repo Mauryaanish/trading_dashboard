@@ -98,7 +98,7 @@ class IBHistoricalApp(EWrapper, EClient):
                         days = (datetime.now(timezone.utc) - start_time).days
                         if days <= 0:
                             print(f"[{self.symbol}] Data may be up to date. Fetching last 1 day for safety.")
-                            days = 1
+                            days = 2
                     else:
                         days = 7
                         start_time = datetime.now(timezone.utc) - timedelta(days=days)
