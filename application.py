@@ -1022,7 +1022,7 @@ def run_ib_api():
     # loadenv()
     ib_app.connect(ip, port, client_id)
    
-    #ib_app.connect('127.0.0.1', 4002, 365)
+    # ib_app.connect('127.0.0.1', 4002, 365)
     #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 4002 , 15)
     time.sleep(10)
@@ -1976,35 +1976,30 @@ def create_account():
     return render_template('create_new_account.html')  # Render the form page
 
 
-@app.route('/volume_chart', methods=['GET', 'POST'])
-def volume_chart():
-    chart = None
-    if request.method == 'POST':
-        symbol = request.form['symbol']
-        session = request.form['session']
-        custom_start = request.form.get('custom_start', '')
-        custom_end = request.form.get('custom_end', '')
+# for price volume distibution
+@app.route('/get_charts', methods=['POST'])
+def get_charts():
+    try:
+        data = request.get_json()
+        session_selected = data.get("session")
+        custom_start = data.get("custom_start")
+        custom_end = data.get("custom_end")
 
-        session_times = {
-            'asia': ('03:30', '11:29'),
-            'london': ('11:30', '19:29'),
-            'us': ('19:30', '01:29'),
-            'custom': (custom_start, custom_end)
-        }
+        engine = create_db_engine()
+        # print(f'custom_start : {custom_start} | custom_end : {custom_end}')
+        if session_selected == 'custom' and custom_start and custom_end:
+            charts = generate_all_charts_for_session(engine, session_selected, custom_start, custom_end)
+        elif session_selected in ['asia', 'europe', 'us']:
+            charts = generate_all_charts_for_session(engine, session_selected)
+        else:
+            charts = {}
 
-        start_time, end_time = session_times[session]
+        return jsonify(charts)  # ⬅ JSON return only
+    except Exception as e:
+        print("Error generating charts:", e)
+        return jsonify({}), 500
 
-        try:
-            engine = create_db_engine()
-            df = fetch_intraday_data_ist(engine, symbol)
-            df_filtered = filter_by_ist_time(df, start_time, end_time)
-            chart = plot_volume_histogram_base64(df_filtered, symbol, session)
-        except Exception as e:
-            print(f"Error: {e}")
-            flash("Error generating chart. Check session timings.", 'error')
-            chart = None
 
-    return render_template('orderplace.html', chart=chart)
 
 
 # code_run()

@@ -60,7 +60,7 @@
         }
 
         button {
-            width: 100%;
+            /* width: 100%; */
             padding: 12px;
             font-size: 16px;
             background-color: #4CAF50;
@@ -900,27 +900,36 @@
 
         /* /* for volume distibution */
         
-        .chart-section {
-            flex: 0 0 68%;
-            min-width: 300px;
-            background-color: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+       .grid-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
         }
-
-        
-        #custom-time {
-           display: none;
+        .chart-box {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
         }
-
         img {
             max-width: 100%;
-            border: 1px solid #ccc;
-            margin-top: 10px;
-            border-radius: 4px;
+            height: auto;
         }
-
+        .session-buttons button {
+            padding: 10px 20px;
+            margin: 5px;
+            background-color: #f0f0f0;
+            border: 1px solid #aaa;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .session-buttons button:hover {
+            background-color: #ddd;
+        }
+        .session-buttons .active {
+            background-color: #4285f4;
+            color: white;
+            font-weight: bold;
+        }
 
     </style>
 </head>
@@ -1178,52 +1187,40 @@
     </div>
 </div>
 
-<!-- for volume distribution chart -->
  
 <!-- for volume distribution chart -->
-<form action="/volume_chart" method="post">
-    <h1>Price Volume Distribution</h1>
-    <div class="page-wrapper">
-        <!-- Left: Form -->
-        <div class="form-section">
-            <label for="symbol">Symbol:</label>
-            <select name="symbol" id="symbol" required>
-                <option value="zb">ZB</option>
-                <option value="zn" selected>ZN</option>
-                <option value="zt">ZT</option>
-                <option value="zf">ZF</option>
-            </select>
+<h2>Volume Distribution Charts</h2>
+<form id="volume-chart-form" onsubmit="handleForm(event)">
+    <div>
+        <button type="button" onclick="setSession('asia')">Asia</button>
+        <button type="button" onclick="setSession('europe')">London</button>
+        <button type="button" onclick="setSession('us')">US</button>
+        <button type="button" onclick="toggleCustom()">Custom</button>
+    </div>
+    <div id="custom-session" style="display:none;">
+        <label>Start Date & Time:</label>
+        <input type="datetime-local" id="custom_start" required>
 
-            <label for="session">Session:</label>
-            <select name="session" id="session">
-                <option value="asia">Asia</option>
-                <option value="london">London</option>
-                <option value="us">US</option>
-                <option value="custom">Custom</option>
-            </select>
+        <label>End Date & Time:</label>
+        <input type="datetime-local" id="custom_end" required>
+        <button type="submit">Generate</button>
+    </div>
 
-            <div id="custom-time">
-                <label for="custom_start">Custom Start (HH:MM):</label>
-                <input type="text" name="custom_start" id="custom_start" value="06:00">
-
-                <label for="custom_end">Custom End (HH:MM):</label>
-                <input type="text" name="custom_end" id="custom_end" value="11:29">
-            </div>
-
-            <button type="submit">Generate Chart</button>
-        </div>
-
-        <!-- Right: Chart -->
-        <div class="chart-section">
-            {% if chart %}
-                <h3>Chart:</h3>
-                <img src="data:image/png;base64,{{ chart }}" alt="Volume Histogram">
-            {% else %}
-                <p style="color: #888;">No chart to display. Submit the form to generate one.</p>
-            {% endif %}
-        </div>
     </div>
 </form>
+
+
+
+
+<div class="grid-container" id="charts-container">
+    {% for sym in ['zb', 'zn', 'zf', 'zt'] %}
+        <div class="chart-box" id="chart-{{ sym }}">
+            <h3>{{ sym.upper() }}</h3>
+            <p>Loading...</p>
+        </div>
+    {% endfor %}
+</div>
+
 
 
 <!-- Live Positions Section -->
@@ -1344,24 +1341,69 @@
         });
 
 
-        // for volume Distribution chart 
-        function toggleCustomTime() {
-            const session = document.querySelector("select[name='session']").value;
-            const customTimeDiv = document.getElementById("custom-time");
-            customTimeDiv.style.display = session === "custom" ? "block" : "none";
+        // for volume Distribution chart
+        let session = "asia";  // default
+        let customStart = "";
+        let customEnd = "";
+        function setSession(sess) {
+            session = sess;
+            document.getElementById("custom-session").style.display = (sess === "custom") ? "block" : "none";
+            if (sess !== "custom") fetchCharts();  // Fetch immediately
         }
 
-        function closePopup() {
-            const overlay = document.getElementById('popup-overlay');
-            if (overlay) {
-                overlay.style.display = 'none';
+        function toggleCustom() {
+            setSession("custom");
+        }
+
+        function handleForm(event) {
+            event.preventDefault();
+            if (session === "custom") {
+                const startRaw = document.getElementById("custom_start").value;  // "2025-06-26T07:30"
+                const endRaw = document.getElementById("custom_end").value;      // "2025-06-26T18:30"
+
+                customStart = startRaw;  // ⬅ No need to parse, use raw string
+                customEnd = endRaw;
             }
+            fetchCharts();
         }
 
-        window.onload = function () {
-            toggleCustomTime();
-            document.querySelector("select[name='session']").addEventListener("change", toggleCustomTime);
-        };
+
+        async function fetchCharts() {
+        try {
+            // 🟡 Show loading state before fetching
+            ['zb', 'zn', 'zf', 'zt'].forEach(sym => {
+                const box = document.getElementById(`chart-${sym}`);
+                box.innerHTML = `<h3>${sym.toUpperCase()}</h3><p>Loading...</p>`;
+            });
+
+            const response = await fetch("/get_charts", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ session, custom_start: customStart, custom_end: customEnd })
+            });
+
+            const data = await response.json();
+
+            ['zb', 'zn', 'zf', 'zt'].forEach(sym => {
+                const box = document.getElementById(`chart-${sym}`);
+                if (data[sym]) {
+                    box.innerHTML = `<h3>${sym.toUpperCase()}</h3><img src="data:image/png;base64,${data[sym]}" style="max-width:100%">`;
+                } else {
+                    box.innerHTML = `<h3>${sym.toUpperCase()}</h3><p>No data available</p>`;
+                }
+            });
+        } catch (err) {
+            console.error("Error fetching charts:", err);
+            ['zb', 'zn', 'zf', 'zt'].forEach(sym => {
+                const box = document.getElementById(`chart-${sym}`);
+                box.innerHTML = `<h3>${sym.toUpperCase()}</h3><p style="color:red;">Error loading data</p>`;
+            });
+        }
+    }
+
+        // Fetch every 70 seconds
+        fetchCharts();
+        setInterval(fetchCharts, 70000);
 
 
         // // this is for saved order details 
