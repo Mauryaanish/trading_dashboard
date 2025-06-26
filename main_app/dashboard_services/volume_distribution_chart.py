@@ -68,19 +68,32 @@ def bond_price_formatter(x, _):
 # ------------------ PLOT VOLUME HISTOGRAM ------------------
 def plot_volume_histogram_base64(df: pd.DataFrame, symbol: str, session_name: str) -> str:
     grouped = df.groupby('close_price', as_index=False)['volume'].sum()
+    grouped.sort_values(by='close_price', inplace=True)
 
     fig, ax = plt.subplots(figsize=(10, 5))
-    ax.bar(grouped['close_price'], grouped['volume'], width=0.01, color='skyblue', edgecolor='black')
 
+    # Dynamically calculate bar width
+    close_prices = grouped['close_price'].astype(float).values
+    if len(close_prices) > 1:
+        diffs = pd.Series(close_prices).diff().dropna()
+        bar_width = diffs.min() * 0.8  # 80% of minimum spacing to leave gap
+    else:
+        bar_width = 0.015  # fallback for single data point
+
+    # Plot bars with dynamic width
+    ax.bar(close_prices, grouped['volume'], width=bar_width, color='skyblue', edgecolor='black')
+
+    # Labels & titles
     ax.set_xlabel('Close Price')
     ax.set_ylabel('Total Volume')
     ax.set_title(f'{symbol.upper()} - Volume by Close Price ({session_name.upper()} Session)', pad=20)
 
-    tick_positions = grouped['close_price'].values
-    ax.set_xticks(tick_positions)
-    ax.set_xticklabels([bond_price_formatter(x, None) for x in tick_positions], rotation=45)
-    ax.xaxis.set_major_formatter((bond_price_formatter))
+    # X ticks with bond-style labels
+    ax.set_xticks(close_prices)
+    ax.set_xticklabels([bond_price_formatter(x, None) for x in close_prices], rotation=45)
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(bond_price_formatter))
 
+    # Tight layout and export to base64
     plt.tight_layout(rect=[0, 0, 1, 0.95])
     buf = io.BytesIO()
     plt.savefig(buf, format='png')
@@ -88,6 +101,7 @@ def plot_volume_histogram_base64(df: pd.DataFrame, symbol: str, session_name: st
     image_base64 = base64.b64encode(buf.getvalue()).decode('utf-8')
     plt.close(fig)
     return image_base64
+
 
 # ------------------ GENERATE CHARTS ------------------
 def generate_all_charts_for_session(engine, session_name: str, custom_start=None, custom_end=None) -> dict:
