@@ -163,9 +163,10 @@ def trigger_higher_resample(symbol, last_ts):
         (30, MODEL_1M_MAP[symbol], MODEL_30M_MAP[symbol], (minute + 1) % 30 == 0),
         (60, MODEL_1M_MAP[symbol], MODEL_60M_MAP[symbol], (minute + 1) % 60 == 0),
     ]
+    now = datetime.now(timezone.utc)
     for interval, m1, mt, should_trigger in checks:
         if should_trigger:
-            print(f"[{symbol}-{interval}m] ⏳ Triggering {interval}m resample...")
+            print(f"Time: {now} [{symbol}-{interval}m] ⏳ Triggering {interval}m resample...")
             threading.Thread(target=resample_1m_to_higher, args=(symbol, interval, m1, mt, end_time)).start()
 
 # Main loop
