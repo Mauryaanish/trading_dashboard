@@ -1258,7 +1258,7 @@
         <button type="button" class="session-btn active" onclick="setSession('asia')">Asia</button>
         <button type="button" class="session-btn" onclick="setSession('london')">London</button>
         <button type="button" class="session-btn" onclick="setSession('us')">US</button>
-        <button type="button" class="session-btn" onclick="toggleCustom()">Custom</button>
+        <button type="button" class="session-btn" data-session="custom" onclick="setSession('custom')">Custom</button>
     </div>
 
     <div id="custom-session" style="display:none;">
@@ -1480,26 +1480,25 @@
         let session = "asia";  // default
         let customStart = "";
         let customEnd = "";
+
         function setSession(sess) {
             session = sess;
 
-            // Remove 'active' class from all session buttons
-            document.querySelectorAll(".session-btn").forEach(btn => btn.classList.remove("active"));
+            // Update active button based on data-session attribute
+            document.querySelectorAll(".session-btn").forEach(btn => {
+                btn.classList.remove("active");
+                if (btn.dataset.session === sess) {
+                    btn.classList.add("active");
+                }
+            });
 
-            // Add 'active' class to the clicked button
-            const buttonMap = {
-                'asia': 0,
-                'london': 1,
-                'us': 2,
-                'custom': 3
-            };
-            document.querySelectorAll(".session-btn")[buttonMap[sess]].classList.add("active");
-
-            // Toggle custom input display
+            // Show/hide custom date-time fields
             document.getElementById("custom-session").style.display = (sess === "custom") ? "block" : "none";
 
+            // Fetch charts immediately unless it's custom session
             if (sess !== "custom") fetchCharts();
         }
+
 
 
         window.addEventListener("DOMContentLoaded", () => {
