@@ -180,7 +180,7 @@ class AlgoManager:
             return
 
         # 🔍 Navigate two levels up from this file to reach 'fi_trading' base dir
-        base_dir = Path(__file__).resolve().parents[2]  # Go from /.../order_place_ib_dashboad/ → fi_trading/
+        base_dir = Path(__file__).resolve().parents[1]  # Go from /.../order_place_ib_dashboad/ → fi_trading/
         strategy_path = base_dir / strategy_folder
         print("strategy_path is ",strategy_path)
 
