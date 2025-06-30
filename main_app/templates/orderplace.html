@@ -1255,11 +1255,12 @@
 <h2>Volume Distribution Charts</h2>
 <form id="volume-chart-form" onsubmit="handleForm(event)">
     <div>
-        <button type="button" class="session-btn active" onclick="setSession('asia')">Asia</button>
-        <button type="button" class="session-btn" onclick="setSession('london')">London</button>
-        <button type="button" class="session-btn" onclick="setSession('us')">US</button>
+        <button type="button" class="session-btn" data-session="asia" onclick="setSession('asia')">Asia</button>
+        <button type="button" class="session-btn" data-session="london" onclick="setSession('london')">London</button>
+        <button type="button" class="session-btn" data-session="us" onclick="setSession('us')">US</button>
         <button type="button" class="session-btn" data-session="custom" onclick="setSession('custom')">Custom</button>
     </div>
+
 
     <div id="custom-session" style="display:none;">
         <h4>Start Date & Time</h4>
@@ -1481,10 +1482,16 @@
         let customStart = "";
         let customEnd = "";
 
+        // Add 'active' class to default (Asia) on page load
+        window.onload = () => {
+            const defaultBtn = document.querySelector('.session-btn[data-session="asia"]');
+            if (defaultBtn) defaultBtn.classList.add('active');
+        };
+
         function setSession(sess) {
             session = sess;
 
-            // Update active button based on data-session attribute
+            // Remove 'active' from all, then add to selected
             document.querySelectorAll(".session-btn").forEach(btn => {
                 btn.classList.remove("active");
                 if (btn.dataset.session === sess) {
@@ -1492,12 +1499,12 @@
                 }
             });
 
-            // Show/hide custom date-time fields
+            // Toggle custom input section
             document.getElementById("custom-session").style.display = (sess === "custom") ? "block" : "none";
 
-            // Fetch charts immediately unless it's custom session
             if (sess !== "custom") fetchCharts();
         }
+
 
 
 
@@ -1553,43 +1560,45 @@
 
             }
 
-            fetchCharts();
+            fetchCharts(true);  // show loader;
         }
 
 
 
-        async function fetchCharts() {
-        try {
-            // 🟡 Show loading state before fetching
-            ['zb', 'zn', 'zf', 'zt'].forEach(sym => {
-                const box = document.getElementById(`chart-${sym}`);
-                box.innerHTML = `<h3>${sym.toUpperCase()}</h3><p>Loading...</p>`;
-            });
-
-            const response = await fetch("/get_charts", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ session, custom_start: customStart, custom_end: customEnd })
-            });
-
-            const data = await response.json();
-
-            ['zb', 'zn', 'zf', 'zt'].forEach(sym => {
-                const box = document.getElementById(`chart-${sym}`);
-                if (data[sym]) {
-                    box.innerHTML = `<h3>${sym.toUpperCase()}</h3><img src="data:image/png;base64,${data[sym]}" style="max-width:100%">`;
-                } else {
-                    box.innerHTML = `<h3>${sym.toUpperCase()}</h3><p>No data available this session</p>`;
+        async function fetchCharts(showLoading = false) {
+            try {
+                if (showLoading) {
+                    ['zb', 'zn', 'zf', 'zt'].forEach(sym => {
+                        const box = document.getElementById(`chart-${sym}`);
+                        box.innerHTML = `<h3>${sym.toUpperCase()}</h3><p>Loading...</p>`;
+                    });
                 }
-            });
-        } catch (err) {
-            console.error("Error fetching charts:", err);
-            ['zb', 'zn', 'zf', 'zt'].forEach(sym => {
-                const box = document.getElementById(`chart-${sym}`);
-                box.innerHTML = `<h3>${sym.toUpperCase()}</h3><p style="color:red;">Error loading this session data</p>`;
-            });
+
+                const response = await fetch("/get_charts", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ session, custom_start: customStart, custom_end: customEnd })
+                });
+
+                const data = await response.json();
+
+                ['zb', 'zn', 'zf', 'zt'].forEach(sym => {
+                    const box = document.getElementById(`chart-${sym}`);
+                    if (data[sym]) {
+                        box.innerHTML = `<h3>${sym.toUpperCase()}</h3><img src="data:image/png;base64,${data[sym]}" style="max-width:100%">`;
+                    } else {
+                        box.innerHTML = `<h3>${sym.toUpperCase()}</h3><p>No data available this session</p>`;
+                    }
+                });
+            } catch (err) {
+                console.error("Error fetching charts:", err);
+                ['zb', 'zn', 'zf', 'zt'].forEach(sym => {
+                    const box = document.getElementById(`chart-${sym}`);
+                    box.innerHTML = `<h3>${sym.toUpperCase()}</h3><p style="color:red;">Error loading this session data</p>`;
+                });
+            }
         }
-    }
+
 
         // Fetch every 70 seconds
         fetchCharts();
