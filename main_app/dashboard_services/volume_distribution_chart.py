@@ -119,7 +119,7 @@ def plot_volume_histogram_base64(df: pd.DataFrame, symbol: str, session_name: st
 
 # ------------------ GENERATE CHARTS ------------------
 def generate_all_charts_for_session(engine, session_name: str, custom_start=None, custom_end=None) -> dict:
-    print('session_name --------' , session_name)
+    # print('session_name --------' , session_name)
     SESSION_TIMES = {
         'asia': ('03:30', '10:59'),
         'london': ('11:00', '17:59'),
@@ -151,17 +151,17 @@ def generate_all_charts_for_session(engine, session_name: str, custom_start=None
             # print('custom data frame after filter' , df_filtered)
         else:
             start_time, end_time = SESSION_TIMES.get(session_name, (None, None))
-            print(f'start time : {start_time} | end time  : {end_time}')
+            # print(f'start time : {start_time} | end time  : {end_time}')
             if not start_time or not end_time:
                 continue
             default_start_utc, default_end_utc = get_default_utc_range()
 
-            print(f'default_start_utc {default_start_utc} | default_end_utc : {default_end_utc}')
+            # print(f'default_start_utc {default_start_utc} | default_end_utc : {default_end_utc}')
             df = fetch_intraday_data(engine, symbol, default_start_utc, default_end_utc)
 
             print(f'session : {session_name} datafrmae' , df)
             df_filtered = filter_by_ist_time(df, start_time, end_time)
-            print('after filte data frame' , df_filtered)
+            # print('after filte data frame' , df_filtered)
 
         if df_filtered.empty:
             print(f"No data found for {symbol.upper()} in {session_name} session.")
