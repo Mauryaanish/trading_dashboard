@@ -45,12 +45,26 @@ def fetch_intraday_data(engine, symbol: str, start_utc: datetime, end_utc: datet
     return df
 
 # ------------------ FILTER TIME ------------------
+# def filter_by_ist_time(df: pd.DataFrame, start_time_str: str, end_time_str: str) -> pd.DataFrame:
+#     ist = pytz.timezone('Asia/Kolkata')
+#     df['time_ist'] = df['time_utc'].dt.tz_convert(ist)
+#     start_time = datetime.strptime(start_time_str, "%H:%M").time()
+#     end_time = datetime.strptime(end_time_str, "%H:%M").time()
+#     return df[(df['time_ist'].dt.time >= start_time) & (df['time_ist'].dt.time <= end_time)]
+
 def filter_by_ist_time(df: pd.DataFrame, start_time_str: str, end_time_str: str) -> pd.DataFrame:
     ist = pytz.timezone('Asia/Kolkata')
     df['time_ist'] = df['time_utc'].dt.tz_convert(ist)
     start_time = datetime.strptime(start_time_str, "%H:%M").time()
     end_time = datetime.strptime(end_time_str, "%H:%M").time()
-    return df[(df['time_ist'].dt.time >= start_time) & (df['time_ist'].dt.time <= end_time)]
+
+    if start_time < end_time:
+        # Normal case (e.g., Asia or London sessions)
+        return df[(df['time_ist'].dt.time >= start_time) & (df['time_ist'].dt.time <= end_time)]
+    else:
+        # Overnight case (e.g., US session: 18:00 to 03:29)
+        return df[(df['time_ist'].dt.time >= start_time) | (df['time_ist'].dt.time <= end_time)]
+
 
 def filter_by_ist_datetime(df: pd.DataFrame, start_str: str, end_str: str) -> pd.DataFrame:
     ist = pytz.timezone('Asia/Kolkata')
@@ -105,23 +119,29 @@ def plot_volume_histogram_base64(df: pd.DataFrame, symbol: str, session_name: st
 
 # ------------------ GENERATE CHARTS ------------------
 def generate_all_charts_for_session(engine, session_name: str, custom_start=None, custom_end=None) -> dict:
+    print('session_name --------' , session_name)
     SESSION_TIMES = {
-        'asia': ('03:30', '11:29'),
-        'europe': ('11:30', '19:29'),
-        'us': ('19:30', '01:30'),
+        'asia': ('03:30', '10:59'),
+        'london': ('11:00', '17:59'),
+        'us': ('17:00', '03:29'),
     }
 
     symbols = ['zb', 'zn', 'zf', 'zt']
     charts_base64 = {}
-
+    
     for symbol in symbols:
         if session_name == 'custom':
             if not custom_start or not custom_end:
                 continue
 
             ist = pytz.timezone('Asia/Kolkata')
+            print(f'custom start time : {custom_start} | custom end time  : {custom_end}')
+
+            #ist = pytz.timezone('Asia/Kolkata')
             start_ist = ist.localize(datetime.strptime(custom_start, "%Y-%m-%dT%H:%M"))
             end_ist = ist.localize(datetime.strptime(custom_end, "%Y-%m-%dT%H:%M"))
+
+            
             start_utc = start_ist.astimezone(pytz.utc)
             end_utc = end_ist.astimezone(pytz.utc)
 
@@ -131,13 +151,17 @@ def generate_all_charts_for_session(engine, session_name: str, custom_start=None
             # print('custom data frame after filter' , df_filtered)
         else:
             start_time, end_time = SESSION_TIMES.get(session_name, (None, None))
+            print(f'start time : {start_time} | end time  : {end_time}')
             if not start_time or not end_time:
                 continue
             default_start_utc, default_end_utc = get_default_utc_range()
+
+            print(f'default_start_utc {default_start_utc} | default_end_utc : {default_end_utc}')
             df = fetch_intraday_data(engine, symbol, default_start_utc, default_end_utc)
-            # print(f'session : {session_name} datafrmae' , df)
+
+            print(f'session : {session_name} datafrmae' , df)
             df_filtered = filter_by_ist_time(df, start_time, end_time)
-            # print('after filte data frame' , df_filtered)
+            print('after filte data frame' , df_filtered)
 
         if df_filtered.empty:
             print(f"No data found for {symbol.upper()} in {session_name} session.")

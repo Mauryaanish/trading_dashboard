@@ -1984,12 +1984,22 @@ def get_charts():
         session_selected = data.get("session")
         custom_start = data.get("custom_start")
         custom_end = data.get("custom_end")
+        user_name = current_user.username
+
+        # Create new account object
+        db_data = UserSessionVolumeDistribution(
+            user = user_name,
+            session_country = session_selected
+        )
+         # Save to the database
+        db.session.add(db_data)
+        db.session.commit()
 
         engine = create_db_engine()
         # print(f'custom_start : {custom_start} | custom_end : {custom_end}')
         if session_selected == 'custom' and custom_start and custom_end:
             charts = generate_all_charts_for_session(engine, session_selected, custom_start, custom_end)
-        elif session_selected in ['asia', 'europe', 'us']:
+        elif session_selected in ['asia', 'london', 'us']:
             charts = generate_all_charts_for_session(engine, session_selected)
         else:
             charts = {}

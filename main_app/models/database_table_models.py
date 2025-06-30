@@ -407,7 +407,7 @@ class LiveBidAskData(db.Model):
     notice_day = db.Column(db.String(50), nullable=True)
 
 
-
+# For market Depth 
 class MarketDepthLevel(db.Model):
     __tablename__ = 'market_depth_levels'
 
@@ -422,3 +422,13 @@ class MarketDepthLevel(db.Model):
     __table_args__ = (
         db.UniqueConstraint('symbol', 'position', 'side', name='unique_depth_level'),
     )
+
+
+
+# For Volume Distribution chart
+class UserSessionVolumeDistribution(db.Model):
+    __tablename__ = 'user_session_volume_distribution'
+    id = db.Column(db.Integer, primary_key=True)
+    user = db.Column(db.String(15), nullable=False)
+    date_utc = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    session_country = db.Column(db.String(15), nullable=False)
