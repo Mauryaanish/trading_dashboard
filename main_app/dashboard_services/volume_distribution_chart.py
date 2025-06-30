@@ -123,7 +123,7 @@ def generate_all_charts_for_session(engine, session_name: str, custom_start=None
     SESSION_TIMES = {
         'asia': ('03:30', '10:59'),
         'london': ('11:00', '17:59'),
-        'us': ('18:00', '03:29'),
+        'us': ('18:00', '02:29'),
     }
 
     symbols = ['zb', 'zn', 'zf', 'zt']
