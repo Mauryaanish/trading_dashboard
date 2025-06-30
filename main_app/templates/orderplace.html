@@ -1377,7 +1377,7 @@
 </div>
 
     <script>
-
+// ----------------------------------------------------------------------------------------------------------------------------------------------------------------
         // Already defined earlier
         const SYMBOL_STEP_MAP = {
             ZB: 8,  // 1/32
@@ -1476,7 +1476,7 @@
             else console.warn("arrow-down not found");
         });
 
-
+// ---------------------------------------------------------------for volume Distribution---------------------------------------------------------------------------------------------------------------
         // for volume Distribution chart
         let session = "asia";  // default
         let customStart = "";
@@ -1504,9 +1504,6 @@
 
             if (sess !== "custom") fetchCharts();
         }
-
-
-
 
         window.addEventListener("DOMContentLoaded", () => {
         const now = new Date();
@@ -1600,12 +1597,16 @@
         }
 
 
-        // Fetch every 70 seconds
-        fetchCharts();
-        setInterval(fetchCharts, 70000);
+        
+        // Initial load with loader
+        fetchCharts(true);
 
+        // Auto refresh every 70 seconds WITHOUT showing "Loading..."
+        setInterval(() => fetchCharts(false), 70000);
 
-        // // this is for saved order details 
+// ---------------------------------------------------------------------------------------------------------------------------------------
+
+// --------------------------------------------------------// this is for saved order details---------------------------------------------------------------------------- 
         function fetchSavedOrders() {
             fetch('/save_orders')
                 .then(response => response.json())
@@ -1706,8 +1707,8 @@
             // Initial check on page load
             updatePriceVisibility();
         });
-                
-         // Function to fetch the max quantity based on the selected symbol
+// -------------------------------------------------------------- Function to fetch the max quantity based on the selected symbol---------------------------------------------------------------------------------------- 
+       
          // Function to fetch the max quantity based on the selected symbol
         function fetchMaxQuantities() {
             fetch('/get_max_quantity')
