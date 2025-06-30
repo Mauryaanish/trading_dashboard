@@ -22,7 +22,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from pytz import timezone, utc
 import requests
 import re
-
+from pathlib import Path
 # Local Imports
 from ibapi.client import EClient
 from ibapi.wrapper import EWrapper
@@ -1580,12 +1580,31 @@ def stop_strategy_by_id(strategy_id):
         return jsonify({'message': 'Error stopping strategy.'}), 500
 
 
+
+
 def get_strategy_logs(strategy_name):
-    base_dir = Path(__file__).resolve().parents[2]
-    logs_dir = base_dir / strategy_name / 'logs'
-    if not logs_dir.exists():
+    # Navigate from fi_trading_dashboard → fi_trading
+    base_dir = Path(__file__).resolve().parents[1]
+
+    # Define both possible paths
+    logs_dir_testing = base_dir / 'fi_trading_algo' / strategy_name / 'logs'
+    logs_dir_live = base_dir / strategy_name / 'logs_live'
+
+    # Check which one exists
+    if logs_dir_testing.exists():
+        logs_dir = logs_dir_testing
+        print(f"📂 Logs found in TESTING path: {logs_dir}")
+    elif logs_dir_live.exists():
+        logs_dir = logs_dir_live
+        print(f"📂 Logs found in LIVE path: {logs_dir}")
+    else:
+        print(f"❌ Logs directory not found for strategy: {strategy_name}")
         return []
+
+    # Return sorted log file names
     return sorted([f.name for f in logs_dir.glob('log_*.log')], reverse=True)
+
+
 
 
 @app.route('/contract_details', methods=['GET', 'POST'])
@@ -1633,21 +1652,34 @@ def contract_details():
     return render_template('contract_details.html', contracts=contracts)
 
 
+
 @app.route('/algo_status')
 @login_required
 def algo_status():
-    strategy_mapping = deepcopy(STRATEGY_MAPPING)  # <-- use this
+    print("🔍 Accessed /algo_status route")
+    
+    strategy_mapping = deepcopy(STRATEGY_MAPPING)
+    print(f"📋 Strategy Mapping Loaded: {strategy_mapping.keys()}")  # print strategy IDs
+
     strategy_data = []
 
-    for key, meta in strategy_mapping.items():     # <-- use strategy_mapping, not strategies
+    for key, meta in strategy_mapping.items():
+        print(f"\n➡️ Processing strategy ID: {key}, Name: {meta['strategy_name']}")
+
         logs = get_strategy_logs(meta['strategy_name'])
+        print(f"📝 Logs fetched for {meta['strategy_name']} (Last {len(logs)} lines):")
+        for line in logs[-3:]:  # Print last 3 lines only to keep console clean
+            print(f"   {line.strip()}")
+
         strategy_data.append({
             'id': key,
             'strategy_name': meta['strategy_name'],
             'logs': logs
         })
 
+    print("✅ Finished collecting all strategy data.")
     return render_template('algo_status.html', strategies=strategy_data)
+
 
 def generate(log_path, mode="deep"):
     with open(log_path, 'r') as f:
