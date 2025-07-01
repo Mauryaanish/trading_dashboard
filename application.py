@@ -922,25 +922,25 @@ def set_alert_form():
         try:
             price = request.form.get('price')
             symbol = request.form.get('symbol')
-            time_in_force = request.form.get('time_in_force')
-            alert_time = request.form.get('order_time')
+            # time_in_force = request.form.get('time_in_force')
+            # alert_time = request.form.get('order_time')
             price_condition = request.form.get('price_condition')
 
-            alert_time = datetime.strptime(alert_time, "%Y-%m-%dT%H:%M")
-            current_seconds = datetime.now().second
-            final_alert_time = alert_time.replace(second=current_seconds)
+            # alert_time = datetime.strptime(alert_time, "%Y-%m-%dT%H:%M")
+            # current_seconds = datetime.now().second
+            # final_alert_time = alert_time.replace(second=current_seconds)
 
-            user_name = 'anish'  # Or use: current_user.username
+            user_name = current_user.username  # Or use: current_user.username
 
             new_alert = OrderAlert(
-                username=user_name,
-                time=final_alert_time,
+                user_name=user_name,
+                time=None,
                 symbol=symbol,
-                expiry='202506',
+                expiry='202509',
                 condition=price_condition,
                 alert_price=price,
                 current_price=None,
-                Expiration=time_in_force,
+                Expiration=None,
                 cancel_alert=True,
                 status='Active'
             )
@@ -961,7 +961,7 @@ def set_alert_form():
     price = request.args.get('price', '')
 
     alerts = OrderAlert.query.filter_by(status='Active').order_by(OrderAlert.id.desc()).all()
-    return render_template('price_alert.html', alerts=alerts, symbol=symbol, price=price)
+    return render_template('email_alert.html', alerts=alerts, symbol=symbol, price=price)
 
 
 @app.route('/deactivate_alert', methods=['POST'])
@@ -970,7 +970,10 @@ def deactivate_alert():
 
     try:
         alert = OrderAlert.query.get(alert_id)
-        if alert and alert.username == current_user.username:
+        # print('alert details' , alert)
+        # print('alert.username' , alert.user_name)
+        # print('current user name ', current_user.username)
+        if alert and alert.user_name == current_user.username:
             alert.status = 'Inactive'
             db.session.commit()
             flash("Alert deactivated successfully", "success")
@@ -2009,6 +2012,33 @@ def create_account():
 
 
 # for price volume distibution
+
+@app.route('/get_last_user_session')
+def get_last_user_session():
+    try:
+        user_name = current_user.username
+        print(f'user name ---------- : {user_name}')
+        existing_record = UserSessionVolumeDistribution.query.filter(
+            (UserSessionVolumeDistribution.user == user_name)).first()
+        
+        
+        if existing_record:
+            print('Fetched record:', existing_record)
+            time.sleep(2)
+            session_val = existing_record.session_country
+            print(f"session_country raw value: '{session_val}'")
+            return jsonify({"session": session_val})
+        else:
+            print('No record found for user:', user_name)
+            return jsonify({"session": None})
+    except Exception as e:
+        print("Error fetching last session:", e)
+        return jsonify({"session": None})
+
+
+
+
+
 @app.route('/get_charts', methods=['POST'])
 def get_charts():
     try:
@@ -2018,17 +2048,19 @@ def get_charts():
         custom_end = data.get("custom_end")
         user_name = current_user.username
 
-        # Create new account object
-        db_data = UserSessionVolumeDistribution(
-            user = user_name,
-            session_country = session_selected
-        )
-         # Save to the database
-        db.session.add(db_data)
+        # 🟡 UPDATE existing or create one session record per user
+        existing = UserSessionVolumeDistribution.query.filter_by(user=user_name).first()
+        if existing:
+            existing.session_country = session_selected
+        else:
+            existing = UserSessionVolumeDistribution(
+                user=user_name,
+                session_country=session_selected
+            )
+            db.session.add(existing)
         db.session.commit()
 
         engine = create_db_engine()
-        # print(f'custom_start : {custom_start} | custom_end : {custom_end}')
         if session_selected == 'custom' and custom_start and custom_end:
             charts = generate_all_charts_for_session(engine, session_selected, custom_start, custom_end)
         elif session_selected in ['asia', 'london', 'us']:
@@ -2036,10 +2068,11 @@ def get_charts():
         else:
             charts = {}
 
-        return jsonify(charts)  # ⬅ JSON return only
+        return jsonify(charts)
     except Exception as e:
         print("Error generating charts:", e)
         return jsonify({}), 500
+
 
 
 

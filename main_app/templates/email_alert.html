@@ -181,7 +181,7 @@
         <form action="{{ url_for('set_alert_form') }}" method="POST">
             <h2>Set Price Alert</h2>
 
-            <label for="order_time">Select Time</label>
+            <!-- <label for="order_time">Select Time</label>
             <input type="datetime-local" id="order_time" name="order_time" required>
 
             <label for="time_in_force">Time in Force</label>
@@ -189,7 +189,7 @@
                 <option value="">--Select--</option>
                 <option value="GTC">GTC</option>
                 <option value="GTD">GTD</option>
-            </select>
+            </select> -->
 
             <label for="symbol">Symbol:</label>
             <input type="text" name="symbol" value="{{ symbol }}" readonly>
@@ -197,7 +197,7 @@
             <label for="price_condition">Condition</label>
             <select id="price_condition" name="price_condition" required>
                 <option value="">--Select--</option>
-                <option value="cross_up">Cross UP</option>
+                <option value="cross_up">Cross Up</option>
                 <option value="cross_down">Cross Down</option>
             </select>
 
@@ -233,6 +233,7 @@
                 <tr>
                     <th>Symbol</th>
                     <th>Price</th>
+                    <th>Condition</th>
                     <th>Status</th>
                     <th>Action</th>
                 </tr>
@@ -243,11 +244,14 @@
                     <tr>
                         <td>{{ alert.symbol }}</td>
                         <td>{{ alert.alert_price }}</td>
+                        <td>{{ alert.condition }}</td>
                         <td>{{ alert.status }}</td>
                         <td>
-                            <form method="POST" action="{{ url_for('deactivate_alert', alert_id=alert.id) }}">
-                                <button type="submit">Inactive</button>
+                            <form method="POST" action="{{ url_for('deactivate_alert') }}">
+                                <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                                <button type="submit">Stop</button>
                             </form>
+
                         </td>
                     </tr>
                     {% endif %}

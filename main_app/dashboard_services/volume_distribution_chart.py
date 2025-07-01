@@ -159,7 +159,7 @@ def generate_all_charts_for_session(engine, session_name: str, custom_start=None
             # print(f'default_start_utc {default_start_utc} | default_end_utc : {default_end_utc}')
             df = fetch_intraday_data(engine, symbol, default_start_utc, default_end_utc)
 
-            print(f'session : {session_name} datafrmae' , df)
+            #print(f'session : {session_name} datafrmae' , df)
             df_filtered = filter_by_ist_time(df, start_time, end_time)
             # print('after filte data frame' , df_filtered)
 

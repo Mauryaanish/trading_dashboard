@@ -1,3 +1,5 @@
+# scripts\real_time_ltp.py
+
 import os
 import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -42,9 +44,10 @@ class IBApp(EWrapper, EClient):
         if tickType == 4:  # Last Traded Price (LTP)
             symbol = self.symbol_map.get(reqId, f"Unknown_{reqId}")
             time_readable = datetime.now(tz=timezone.utc).strftime('%Y-%m-%d-%H:%M:%S')
-            print('before hit the fucation ********** : ')
+            
+            # send to alert on email  path = scripts\email_alert.py
             fetch_price_sent_alert(symbol=symbol , price = price)
-            print('after hit the fucation ********** : ')
+            
             session = Session()
             try:
                 existing_data = session.query(LiveMarketData).filter_by(symbol=symbol).first()

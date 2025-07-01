@@ -1478,20 +1478,30 @@
 
 // ---------------------------------------------------------------for volume Distribution---------------------------------------------------------------------------------------------------------------
         // for volume Distribution chart
-        let session = "asia";  // default
+        let session = "";  // dynamically set later
         let customStart = "";
         let customEnd = "";
 
-        // Add 'active' class to default (Asia) on page load
-        window.onload = () => {
-            const defaultBtn = document.querySelector('.session-btn[data-session="asia"]');
-            if (defaultBtn) defaultBtn.classList.add('active');
+        // On page load, fetch user's last session from backend
+       window.onload = async () => {
+            try {
+                const res = await fetch("/get_last_user_session");
+                const data = await res.json();
+                if (data.session) {
+                    setSession(data.session); // This will also update button color + charts
+                } else {
+                    setSession("asia"); // fallback
+                }
+            } catch (e) {
+                console.error("Failed to fetch last session", e);
+                setSession("asia"); // fallback
+            }
         };
 
         function setSession(sess) {
             session = sess;
 
-            // Remove 'active' from all, then add to selected
+            // Update active button styles
             document.querySelectorAll(".session-btn").forEach(btn => {
                 btn.classList.remove("active");
                 if (btn.dataset.session === sess) {
@@ -1499,11 +1509,15 @@
                 }
             });
 
-            // Toggle custom input section
+            // Toggle custom session input area
             document.getElementById("custom-session").style.display = (sess === "custom") ? "block" : "none";
 
-            if (sess !== "custom") fetchCharts();
+            // Trigger chart fetch for predefined sessions
+            if (sess !== "custom") {
+                fetchCharts();
+            }
         }
+
 
         window.addEventListener("DOMContentLoaded", () => {
         const now = new Date();

@@ -382,7 +382,7 @@ class GunicornLog(db.Model):
 class OrderAlert(db.Model):
     __tablename__ = 'order_alert'
     id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(50), nullable=True)
+    user_name = db.Column(db.String(50), nullable=True)
     time = db.Column(db.TIMESTAMP(timezone=True), nullable=True, unique=False)
     symbol = db.Column(db.String(50), nullable=True)
     expiry = db.Column(db.String(50), nullable=True)
@@ -431,4 +431,4 @@ class UserSessionVolumeDistribution(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user = db.Column(db.String(15), nullable=False)
     date_utc = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    session_country = db.Column(db.String(15), nullable=False)
+    session_country = db.Column(db.String(15))
