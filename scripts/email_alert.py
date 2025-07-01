@@ -64,13 +64,13 @@ def fetch_price_sent_alert(symbol, price):
 
                 # Determine comparison function based on condition
                 if condition == 'cross_up':
-                    condition_fn = operator.ge
+                    condition_fn = operator.gt
                     condition_symbol = 'above'
-                    # print('Checking cross_up condition: current price >= alert price')
+                    # print('Checking cross_up condition: current price > alert price')
                 elif condition == 'cross_down':
-                    condition_fn = operator.le
+                    condition_fn = operator.lt
                     condition_symbol = 'below'
-                    # print('Checking cross_down condition: current price <= alert price')
+                    # print('Checking cross_down condition: current price < alert price')
                 else:
                     print(f'Unknown condition "{condition}" in alert ID {alert.id}')
                     continue
