@@ -3,6 +3,7 @@ import pandas as pd
 from datetime import datetime, timedelta, timezone
 import os
 import sys
+sys.stdout.reconfigure(line_buffering=True)
 import threading
 import time
 
@@ -47,7 +48,7 @@ def resample_5s_to_1m(symbol):
 
         rows = query.all()
         if not rows:
-            print(f"[{symbol}] ⚠ No 5s data to resample.")
+            print(f"[{symbol}] ⚠ No 5s data to resample.", flush=True)
             return None
 
         df = pd.DataFrame([{ "time_utc": r.time_utc, "open": r.open_price, "high": r.high_price,
@@ -71,7 +72,7 @@ def resample_5s_to_1m(symbol):
             resampled_rows.append((ts, o, h, l, c, v))
 
         if not resampled_rows:
-            print(f"[{symbol}] ⏭ Nothing to resample.")
+            print(f"[{symbol}] ⏭ Nothing to resample.", flush=True)
             return None
 
         existing_times = set(r[0] for r in session.query(model_1m.time_utc)
@@ -84,7 +85,7 @@ def resample_5s_to_1m(symbol):
             session.add_all(to_insert)
             try:
                 session.commit()
-                print(f"[{symbol}] ✅ Inserted {len(to_insert)} new 1m bars.")
+                print(f"[{symbol}] ✅ Inserted {len(to_insert)} new 1m bars.", flush=True)
                 return to_insert[-1].time_utc  # Return last inserted ts
             except Exception as e:
                 session.rollback()
@@ -147,7 +148,7 @@ def resample_1m_to_higher(symbol, interval, model_1m, model_target, end_time):
             session.add_all(to_insert)
             try:
                 session.commit()
-                print(f"[{symbol}-{interval}m] ✅ Inserted {len(to_insert)} bars.")
+                print(f"[{symbol}-{interval}m] ✅ Inserted {len(to_insert)} bars.", flush=True)
             except Exception as e:
                 session.rollback()
                 print(f"[{symbol}-{interval}m] ❌ Insert error: {e}")
@@ -166,7 +167,7 @@ def trigger_higher_resample(symbol, last_ts):
     now = datetime.now(timezone.utc)
     for interval, m1, mt, should_trigger in checks:
         if should_trigger:
-            print(f"Time: {now} [{symbol}-{interval}m] ⏳ Triggering {interval}m resample...")
+            print(f"Time: {now} [{symbol}-{interval}m] ⏳ Triggering {interval}m resample...", flush=True)
             threading.Thread(target=resample_1m_to_higher, args=(symbol, interval, m1, mt, end_time)).start()
 
 # Main loop
@@ -175,7 +176,7 @@ if __name__ == "__main__":
     symbols = ["ZB", "ZN", "ZF", "ZT"]
     last_minute_triggered = None
 
-    print("⏳ Waiting for second == 2 to start 1m resampling...")
+    print("⏳ Waiting for second == 2 to start 1m resampling...", flush=True)
 
     while True:
         now = datetime.now(timezone.utc)
