@@ -118,8 +118,8 @@ def main():
 
 
     instruments = {
-        "ZB": "202509",
         "ZN": "202509",
+        "ZB": "202509",
         "ZF": "202509",
         "ZT": "202509",
     }
@@ -128,7 +128,7 @@ def main():
     for symbol, expiry in instruments.items():
         thread = start_streaming_thread(symbol, expiry)
         threads.append(thread)
-        time.sleep(5)  # Delay between each connection
+        time.sleep(10)  # Delay between each connection
 
     try:
         while True:
