@@ -234,6 +234,7 @@
                     <th>Symbol</th>
                     <th>Price</th>
                     <th>Condition</th>
+                    <th>User Name</th>
                     <th>Status</th>
                     <th>Action</th>
                 </tr>
@@ -245,6 +246,7 @@
                         <td>{{ alert.symbol }}</td>
                         <td>{{ alert.alert_price }}</td>
                         <td>{{ alert.condition }}</td>
+                        <td>{{ alert.user_name }}</td>
                         <td>{{ alert.status }}</td>
                         <td>
                             <form method="POST" action="{{ url_for('deactivate_alert') }}">
