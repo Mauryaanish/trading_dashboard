@@ -80,23 +80,40 @@ def create_dash_app(flask_app):
 
     def fetch_data(symbol, time_frame="60min", start_time=None):
         table_name = f"market_data_{symbol}_{time_frame}"
-        live_tick_df = pd.DataFrame()
-        midpoint_data = LiveMarketData.query.filter_by(symbol=symbol.upper()).first()
+        table_name_1min = f"market_data_{symbol}_1min"
 
-        if midpoint_data:
-            tick_price = midpoint_data.midpoint_price
-            live_tick_utc_now = datetime.now(timezone.utc)
-            live_tick_data = {
-                'time_utc': live_tick_utc_now,
-                'open_price': tick_price,
-                'high_price': tick_price,
-                'low_price': tick_price,
-                'close_price': tick_price
-            }
-            live_tick_df = pd.DataFrame([live_tick_data])
-            live_tick_df['time_utc'] = pd.to_datetime(live_tick_df['time_utc'], unit='s')
+        # Define mapping from time frame string to minutes
+        time_delta_map = {
+            "60min": 60,
+            "30min": 30,
+            "15min": 15,
+            "5min": 5
+        }
+
+        minutes_to_add = time_delta_map.get(time_frame)
+        if minutes_to_add is None:
+            raise ValueError(f"Unsupported time_frame: {time_frame}")
+
+        live_tick_df = pd.DataFrame()
 
         try:
+            # Get latest midpoint price (live tick)
+            midpoint_data = LiveMarketData.query.filter_by(symbol=symbol.upper()).first()
+            tick_price = None
+
+            if midpoint_data:
+                tick_price = midpoint_data.midpoint_price
+                live_tick_utc_now = datetime.now(timezone.utc)
+                live_tick_data = {
+                    'time_utc': live_tick_utc_now,
+                    'open_price': tick_price,
+                    'high_price': tick_price,
+                    'low_price': tick_price,
+                    'close_price': tick_price
+                }
+                live_tick_df = pd.DataFrame([live_tick_data])
+
+            # Fetch time frame (e.g., 60min) data
             if start_time:
                 query = f"""
                     SELECT time_utc, open_price, high_price, low_price, close_price
@@ -113,16 +130,76 @@ def create_dash_app(flask_app):
                     LIMIT 90
                 """
                 df = pd.read_sql(query, engine)
-            
-            df = pd.concat([df, live_tick_df], ignore_index=True)
+
+            if df.empty:
+                print("No data in higher time frame table.")
+                return pd.DataFrame(columns=['time_utc', 'open_price', 'high_price', 'low_price', 'close_price'])
 
             df['time_utc'] = pd.to_datetime(df['time_utc'], utc=True)
+            last_record_time = df.iloc[0]['time_utc']
             df['time_utc'] = df['time_utc'].dt.tz_convert('Asia/Kolkata')
-           
+
+            last_record_time_ist = df.iloc[0]['time_utc']
+            # print('last record time utc:', last_record_time)
+
+            last_record_time += pd.Timedelta(minutes=minutes_to_add)
+            # print('last record time ist:', last_record_time_ist)
+            # print('table name 1 min:', table_name_1min)
+
+            query_1_min = f"""
+                SELECT time_utc, open_price, high_price, low_price, close_price
+                FROM {table_name_1min}
+                WHERE time_utc > %(last_record_time)s
+                ORDER BY time_utc ASC
+            """
+            df_1_min_data = pd.read_sql(query_1_min, engine, params={"last_record_time": last_record_time})
+
+            # print('-------------------- df_1_min_data -----------------')
+            # print(df_1_min_data)
+
+            if df_1_min_data.empty:
+                print("No recent 1-min data found.")
+                df_1_min_data_utc_time_ist = last_record_time_ist + pd.Timedelta(minutes=minutes_to_add)
+                df_1_min_data_recent = {
+                    'time_utc': df_1_min_data_utc_time_ist,
+                    'open_price': tick_price,
+                    'high_price': tick_price,
+                    'low_price': tick_price,
+                    'close_price': tick_price
+                }
+                df_1_min_data_recent = pd.DataFrame([df_1_min_data_recent])
+                # print('df_1_min_data_recent ++++++++++++', df_1_min_data_recent)
+
+                df = pd.concat([df, df_1_min_data_recent], ignore_index=True)
+
+                return df
+               
+
+            df_1_min_data_utc_time_ist = last_record_time_ist + pd.Timedelta(minutes=minutes_to_add)
+
+            open_price = df_1_min_data.iloc[0]['open_price']
+            high_price = df_1_min_data['high_price'].max()
+            low_price = df_1_min_data['low_price'].min()
+            close_price = tick_price if tick_price is not None else df_1_min_data.iloc[-1]['close_price']
+
+            df_1_min_data_recent = {
+                'time_utc': df_1_min_data_utc_time_ist,
+                'open_price': open_price,
+                'high_price': high_price,
+                'low_price': low_price,
+                'close_price': close_price
+            }
+            df_1_min_data_recent = pd.DataFrame([df_1_min_data_recent])
+            # print('df_1_min_data_recent ++++++++++++', df_1_min_data_recent)
+
+            df = pd.concat([df, df_1_min_data_recent], ignore_index=True)
+
             return df
+
         except Exception as e:
             print(f"Database error: {e}")
             return pd.DataFrame(columns=['time_utc', 'open_price', 'high_price', 'low_price', 'close_price'])
+
 
     @dash_app.callback(
         Output('candlestick-chart', 'figure'),
