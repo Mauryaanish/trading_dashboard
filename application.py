@@ -2017,16 +2017,15 @@ def create_account():
 def get_last_user_session():
     try:
         user_name = current_user.username
-        print(f'user name ---------- : {user_name}')
-        existing_record = UserSessionVolumeDistribution.query.filter(
-            (UserSessionVolumeDistribution.user == user_name)).first()
+        # print(f'user name ---------- : {user_name}')
+        existing_record = UserSessionVolumeDistribution.query.filter_by(user=user_name).first()
         
         
         if existing_record:
             print('Fetched record:', existing_record)
             time.sleep(2)
             session_val = existing_record.session_country
-            print(f"session_country raw value: '{session_val}'")
+            # print(f"session_country raw value: '{session_val}'")
             return jsonify({"session": session_val})
         else:
             print('No record found for user:', user_name)
