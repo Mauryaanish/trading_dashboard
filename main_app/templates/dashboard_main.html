@@ -60,11 +60,11 @@
                     <!-- Trigger Modal for Live Account Value -->
                     <a href="/account_value" id="toggle-account-values">Live Account Value</a>
                     <a href="/p&l">P&L Dashboard</a>
+
+                    {% if full_button_access %}
+                    <a href="/errorlog">Error Log</a>
                     <a href="/restart" id="restart-dashboard" style="color: rgb(32, 230, 220);">Soft Restart</a>
                     <a href="/restart_pc" id="hard-restart" style="color: red;">Hard Restart</a>
-
-                    {% if show_error_log %}
-                    <a href="/errorlog">Error Log</a>
                     {% endif %}
 
                  

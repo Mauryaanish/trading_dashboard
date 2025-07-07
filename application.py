@@ -330,8 +330,8 @@ def approve_users():
 def index():
     # Only allow access to error log for specific users
     allowed_users = ['Anish', 'abhisar', 'eanand']
-    show_error_log = current_user.username in allowed_users
-    return render_template('dashboard_main.html', show_error_log=show_error_log)
+    full_button_access = current_user.username in allowed_users
+    return render_template('dashboard_main.html', full_button_access=full_button_access)
 
 
 # 4. Order Management Module

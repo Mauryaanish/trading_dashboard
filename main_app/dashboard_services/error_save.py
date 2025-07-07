@@ -31,7 +31,8 @@ def error_log_save(current_datetime, error_code, massage):
             db.session.commit()  # Commit the changes
 
     except SQLAlchemyError as e:
-        print(f"Error: {e}")
+        
+        print(f"{current_datetime} | Error in error log py file: {e}")
         db.session.rollback()  # Rollback the transaction on error
 
 
@@ -57,5 +58,5 @@ def error_log_save_hist_ltp(current_datetime, error_code, massage , py_file):
         session.commit()  # Commit the changes
 
     except SQLAlchemyError as e:
-        print(f"Error: {e}")
+        print(f"{current_datetime} | Error: {e}")
         session.rollback()  # Rollback the transaction on error

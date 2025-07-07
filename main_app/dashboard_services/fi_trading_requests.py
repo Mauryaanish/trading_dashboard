@@ -498,72 +498,83 @@ class IBApp(EWrapper, EClient):
                 
     def pnl(self, reqId, dailyPnL, unrealizedPnL, realizedPnL):
         """Called when PnL data is returned"""
-        print(f"PnL -> reqId: {reqId}, Daily PnL: {dailyPnL}, Unrealized PnL: {unrealizedPnL}, Realized PnL: {realizedPnL}")
-        self.live_pnl_data.clear()
-        self.live_pnl_data.append({
-            "dailyPnL": round(dailyPnL, 2),
-            "unrealizedPnL": round(unrealizedPnL, 2),
-            "realizedPnL": round(realizedPnL, 2)
-        })
+        try:
+            print(f"PnL -> reqId: {reqId}, Daily PnL: {dailyPnL}, Unrealized PnL: {unrealizedPnL}, Realized PnL: {realizedPnL}")
+            self.live_pnl_data.clear()
+            self.live_pnl_data.append({
+                "dailyPnL": round(dailyPnL, 2),
+                "unrealizedPnL": round(unrealizedPnL, 2),
+                "realizedPnL": round(realizedPnL, 2)
+            })
+        except Exception as e:
+            current_datetime = import_dubai_time()
+            print(f'{current_datetime} | error in pnl code: {e}')
 
     def position(self, account: str, contract: Contract, position: float, avgCost: float):
         """Called when position data is returned"""
-        Position = 'Short' if position < 0 else 'Long'
-        Qty = abs(position)
-        expiry_date = contract.lastTradeDateOrContractMonth if contract.lastTradeDateOrContractMonth else "N/A"
+        try:
+            Position = 'Short' if position < 0 else 'Long'
+            Qty = abs(position)
+            expiry_date = contract.lastTradeDateOrContractMonth if contract.lastTradeDateOrContractMonth else "N/A"
 
-        #print(f"Account: {account}, Symbol: {contract.symbol}, Position: {Position}, Qty: {Qty}, Avg Cost: {avgCost} , expiry : {expiry_date}")
-        ## IF position carry in current month then position flag red other wise green 
-        expiry_date_obj = datetime.strptime(expiry_date, "%Y%m%d")
-        expiry_month = expiry_date_obj.month 
-        current_date_str = import_dubai_time()
-        current_date_obj = datetime.strptime(current_date_str, "%Y-%m-%d %H:%M:%S")
-        current_month_obj = current_date_obj.month
-        if current_month_obj == expiry_month:
-            position_flag = 'red'
-        else:
-            position_flag = 'green'
+            #print(f"Account: {account}, Symbol: {contract.symbol}, Position: {Position}, Qty: {Qty}, Avg Cost: {avgCost} , expiry : {expiry_date}")
+            ## IF position carry in current month then position flag red other wise green 
+            expiry_date_obj = datetime.strptime(expiry_date, "%Y%m%d")
+            expiry_month = expiry_date_obj.month 
+            current_date_str = import_dubai_time()
+            current_date_obj = datetime.strptime(current_date_str, "%Y-%m-%d %H:%M:%S")
+            current_month_obj = current_date_obj.month
+            if current_month_obj == expiry_month:
+                position_flag = 'red'
+            else:
+                position_flag = 'green'
 
-         # Define contract multipliers
-        multipliers = {
-            "ZB": 1000,
-            "ZN": 1000,
-            "ZF": 1000,
-            "ZT": 2000,
-        }
+            # Define contract multipliers
+            multipliers = {
+                "ZB": 1000,
+                "ZN": 1000,
+                "ZF": 1000,
+                "ZT": 2000,
+            }
 
-        # Determine the correct multiplier
-        multiplier = multipliers.get(contract.symbol, 1)
-        avg_price = round(avgCost / multiplier, 5)  # Convert avgCost to avgPrice
-        avg_price = convert_price_to_handle(avg_price ,contract.symbol ,position )
+            # Determine the correct multiplier
+            multiplier = multipliers.get(contract.symbol, 1)
+            avg_price = round(avgCost / multiplier, 5)  # Convert avgCost to avgPrice
+            avg_price = convert_price_to_handle(avg_price ,contract.symbol ,position )
 
-         # Check if the symbol is already in the list, if so update it, else add a new entry
-        existing_position = next((item for item in self.live_position_data if item['Symbol'] == contract.symbol and item['Expiry'] == contract.lastTradeDateOrContractMonth),None)
-        if existing_position:
-            # Update the existing position
-            existing_position['Position'] = Position
-            existing_position['Qty'] = position
-            existing_position['Avg_Cost'] = avg_price
-        else:
-            # Append new data if no existing position found
-            self.live_position_data.append({
-                'Symbol': contract.symbol,
-                'Expiry': expiry_date,
-                'Position': Position,
-                'Qty': position,
-                'Avg_Cost': avg_price,
-                'position_flag' : position_flag
-            })
+            # Check if the symbol is already in the list, if so update it, else add a new entry
+            existing_position = next((item for item in self.live_position_data if item['Symbol'] == contract.symbol and item['Expiry'] == contract.lastTradeDateOrContractMonth),None)
+            if existing_position:
+                # Update the existing position
+                existing_position['Position'] = Position
+                existing_position['Qty'] = position
+                existing_position['Avg_Cost'] = avg_price
+            else:
+                # Append new data if no existing position found
+                self.live_position_data.append({
+                    'Symbol': contract.symbol,
+                    'Expiry': expiry_date,
+                    'Position': Position,
+                    'Qty': position,
+                    'Avg_Cost': avg_price,
+                    'position_flag' : position_flag
+                })
+        except Exception as e:
+            print(f'{current_date_obj} | error in position part: {e}')
 
 
     def updateAccountValue(self, key: str, val: str, currency: str, accountName: str):
         """Handle account value updates"""
-        if key in self.required_keys:
-            self.account_values[key] = {
-                'value': val,
-                'currency': currency,
-                'account': accountName
-            }
+        try:
+            if key in self.required_keys:
+                self.account_values[key] = {
+                    'value': val,
+                    'currency': currency,
+                    'account': accountName
+                }
+        except Exception as e:
+            current_datetime = import_dubai_time()
+            print(f'{current_datetime} | error in updateAccountValue : {e}')
 
     def accountDownloadEnd(self, accountName: str):
         """Called when account download ends"""
@@ -571,17 +582,19 @@ class IBApp(EWrapper, EClient):
         # Optionally trigger the Flask API to send live data at this point
     def request_pnL(self):
         """Request PnL data for the current account with a unique ticker_id"""
-        load_dotenv()
-        account = os.getenv('account')
-        self.reqPnL(102 , account, '')  # Replace with your account number
-        # print(f"Requested PnL data with ticker_id: {self.ticker_id}")
-        # self.ticker_id += 1  # Increment ticker ID after request
+        try:
+            load_dotenv()
+            account = os.getenv('account')
+            self.reqPnL(102 , account, '')  # Replace with your account number
 
+        except Exception as e:
+            current_datetime = import_dubai_time()
+            print(f'{current_datetime} | error in request_pnL: {e}')
+        
     def request_positions(self):
         """Request positions from Interactive Brokers with a unique ticker_id"""
         self.reqPositions()
-        #print(f"Requested Positions data with ticker_id: {self.ticker_id}")
-        # self.ticker_id += 1  # Increment ticker ID after request
+        
 
     def tickPrice(self, reqId, tickType, price, attrib):
 
@@ -753,96 +766,6 @@ class IBApp(EWrapper, EClient):
             session.close()
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# --------------------------------------------
-# VERSION 1
-# --------------------------------------------
-
-
-    # ## Check open order position 
-    # def openOrder(self, orderId: int, contract: Contract, order: Order, orderState: OrderState):
-    #     """ This function is called for each open order. """
-    #     #print(f"Open Order: OrderId: {orderId}, Symbol: {contract.symbol}, Action: {order.action}, Quantity: {order.totalQuantity}, Price: {order.lmtPrice}, Status: {orderState.status}")
-    #     self.open_orders.append({
-    #         "orderId": orderId,
-    #         "symbol": contract.symbol,
-    #         "action": order.action,
-    #         "quantity": order.totalQuantity,
-    #         "price": order.lmtPrice,
-    #         "status": orderState.status,
-    #         "OrderRef" : order.orderRef
-    #     })
-    #     try:
-    #         dubai_tz = pytz.timezone('Asia/Dubai')
-    #         current_time = datetime.now(dubai_tz)
-    #         session = Session()
-    #         order = session.query(orderDetails).filter_by(order_id=orderId).first()
-    #         if order:
-               
-    #             order.executed_order_status = 'Open Order'
-            
-    #         elif not order:
-    #             open_order_data = orderDetails(
-    #             order_id=orderId,
-    #             symbol = contract.symbol,
-    #             action = order.action,
-    #             ordertype=order.ordertype,
-    #             quantity=order.totalQuantity,
-    #             limitprice= order.lmtPrice,
-    #             timeinForce=None,
-    #             gtddatetime=None,
-    #             orderref=order.orderRef,
-    #             order_time = import_dubai_time(),
-    #             ibker_submit_status=None,
-    #             executed_id=None,
-    #             executed_price=None,
-    #             executed_order_time= None,  # This corresponds to the new column
-    #             executed_order_reference=None,
-    #             executed_order_status='Open Order'
-    #             )
-    #             session.add(open_order_data)
-                
-    
-    #         elif current_time.hour == 1 and current_time.minute == 30:
-    #             # Perform the update on the matching rows
-    #             session.query(orderDetails).filter(
-    #                 orderDetails.executed_order_status == 'Open Order',
-    #                 or_(
-    #                     orderDetails.timeinForce == None,  # NULL check
-    #                     orderDetails.timeinForce == ""     # Empty string check
-    #                 )
-    #             ).update(
-    #                 {orderDetails.executed_order_status: 'Cancelled Order'}
-    #             )
-            
-    #         # session.flush()
-    #         session.commit()
-    #     except Exception  as e:
-    #         session.rollback()
-    #     finally:
-    #         session.close()
-        
-    
-
     def cancelOrder(self, orderId):
         
         print(f"Cancelling order_id: {orderId}")
@@ -851,11 +774,6 @@ class IBApp(EWrapper, EClient):
         EClient.cancelOrder(self, orderId, cancel_obj)
 
         #super().cancelOrder(orderId)  # For ubantu and for later version 
-       
-       
-
-
-
 
     def execDetails(self, reqId: int, contract: Contract, execution: Execution):
         """Called when a trade (execution) occurs."""
@@ -909,21 +827,14 @@ class IBApp(EWrapper, EClient):
                 )
                 
                 session.add(executed_order_data)
-            # print('part A is commit')
             session.commit()
         except Exception  as e:
-            # print(f'go to error part A ------------ :{e}')
             session.rollback()
         finally:
-            # print('print code in finally block A -------')
             session.close()
-
-        # Client Wise position update
-        # print('part B is start -----')
+# this is for client wise position save 
         try:
-            # print('part B is Start -- ')
-            session = Session()
-            
+            session = Session() 
             # Determine execution direction
             execution_qty = int(execution.shares)
             action = 'BUY' if execution.side == "BOT" else 'SELL'
@@ -966,15 +877,11 @@ class IBApp(EWrapper, EClient):
                 # ✅ Log the processed execution ID
                 session.add(ProcessedExecution(exec_id=execution.execId))
 
-                # print('before Commit ----')
                 session.commit()
-                # print('commit Done ---------')
 
         except Exception as e:
-            # print(f'go to error part B ------------ : {e}')
             session.rollback()
         finally:
-            # print('print code in finally block part B -------')
             session.close()
 
 

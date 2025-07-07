@@ -1,6 +1,7 @@
 import os
 from sqlalchemy.exc import SQLAlchemyError
 from main_app.models.database_table_models import *
+from main_app.dashboard_services.instruement_price_converter import *
 
 def get_next_order_id():
     from application import app
@@ -23,15 +24,11 @@ def get_next_order_id():
             db.session.commit()
             order_id_str =  str(client_id) + str(new_order_id) 
             new_order_id = int(order_id_str)
-            # print('------------------------- order id ---------------------' , new_order_id)           ## Debugging
     except SQLAlchemyError as e:
-        print(f'Error : {e}')
+        current_datetime = import_dubai_time()
+        print(f'{current_datetime} | Error get next order id : {e}')
         db.session.rollback()
     return new_order_id
 
 
 
-# if __name__ == "__main__":        ## Debugging
-#     while True:
-#         get_next_order_id()
-#         time.sleep(1)
