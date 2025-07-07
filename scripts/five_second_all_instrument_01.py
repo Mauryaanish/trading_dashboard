@@ -94,6 +94,8 @@ class TradeApp(EWrapper, EClient):
         print(f"Connecting to IB for {self.symbol} with request ID {self.req_id}...")
 
         self.connect(ip, 4002, clientId=self.req_id)
+        connected = self.isConnected()
+        print(f"[{self.symbol}] Connected: {connected}")
 
         contract = Contract()
         contract.symbol = self.symbol
@@ -146,7 +148,7 @@ def main():
     for symbol, expiry in instruments.items():
         thread = start_streaming_thread(symbol, expiry)
         threads.append(thread)
-        time.sleep(10)  # Delay between each connection
+        time.sleep(15)  # Delay between each connection
 
     try:
         while True:

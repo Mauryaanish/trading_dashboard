@@ -89,6 +89,8 @@ class IBHistoricalApp(EWrapper, EClient):
         print(f"[{self.symbol}] Connecting with client ID: {client_id}")
         self.connect(ip, 4002, clientId=client_id)
         print(f"[{self.symbol}] Connected to IBKR API at {ip} with client ID {client_id}")
+        connected = self.isConnected()
+        print(f"[{self.symbol}] Connected: {connected}")
 
         api_thread = threading.Thread(target=self.run, daemon=True)
         api_thread.start()
