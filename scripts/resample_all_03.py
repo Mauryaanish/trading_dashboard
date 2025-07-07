@@ -153,6 +153,26 @@ def resample_1m_to_higher(symbol, interval, model_1m, model_target, end_time):
                 session.rollback()
                 print(f"[{symbol}-{interval}m] ❌ Insert error: {e}")
 
+
+# Trigger all intervals (5m, 15m, 30m, 60m) unconditionally — used for first-time run
+def trigger_all_higher_resamples_once(symbol, last_ts):
+    end_time = last_ts + timedelta(minutes=1)
+
+    checks = [
+        (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol]),
+        (15, MODEL_1M_MAP[symbol], MODEL_15M_MAP[symbol]),
+        (30, MODEL_1M_MAP[symbol], MODEL_30M_MAP[symbol]),
+        (60, MODEL_1M_MAP[symbol], MODEL_60M_MAP[symbol]),
+    ]
+
+    now = datetime.now(timezone.utc)
+
+    for interval, m1, mt in checks:
+        print(f"Time: {now} [{symbol}-{interval}m] ⏳ (first-time) Triggering {interval}m resample...", flush=True)
+        threading.Thread(target=resample_1m_to_higher, args=(symbol, interval, m1, mt, end_time)).start()
+
+
+
 # Trigger higher intervals after 1m insert
 def trigger_higher_resample(symbol, last_ts, force=False):
     minute = last_ts.minute
@@ -182,7 +202,7 @@ if __name__ == "__main__":
     for symbol in symbols:
         last_ts = resample_5s_to_1m(symbol)
         if last_ts:
-            trigger_higher_resample(symbol, last_ts, force=True)
+            trigger_all_higher_resamples_once(symbol, last_ts)
 
     print("⏳ Waiting for second == 2 to start 1m resampling loop...", flush=True)
 
