@@ -30,12 +30,24 @@ SYMBOL_MODEL_MAP = {
 }
 
 class IBHistoricalApp(EWrapper, EClient):
+    base_client_id = None  # shared across all instances
+    increment = 2
+
     def __init__(self, symbol, expiry):
         EClient.__init__(self, self)
         self.symbol = symbol
         self.expiry = expiry
         self.data = []
         self.done = threading.Event()
+
+
+        # First instance sets the base client ID
+        if IBHistoricalApp.base_client_id is None:
+            IBHistoricalApp.base_client_id = 9000 + abs(hash(symbol)) % 500
+            self.client_id = IBHistoricalApp.base_client_id
+        else:
+            IBHistoricalApp.base_client_id += IBHistoricalApp.increment
+            self.client_id = IBHistoricalApp.base_client_id
 
     def contract(self):
         c = Contract()
@@ -46,8 +58,9 @@ class IBHistoricalApp(EWrapper, EClient):
         c.lastTradeDateOrContractMonth = "202509"
         return c
     
-    def error(self, reqId, errorCode, errorString, advancedOrderRejectJson=''):
-        print(f"[{self.symbol}] ❌ ERROR {errorCode} | {errorString}")
+    def error(self, reqId, errorCode, errorString):
+        now = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S")
+        print(f"[{now}] 🔔 IB ERROR {errorCode}: {errorString} (reqId: {reqId})")
 
     def historicalData(self, reqId, bar):
         time_str = bar.date
@@ -72,7 +85,7 @@ class IBHistoricalApp(EWrapper, EClient):
 
         # --- Establish IBKR connection once ---
         ip = os.getenv('ip')
-        client_id = 9000 + hash(self.symbol) % 1000
+        client_id = self.client_id
         print(f"[{self.symbol}] Connecting with client ID: {client_id}")
         self.connect(ip, 4002, clientId=client_id)
         print(f"[{self.symbol}] Connected to IBKR API at {ip} with client ID {client_id}")

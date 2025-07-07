@@ -31,11 +31,24 @@ SYMBOL_MODEL_MAP = {
 }
 
 class TradeApp(EWrapper, EClient):
+    base_req_id = None  # Shared class-level variable
+    req_id_increment = 2
+
     def __init__(self, symbol, expiry):
         self.symbol = symbol
         self.expiry = expiry
-        self.req_id = 1000 + abs(hash(symbol)) % 500  # Dynamic reqId/clientId
+
+        if TradeApp.base_req_id is None:
+            # Initialize only once, based on first symbol
+            TradeApp.base_req_id = 1000 + abs(hash(symbol)) % 500
+            self.req_id = TradeApp.base_req_id
+        else:
+            # Use last req_id + 2 for next instance
+            TradeApp.base_req_id += TradeApp.req_id_increment
+            self.req_id = TradeApp.base_req_id
+
         EClient.__init__(self, self)
+
 
     def convert_time(self, timestamp):
         utc_time = datetime.fromtimestamp(timestamp, tz=timezone.utc)
@@ -91,6 +104,11 @@ class TradeApp(EWrapper, EClient):
 
         self.reqRealTimeBars(self.req_id, contract, 5, "TRADES", 0, [])
         self.run()  # Blocking call inside a thread
+
+
+    def error(self, reqId, errorCode, errorString):
+        now = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S")
+        print(f"[{now}] 🔔 IB ERROR {errorCode}: {errorString} (reqId: {reqId})")
 
 def clear_existing_data():
     print("🧹 Clearing existing 5s market data tables...")
