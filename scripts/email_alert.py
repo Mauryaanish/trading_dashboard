@@ -44,7 +44,8 @@ def send_email_alert(to_email, subject, body):
 
         print(f'Alert email sent to {to_email}')
     except Exception as e:
-        print(f'Error sending email: {e}')
+        current_datetime = import_dubai_time()
+        print(f'{current_datetime} | Error sending email: {e}')
 
 
 def fetch_price_sent_alert(symbol, price):
@@ -93,7 +94,8 @@ def fetch_price_sent_alert(symbol, price):
             print(f'No active alerts found for symbol: {symbol}')
 
     except Exception as e:
-        print(f'❌ Exception occurred: {e}')
+        current_datetime = import_dubai_time()
+        print(f'{current_datetime} |  Exception occurred: {e}')
         session.rollback()
     finally:
         session.close()
