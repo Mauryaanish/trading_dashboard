@@ -1,5 +1,6 @@
 import pandas as pd
 import numpy as np
+from main_app.dashboard_services.instruement_price_converter import *
 
 def generate_bid_ask_prices(bid, ask):
     try:
@@ -58,6 +59,6 @@ def generate_bid_ask_prices(bid, ask):
             })
 
     except Exception as e:
-        print(f"An error occurred: {e}")
-
+        current_datetime = import_dubai_time()
+        print(f"{current_datetime} | error in generate bid ask prices: {e}")
     return data_list

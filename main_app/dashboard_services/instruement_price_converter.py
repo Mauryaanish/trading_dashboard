@@ -17,7 +17,8 @@ def handle_to_decimal(price):
         small_handle = small_handle/32
         limit_price = big_handle + small_handle
     except Exception as e:
-        TypeError(e)
+        current_datetime = import_dubai_time()
+        print(f'{current_datetime} | error in handle to decimal : {e}')
     return limit_price
 
 
@@ -28,8 +29,8 @@ def decimal_to_handle(price):
         small_handle = (price - big_handle)/0.03125
         price = f"{big_handle}-{small_handle}"
     except Exception as e:
-        ValueError(e)
-
+        current_datetime = import_dubai_time()
+        print(f'{current_datetime} | error in decimal to handle : {e}')
     return price
 
 
@@ -44,21 +45,10 @@ def format_datetime(date_time_str):
         dt_obj = datetime.strptime(date_time_str, "%Y%m%d %H:%M:%S")
         return dt_obj.strftime("%Y-%m-%d %H:%M:%S")
     except ValueError:
+        current_datetime = import_dubai_time()
+        print(f'{current_datetime} | error in format datetime ')
         return date_time_str  # Return as is if formatting fails
     
-
-# Old Version
-
-# def convert_time_utc_to_dubai(datetime_str):
-#     # Define the format of the UTC time
-#     utc_time_format = "%Y%m%d %H:%M:%S"
-#     # Convert the string to a datetime object
-#     utc_time = datetime.strptime(datetime_str, utc_time_format)
-#     # Add 4 hours to convert to Dubai time (UTC +4)
-#     dubai_time = utc_time + timedelta(hours=4)
-#     # Print the converted time
-#     #print("Dubai Time:", dubai_time.strftime("%Y-%m-%d %H:%M:%S"))
-#     return dubai_time
 
 
 def convert_time_utc_to_dubai(datetime_str):
@@ -74,7 +64,7 @@ def convert_time_utc_to_dubai(datetime_str):
     try:
         local_tz = pytz.timezone(tz_name)
     except pytz.UnknownTimeZoneError:
-        raise ValueError(f"Unknown timezone: {tz_name}")
+        raise ValueError(f"{naive_dt} | Unknown timezone: {tz_name}")
     
     local_dt = local_tz.localize(naive_dt)
     dubai_tz = pytz.timezone("Asia/Dubai")
@@ -86,9 +76,12 @@ def convert_time_utc_to_dubai(datetime_str):
 
 ## This use for datetime in str
 def import_dubai_time():
-    dubai_tz = pytz.timezone("Asia/Dubai")
-    dubai_time = datetime.now(dubai_tz)
-    dubai_datetime = dubai_time.strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        dubai_tz = pytz.timezone("Asia/Dubai")
+        dubai_time = datetime.now(dubai_tz)
+        dubai_datetime = dubai_time.strftime("%Y-%m-%d %H:%M:%S")
+    except Exception as e:
+        print(f'error in import dubai time: {e}')
     return dubai_datetime 
 
 
@@ -127,29 +120,35 @@ def auto_shift_expiry():
 
 ## For position convert price to big and small handle
 def convert_price_to_handle(price , symbol , position):
-    big_handle = int(price)
-    
-    small_handle = price - big_handle
-    
-    if symbol == 'ZB':
-        tick_value = 32
-    elif symbol == 'ZN':
-        tick_value = 64
-    elif symbol == 'ZF':
-        tick_value = 128
-    elif symbol == 'ZT':
-        tick_value = 256
-
-    
-    if int(position) < 0:
-        small_handle = math.ceil(small_handle * tick_value) / tick_value
-     
-    elif int(position) > 0:
-        small_handle = math.floor(small_handle * tick_value) / tick_value
+    try:
+        big_handle = int(price)
         
+        small_handle = price - big_handle
+        
+        if symbol == 'ZB':
+            tick_value = 32
+        elif symbol == 'ZN':
+            tick_value = 64
+        elif symbol == 'ZF':
+            tick_value = 128
+        elif symbol == 'ZT':
+            tick_value = 256
 
-    small_handle = small_handle*32
-    price_str = f'{str(big_handle)}-{str(small_handle)}'
+        
+        if int(position) < 0:
+            small_handle = math.ceil(small_handle * tick_value) / tick_value
+        
+        elif int(position) > 0:
+            small_handle = math.floor(small_handle * tick_value) / tick_value
+            
+
+        small_handle = small_handle*32
+        price_str = f'{str(big_handle)}-{str(small_handle)}'
+
+    except Exception as e:
+        current_datetime = import_dubai_time()
+        print(f'{current_datetime} : error in convert price to handle: {e}')
+
 
 
     return price_str
@@ -158,6 +157,10 @@ def convert_price_to_handle(price , symbol , position):
 
 # import Utc time
 def import_utc_time():
-    utc_time = datetime.now(pytz.utc)
-    utc_datetime = utc_time.strftime("%Y-%m-%d %H:%M:%S")
+    try:
+        utc_time = datetime.now(pytz.utc)
+        utc_datetime = utc_time.strftime("%Y-%m-%d %H:%M:%S")
+    except Exception as e:
+        current_datetime = import_dubai_time()
+        print(f'{current_datetime} | error in import utc time: {e}')
     return utc_datetime

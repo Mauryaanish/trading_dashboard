@@ -197,7 +197,8 @@ def create_dash_app(flask_app):
             return df
 
         except Exception as e:
-            print(f"Database error: {e}")
+            current_datetime = import_dubai_time()
+            print(f"{current_datetime} | Database error in candlestick.py file : {e}")
             return pd.DataFrame(columns=['time_utc', 'open_price', 'high_price', 'low_price', 'close_price'])
 
 
@@ -209,135 +210,129 @@ def create_dash_app(flask_app):
          Input('candlestick-chart', 'relayoutData')]
     )
     def update_chart(n_intervals, selected_symbol, selected_timeframe, relayout_data):
-        start_time = None
-        if relayout_data and 'xaxis.range[0]' in relayout_data:
-            try:
-                start_time_str = relayout_data['xaxis.range[0]']
-                start_time = pd.to_datetime(start_time_str)
-                start_time = start_time.tz_localize('Asia/Kolkata').tz_convert('UTC')
-            except Exception as e:
-                print(f"Failed to parse relayoutData time: {e}")
-                start_time = None
+        try:
+            start_time = None
+            if relayout_data and 'xaxis.range[0]' in relayout_data:
+                try:
+                    start_time_str = relayout_data['xaxis.range[0]']
+                    start_time = pd.to_datetime(start_time_str)
+                    start_time = start_time.tz_localize('Asia/Kolkata').tz_convert('UTC')
+                except Exception as e:
+                    print(f"Failed to parse relayoutData time: {e}")
+                    start_time = None
 
-        df = fetch_data(selected_symbol, selected_timeframe, start_time=start_time)
+            df = fetch_data(selected_symbol, selected_timeframe, start_time=start_time)
 
-        if df.empty:
-            return go.Figure()
-        
-        # for index , row in df.iterrows():
-        #     time = row['time_utc']
-        #     open = row['open_price']
-        #     high = row['high_price']
-        #     low = row['low_price']
-        #     close = row['close_price']
+            if df.empty:
+                return go.Figure()
+            df['hover_text'] = df.apply(lambda row: (
+                f"Time: {row['time_utc'].strftime('%Y-%m-%d %H:%M')}<br>"
+                f"Open: {convert_price_format(row['open_price'])}<br>"
+                f"High: {convert_price_format(row['high_price'])}<br>"
+                f"Low: {convert_price_format(row['low_price'])}<br>"
+                f"Close: {convert_price_format(row['close_price'])}"), axis=1)
+            
+            if selected_symbol == 'zb':
+                tick_step = 1 / 32
+            elif selected_symbol == 'zn':
+                tick_step = 1 / 64
+            elif selected_symbol == 'zf':
+                tick_step = 1 / 128
+            elif selected_symbol == 'zt':
+                tick_step = 1 / 256
+            else:
+                tick_step = (df['high_price'].max() - df['low_price'].min()) / 6
 
-        #     print('---------------------------------')
-        #     print(f'time : {time} | open : {open} | high : {high} | low : {low} | close : {close}')
-        df['hover_text'] = df.apply(lambda row: (
-            f"Time: {row['time_utc'].strftime('%Y-%m-%d %H:%M')}<br>"
-            f"Open: {convert_price_format(row['open_price'])}<br>"
-            f"High: {convert_price_format(row['high_price'])}<br>"
-            f"Low: {convert_price_format(row['low_price'])}<br>"
-            f"Close: {convert_price_format(row['close_price'])}"), axis=1)
-        
-        if selected_symbol == 'zb':
-            tick_step = 1 / 32
-        elif selected_symbol == 'zn':
-            tick_step = 1 / 64
-        elif selected_symbol == 'zf':
-            tick_step = 1 / 128
-        elif selected_symbol == 'zt':
-            tick_step = 1 / 256
-        else:
-            tick_step = (df['high_price'].max() - df['low_price'].min()) / 6
+            y_min = df['low_price'].min()
+            y_max = df['high_price'].max()
 
-        y_min = df['low_price'].min()
-        y_max = df['high_price'].max()
+            tick_vals = []
+            current_tick = y_min
+            while current_tick <= y_max:
+                tick_vals.append(round(current_tick, 6))
+                current_tick += tick_step
 
-        tick_vals = []
-        current_tick = y_min
-        while current_tick <= y_max:
-            tick_vals.append(round(current_tick, 6))
-            current_tick += tick_step
+            max_labels = 12
+            skip = max(1, len(tick_vals) // max_labels)
+            tick_vals = tick_vals[::skip]
+            tick_labels = [format_tick(val, selected_symbol) for val in tick_vals]
 
-        max_labels = 12
-        skip = max(1, len(tick_vals) // max_labels)
-        tick_vals = tick_vals[::skip]
-        tick_labels = [format_tick(val, selected_symbol) for val in tick_vals]
+            last_close_price = df['close_price'].iloc[-1]
+            last_close_formatted = format_tick(last_close_price, selected_symbol)
 
-        last_close_price = df['close_price'].iloc[-1]
-        last_close_formatted = format_tick(last_close_price, selected_symbol)
+            fig = go.Figure(data=[
+                go.Candlestick(
+                    x=df['time_utc'],
+                    open=df['open_price'],
+                    high=df['high_price'],
+                    low=df['low_price'],
+                    close=df['close_price'],
+                    increasing_line_color='green',
+                    decreasing_line_color='red',
+                    hovertext=df['hover_text'],
+                    hoverinfo="text",
+                    showlegend=False
+                ),
+                go.Scatter(
+                    x=df['time_utc'],
+                    y=df['close_price'],
+                    mode='markers',
+                    marker=dict(color='rgba(0,0,0,0)'),
+                    hoverinfo='skip',
+                    showlegend=False
+                )
+            ])
 
-        fig = go.Figure(data=[
-            go.Candlestick(
-                x=df['time_utc'],
-                open=df['open_price'],
-                high=df['high_price'],
-                low=df['low_price'],
-                close=df['close_price'],
-                increasing_line_color='green',
-                decreasing_line_color='red',
-                hovertext=df['hover_text'],
-                hoverinfo="text",
-                showlegend=False
-            ),
-            go.Scatter(
-                x=df['time_utc'],
-                y=df['close_price'],
-                mode='markers',
-                marker=dict(color='rgba(0,0,0,0)'),
-                hoverinfo='skip',
-                showlegend=False
+            fig.add_shape(
+                type="line",
+                x0=df['time_utc'].min(),
+                x1=df['time_utc'].max(),
+                y0=last_close_price,
+                y1=last_close_price,
+                line=dict(color="green", width=0.8, dash="dot"),
+                xref='x',
+                yref='y'
             )
-        ])
 
-        fig.add_shape(
-            type="line",
-            x0=df['time_utc'].min(),
-            x1=df['time_utc'].max(),
-            y0=last_close_price,
-            y1=last_close_price,
-            line=dict(color="green", width=0.8, dash="dot"),
-            xref='x',
-            yref='y'
-        )
+            fig.add_annotation(
+                xref="paper", yref="y",
+                x=1.0, y=last_close_price,
+                xanchor="left",
+                text=f"<span style='color:blue;font-size:14px;'>•</span> {last_close_formatted}",
+                showarrow=False,
+                font=dict(color="blue", size=12),
+                bgcolor="#ccffcc",
+                bordercolor="blue",
+                borderwidth=1,
+                borderpad=4
+            )
 
-        fig.add_annotation(
-            xref="paper", yref="y",
-            x=1.0, y=last_close_price,
-            xanchor="left",
-            text=f"<span style='color:blue;font-size:14px;'>•</span> {last_close_formatted}",
-            showarrow=False,
-            font=dict(color="blue", size=12),
-            bgcolor="#ccffcc",
-            bordercolor="blue",
-            borderwidth=1,
-            borderpad=4
-        )
+            fig.update_layout(
+                title=f'Candlestick Chart for {selected_symbol.upper()} ({selected_timeframe})',
+                xaxis_title='Time',
+                yaxis_title='Price',
+                xaxis_rangeslider_visible=False,
+                autosize=True,
+                height=600,
+                margin=dict(l=20, r=20, t=50, b=20),
+                yaxis=dict(
+                    side='right',
+                    tickvals=tick_vals,
+                    ticktext=tick_labels,
+                ),
+                hovermode="x unified",
+                xaxis=dict(
+                rangebreaks=[
+                    # Skip full-day weekends (Saturday and Sunday)
+                    dict(bounds=["sat", "sun"]),
+                    dict(bounds=["sun", "mon"]),
+                ]
+            )
 
-        fig.update_layout(
-            title=f'Candlestick Chart for {selected_symbol.upper()} ({selected_timeframe})',
-            xaxis_title='Time',
-            yaxis_title='Price',
-            xaxis_rangeslider_visible=False,
-            autosize=True,
-            height=600,
-            margin=dict(l=20, r=20, t=50, b=20),
-            yaxis=dict(
-                side='right',
-                tickvals=tick_vals,
-                ticktext=tick_labels,
-            ),
-            hovermode="x unified",
-            xaxis=dict(
-            rangebreaks=[
-                # Skip full-day weekends (Saturday and Sunday)
-                dict(bounds=["sat", "sun"]),
-                dict(bounds=["sun", "mon"]),
-            ]
-        )
-
-        )
-        return fig
+            )
+            return fig
+        except Exception as e:
+            current_datetime = import_dubai_time()
+            print(f'{current_datetime} | error in update_chart : {e}')
 
     return dash_app
