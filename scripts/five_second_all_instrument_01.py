@@ -31,37 +31,45 @@ SYMBOL_MODEL_MAP = {
 }
 
 class TradeApp(EWrapper, EClient):
-    base_req_id = None  # Shared class-level variable
-    req_id_increment = 2
+    base_client_id = None
+    increment = 2
 
     def __init__(self, symbol, expiry):
+        EClient.__init__(self, self)
         self.symbol = symbol
         self.expiry = expiry
 
-        if TradeApp.base_req_id is None:
-            # Initialize only once, based on first symbol
-            TradeApp.base_req_id = 1000 + abs(hash(symbol)) % 500
-            self.req_id = TradeApp.base_req_id
+        # Handle client ID assignment (shared base)
+        if TradeApp.base_client_id is None:
+            TradeApp.base_client_id = 8000 + abs(hash(symbol)) % 500
+            self.client_id = TradeApp.base_client_id
         else:
-            # Use last req_id + 2 for next instance
-            TradeApp.base_req_id += TradeApp.req_id_increment
-            self.req_id = TradeApp.base_req_id
+            TradeApp.base_client_id += TradeApp.increment
+            self.client_id = TradeApp.base_client_id
 
-        EClient.__init__(self, self)
+        self.api_thread = None
 
+    def contract(self):
+        c = Contract()
+        c.symbol = self.symbol
+        c.secType = "FUT"
+        c.currency = "USD"
+        c.exchange = "CBOT"
+        c.lastTradeDateOrContractMonth = self.expiry
+        return c
 
     def convert_time(self, timestamp):
         utc_time = datetime.fromtimestamp(timestamp, tz=timezone.utc)
         return utc_time.astimezone(pytz.timezone("Asia/Kolkata")).strftime('%Y-%m-%d %H:%M:%S')
 
     def realtimeBar(self, reqId, time_, open_, high, low, close, volume, wap, count):
-        if reqId != self.req_id:
+        if reqId != self.client_id:
             return
 
         readable_time = self.convert_time(time_)
         print(f"[{self.symbol}] Time: {readable_time}, O: {open_}, H: {high}, L: {low}, C: {close}, V: {volume}, WAP: {wap}")
        
-        if volume == 0:  # still print, but skip DB insert
+        if volume == 0:
             return
 
         model_class = SYMBOL_MODEL_MAP.get(self.symbol)
@@ -88,29 +96,36 @@ class TradeApp(EWrapper, EClient):
                 session.rollback()
                 print(f"[{self.symbol}] ❌ DB Insert Error: {e}")
 
-    def start(self):
-        ip = os.getenv('ip')
-        print(f"Connecting to IBKR at {ip} with client ID {self.req_id}...")
-        print(f"Connecting to IB for {self.symbol} with request ID {self.req_id}...")
-
-        self.connect(ip, 4002, clientId=self.req_id)
-        connected = self.isConnected()
-        print(f"[{self.symbol}] Connected: {connected}")
-
-        contract = Contract()
-        contract.symbol = self.symbol
-        contract.secType = "FUT"
-        contract.currency = "USD"
-        contract.exchange = "CBOT"
-        contract.lastTradeDateOrContractMonth = self.expiry
-
-        self.reqRealTimeBars(self.req_id, contract, 5, "TRADES", 0, [])
-        self.run()  # Blocking call inside a thread
-
-
     def error(self, reqId, errorCode, errorString, advancedOrderRejectJson=''):
         now = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S")
         print(f"[{now}] 🔔 IB ERROR {errorCode}: {errorString} (reqId: {reqId})")
+
+    def start(self):
+        ip = os.getenv('ip')
+        print(f"[{self.symbol}] Connecting to IBKR at {ip} with client ID {self.client_id}")
+        self.connect(ip, 4002, clientId=self.client_id)
+        time.sleep(2)
+
+        connected = self.isConnected()
+        print(f"[{self.symbol}] Connected: {connected}")
+
+        if not connected:
+            print(f"[{self.symbol}] ❌ Connection failed.")
+            return
+
+        contract = self.contract()
+        self.reqRealTimeBars(self.client_id, contract, 5, "TRADES", 0, [])
+
+        # Run the IBKR API client loop in a background thread
+        self.api_thread = threading.Thread(target=self.run, daemon=True)
+        self.api_thread.start()
+
+    def stop(self):
+        print(f"[{self.symbol}] 🛑 Disconnecting from IBKR...")
+        self.disconnect()
+        if self.api_thread:
+            self.api_thread.join(timeout=3)
+
 
 def clear_existing_data():
     print("🧹 Clearing existing 5s market data tables...")
