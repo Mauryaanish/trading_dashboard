@@ -106,7 +106,7 @@ class TradeApp(EWrapper, EClient):
         self.run()  # Blocking call inside a thread
 
 
-    def error(self, reqId, errorCode, errorString):
+    def error(self, reqId, errorCode, errorString, advancedOrderRejectJson=''):
         now = datetime.now(pytz.timezone("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M:%S")
         print(f"[{now}] 🔔 IB ERROR {errorCode}: {errorString} (reqId: {reqId})")
 
