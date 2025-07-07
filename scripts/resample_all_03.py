@@ -176,7 +176,13 @@ if __name__ == "__main__":
     symbols = ["ZB", "ZN", "ZF", "ZT"]
     last_minute_triggered = None
 
-    print("⏳ Waiting for second == 2 to start 1m resampling...", flush=True)
+    print("🚀 Running one-time immediate resample for all symbols...", flush=True)
+    for symbol in symbols:
+        last_ts = resample_5s_to_1m(symbol)
+        if last_ts:
+            trigger_higher_resample(symbol, last_ts)
+
+    print("⏳ Waiting for second == 2 to start 1m resampling loop...", flush=True)
 
     while True:
         now = datetime.now(timezone.utc)
