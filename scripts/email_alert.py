@@ -95,7 +95,7 @@ def fetch_price_sent_alert(symbol, price):
 
     except Exception as e:
         current_datetime = import_dubai_time()
-        print(f'{current_datetime} |  Exception occurred: {e}')
+        print(f'❌ {current_datetime} |  Exception occurred: {e}')
         session.rollback()
     finally:
         session.close()

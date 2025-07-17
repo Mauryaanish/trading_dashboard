@@ -456,6 +456,12 @@ def place_order():
     profit_price = handle_to_decimal(form.get('takeProfitPrice')) if form.get('takeProfitPrice') else None
     stop_loss_price = handle_to_decimal(form.get('stopLossPrice')) if form.get('stopLossPrice') else None
 
+    # ✅ Added for OCO support
+    if order_type == 'OCO-ORDER':
+        profit_price = handle_to_decimal(form.get('ocoTakeProfit')) if form.get('ocoTakeProfit') else None
+        stop_loss_price = handle_to_decimal(form.get('ocoStopLoss')) if form.get('ocoStopLoss') else None
+
+        print(f'order type is {order_type} | Target : {profit_price} | Stop loss : {stop_loss_price}')
     # Time in force and GTD
     time_in_force = form.get('time_in_force')
     time_in_force = time_in_force.upper() if time_in_force else None
@@ -463,7 +469,7 @@ def place_order():
 
     # Print out form values for debugging
     current_datetime = import_dubai_time()
-    print(f'Current Date Time : {current_datetime} | Symbol: {symbol} | Action: {action} | Order Type: {order_type} | Quantity: {qty} | Limit Price: {limit_price} | Stop limit : {stop_limit_price} | expiry : {expiry} | time in force : {time_in_force} | gtd_datetime : {gtd_datetime}')
+    print(f'Current Date Time : {current_datetime} | Symbol: {symbol} | Action: {action} | Order Type: {order_type} | Quantity: {qty} | Limit Price: {limit_price} | Stop limit : {stop_limit_price} | expiry : {expiry} | time in force : {time_in_force} | gtd_datetime : {gtd_datetime} | Target price : {profit_price} | stop loss : {stop_loss_price}')
     
     # Adjust quantity based on macro controller
     macro_record = MacroController.query.filter_by(instrument=symbol).first()
@@ -548,6 +554,15 @@ def place_order():
             stop_limit_price=stop_limit_price, session=session
         )
 
+    # for OCO Order place
+    elif order_type == 'OCO-ORDER':
+        if not profit_price and stop_loss_price:
+            flash('Target And Stop Price is required. Please enter a value.')
+            return render_template('orderplace.html')
+        
+        order_id = ib_app.place_oco_exit_orders( symbol=symbol, action=action, qty=qty, expiry=expiry, time_in_force=time_in_force, gtd_datetime= gtd_datetime,
+                            profit_price=profit_price, stop_loss_price = stop_loss_price, session=session)
+        
     else:  # Limit/Stop orders
         if not limit_price:
             flash('Limit Price is required. Please enter a value.')
@@ -1025,7 +1040,7 @@ def run_ib_api():
     # loadenv()
     ib_app.connect(ip, port, client_id)
    
-    # ib_app.connect('127.0.0.1', 4002, 365)
+    #ib_app.connect('127.0.0.1', 4002, 365)
     #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 4002 , 15)
     time.sleep(10)

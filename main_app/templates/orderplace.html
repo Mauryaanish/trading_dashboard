@@ -1137,6 +1137,7 @@
                     <option value="STOP-LIMIT">STOP-LIMIT</option>
                     <option value="BRACKETORDER">BRACKET-ORDER</option>
                     <option value="MKT">MARKET</option>
+                    <option value="OCO-ORDER">OCO</option>
                 </select>
             </div>
 
@@ -1185,6 +1186,18 @@
                 <div class="form-group">
                     <label for="stopLossPrice">Stop Loss Price</label>
                     <input type="text" id="stopLossPrice" name="stopLossPrice" class="input-box" placeholder="Enter Stop Loss Price">
+                </div>
+            </div>
+
+            <div id="oco-order-container" style="display: none;">
+                <div class="form-group">
+                    <label for="ocoTakeProfit">Take Profit Price</label>
+                    <input type="text" id="ocoTakeProfit" name="ocoTakeProfit" class="input-box" placeholder="Enter Take Profit Price">
+                </div>
+    
+                <div class="form-group">
+                    <label for="ocoStopLoss">Stop Loss Price</label>
+                    <input type="text" id="ocoStopLoss" name="ocoStopLoss" class="input-box" placeholder="Enter Stop Loss Price">
                 </div>
             </div>
     
@@ -1377,8 +1390,8 @@
 </div>
 
     <script>
-// ----------------------------------------------------------------------------------------------------------------------------------------------------------------
-        // Already defined earlier
+// ---------------------------------------------------------------limit price plus and minus------------------------------------------------------------------------------------------------
+        // Already defined earlier 
         const SYMBOL_STEP_MAP = {
             ZB: 8,  // 1/32
             ZN: 4,  // 0.5/32
@@ -1721,7 +1734,7 @@
             // Initial check on page load
             updatePriceVisibility();
         });
-// -------------------------------------------------------------- Function to fetch the max quantity based on the selected symbol---------------------------------------------------------------------------------------- 
+// -------------------------------------------------------------- Function to fetch the max quantity to place order based on the selected symbol---------------------------------------------------------------------------------------- 
        
          // Function to fetch the max quantity based on the selected symbol
         function fetchMaxQuantities() {
@@ -1904,7 +1917,38 @@
             }
         });
 
+        // JavaScript to toggle visibility based on OCO order type
+        document.getElementById('orderType').addEventListener('change', function () {
+            const orderType = this.value;
             
+            // Containers
+            const ocoContainer = document.getElementById('oco-order-container');
+            const enterPriceContainer = document.getElementById('enter-price-container');
+
+            // Only handle OCO visibility here
+            if (orderType === 'OCO-ORDER') {
+                ocoContainer.style.display = 'block';
+                enterPriceContainer.style.display = 'none';
+
+                // Enable OCO inputs
+                toggleInputs(ocoContainer, true);
+            } else {
+                ocoContainer.style.display = 'none';
+                enterPriceContainer.style.display = 'block';
+
+                // Disable OCO inputs when not used
+                toggleInputs(ocoContainer, false);
+            }
+        });
+
+        // Enable/disable inputs inside a specific container
+        function toggleInputs(container, enable) {
+            const inputs = container.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.disabled = !enable;
+            });
+        }
+
         // Fetch market data from server
         function openAlertPopup(symbol, price) {
             const alertModal = document.getElementById("alertModal");

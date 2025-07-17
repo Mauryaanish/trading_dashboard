@@ -401,6 +401,129 @@ class IBApp(EWrapper, EClient):
             session.close()
 
         return self.order_id
+    
+
+   
+    # for OCO order place
+    def place_oco_exit_orders(self, symbol='', action='', qty=0, expiry='', time_in_force='', gtd_datetime='',
+                            profit_price=0, stop_loss_price=0, session=session):
+        
+        if time_in_force == 'RTH':
+            time_in_force = 'OutSideRTH'
+        
+        expiry_day = '2025' + expiry  # format: 'YYYYMM'
+        
+        # Define the contract
+        contract = Contract()
+        contract.symbol = symbol
+        contract.secType = 'FUT'
+        contract.exchange = 'CBOT'
+        contract.currency = 'USD'
+        contract.lastTradeDateOrContractMonth = expiry_day
+
+        # Unique OCO group
+        oca_group = f"OCO_{int(time.time() * 1000)}"
+        print(f"🔗 Creating OCO group: {oca_group}")
+
+        # 🎯 PROFIT Order
+        profit_order = Order()
+        
+        profit_order.action = action
+        profit_order.orderType = "LMT"
+        profit_order.totalQuantity = int(qty)
+        profit_order.lmtPrice = profit_price
+        profit_order.ocaGroup = oca_group
+        profit_order.ocaType = 1
+        profit_order.transmit = False
+        profit_order.orderRef = 'Macro_Order'
+        profit_order.eTradeOnly = False
+        profit_order.smartRouting = False
+        profit_order.firmQuoteOnly = False
+        # profit_order.outsideRth = True
+        
+        # 🛑 STOP LOSS Order
+        stop_order = Order()
+        stop_order.action = action
+        stop_order.orderType = "STP"
+        stop_order.totalQuantity = qty
+        stop_order.auxPrice = stop_loss_price
+        stop_order.ocaGroup = oca_group
+        stop_order.ocaType = 1
+        stop_order.transmit = True
+        stop_order.orderRef = 'Macro_Order'
+        stop_order.eTradeOnly = False
+        stop_order.smartRouting = False
+        stop_order.firmQuoteOnly = False
+        stop_order.outsideRth = True
+        
+        # Apply GTD Date if needed
+        if time_in_force == 'GTD' and gtd_datetime:
+            formatted_datetime = datetime.strptime(gtd_datetime, '%Y-%m-%dT%H:%M').strftime('%Y%m%d %H:%M:%S')
+            formatted_datetime += ' US/Central'
+            profit_order.goodTillDate = formatted_datetime
+            stop_order.goodTillDate = formatted_datetime
+        elif time_in_force == 'GTC':
+            stop_order.tif = time_in_force
+            profit_order.tif = time_in_force
+
+      
+            
+            
+
+        print("📥 Placing OCO EXIT orders...")
+        order_id_profit = int(get_next_order_id())
+        order_id_stop_loss = order_id_profit +1
+        print(f'oco order id : {order_id_profit}' )
+        self.placeOrder(order_id_profit, contract, profit_order)
+
+        order_id_stop_loss = int(get_next_order_id())
+
+        print(f'stop loss order id : {order_id_stop_loss}')
+        self.placeOrder(order_id_stop_loss, contract, stop_order)
+
+        # ✅ Save to database
+        try:
+            session = Session()
+
+            # take_profit_order_data = orderDetails(
+            #     order_id=order_id_profit,
+            #     symbol=symbol,
+            #     action=action,
+            #     ordertype='(OCO order) LMT',
+            #     quantity=int(qty),
+            #     limitprice=decimal_to_handle(profit_price),
+            #     timeinForce=time_in_force,
+            #     gtddatetime=gtd_datetime,
+            #     orderref='Macro_Order',
+            #     order_time=import_dubai_time(),
+            #     executed_order_status='Submitted Order'
+            # )
+            # session.add(take_profit_order_data)
+
+            stop_loss_order_data = orderDetails(
+                order_id=order_id_stop_loss,
+                symbol=symbol,
+                action=action,
+                ordertype='(OCO order) STP',
+                quantity=int(qty),
+                limitprice=decimal_to_handle(stop_loss_price),
+                timeinForce=time_in_force,
+                gtddatetime=gtd_datetime,
+                orderref='Macro_Order',
+                order_time=import_dubai_time(),
+                executed_order_status='Submitted Order'
+            )
+            session.add(stop_loss_order_data)
+
+            session.commit()
+
+        except Exception as e:
+            print(f"❌ DB Error: {e}")
+            session.rollback()
+        finally:
+            session.close()
+
+        return order_id_stop_loss
 
     def order_modify(self  ,order_id = '' ,symbol='', action ='',qty = 0, new_price = 0, orderref = '' ,session = session  ):
 

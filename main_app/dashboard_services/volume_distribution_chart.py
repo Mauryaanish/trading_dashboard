@@ -118,15 +118,12 @@ def get_session_utc_datetime(session_name , custom_start , custom_end):
         # Combine with today's date
         start_ist = IST.localize(datetime.strptime(f"{today_ist_date} {start_str}", "%Y-%m-%d %H:%M"))
         end_ist = IST.localize(datetime.strptime(f"{today_ist_date} {end_str}", "%Y-%m-%d %H:%M"))
-    
+       
         # If end time is past midnight (e.g., '02:29'), roll over to next day
         if end_ist < start_ist:
             end_ist += timedelta(days=1)
-    
-        # Convert to UTC
         start_utc = start_ist.astimezone(UTC)
         end_utc = end_ist.astimezone(UTC)
-    
         return start_utc, end_utc
 
 # ------------------ GENERATE CHARTS ------------------
@@ -144,7 +141,6 @@ def generate_all_charts_for_session(engine, session_name: str, custom_start=None
         else:
             start_utc, end_utc = get_session_utc_datetime(session_name =session_name , custom_start = custom_start ,custom_end =  custom_end)
             df = fetch_intraday_data(engine, symbol, start_utc, end_utc)
-
         if df.empty:
             print(f"No data found for {symbol.upper()} in {session_name} session.")
             continue
