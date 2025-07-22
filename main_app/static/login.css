@@ -1,0 +1,192 @@
+/* === Reset & Base === */
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(to right, #6a11cb, #2575fc);
+    color: rgb(71, 79, 187);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+/* === Navbar === */
+.navbar-custom {
+    background: linear-gradient(to right, #6a11cb, #2575fc);
+    box-shadow: none;
+    padding: 0.5rem 1rem;
+    height: 56px; /* default Bootstrap navbar height */
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+}
+
+.navbar-custom .navbar-brand {
+    display: flex;
+    align-items: center;
+    color: #e0e0ff;
+    font-weight: 600;
+    font-size: 1.25rem;
+    text-decoration: none;
+}
+
+.navbar-custom .navbar-brand:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+.navbar-custom .logo {
+    height: 40px;
+    width: auto;
+    filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.25));
+    border-radius: 12px; /* Adjust the value to control curvature */
+}
+
+
+/* === Page Wrapper === */
+.page-wrapper {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem; /* some breathing room on small screens */
+}
+
+/* === Login Container === */
+.login-container {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 2rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+}
+
+/* Heading */
+.login-container h2 {
+    margin-bottom: 1.5rem;
+    color: #6a11cb;
+    font-weight: 700;
+}
+
+/* Flash Messages */
+.message-container {
+    margin-top: 10px;
+}
+
+/* === Form Inputs === */
+.form-control {
+    border-radius: 5px;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.3s ease;
+}
+
+.form-control:focus {
+    box-shadow: 0 0 0 0.2rem rgba(38, 117, 252, 0.25);
+}
+
+/* === Buttons === */
+.btn-primary {
+    background-color: #2575fc;
+    border: none;
+    transition: background-color 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: #6a11cb;
+}
+
+.btn-secondary {
+    background-color: #6a11cb;
+    border: none;
+    transition: background-color 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background-color: #2575fc;
+}
+
+/* === Forgot Password Link === */
+.forgot-password-link {
+    color: #6a11cb;
+    text-decoration: none;
+    font-weight: 500;
+    transition: text-decoration 0.3s ease;
+}
+
+.forgot-password-link:hover {
+    text-decoration: underline;
+}
+
+/* === Footer Styling === */
+.footer {
+    background-color: rgba(255, 255, 255, 0.15); /* soft glassy background */
+    color: #f1f1f1;
+    padding: 15px 0;
+    font-size: 0.9rem;
+    letter-spacing: 0.3px;
+    box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.05);
+    backdrop-filter: blur(5px); /* subtle blur effect */
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    flex-shrink: 0;
+    text-align: center;
+}
+
+.footer small {
+    color: #e0e0e0;
+    font-weight: 300;
+}
+
+.footer strong {
+    font-weight: 600;
+    color: #ffffff;
+}
+
+/* === Responsive adjustments === */
+/* Allow the login container to shrink nicely on small screens */
+/* Phones (small screens) */
+@media (max-width: 480px) {
+    .login-container {
+        width: 90%;
+        padding: 1.5rem 1rem;
+        max-width: none;
+    }
+    .navbar-custom {
+        padding: 0.5rem;
+    }
+    .navbar-custom .logo {
+        height: 32px;
+        border-radius: 8px; /* if you want rounded corners */
+    }
+}
+
+/* Larger phones & small tablets */
+@media (max-width: 576px) {
+    .login-container {
+        max-width: 400px;
+        padding: 2rem;
+    }
+    .navbar-custom .logo {
+        height: 36px;
+    }
+}
+
+/* Tablets and up */
+@media (min-width: 577px) {
+    .login-container {
+        max-width: 400px;
+        padding: 2rem;
+    }
+    .navbar-custom .logo {
+        height: 40px;
+    }
+}
+
+
+
+
