@@ -621,6 +621,9 @@ class IBApp(EWrapper, EClient):
                 
     def pnl(self, reqId, dailyPnL, unrealizedPnL, realizedPnL):
         """Called when PnL data is returned"""
+        current_datetime = import_utc_time()
+        current_date = datetime.strptime(current_datetime, "%Y-%m-%d %H:%M:%S").strftime("%d-%m-%Y")
+
         try:
             print(f"PnL -> reqId: {reqId}, Daily PnL: {dailyPnL}, Unrealized PnL: {unrealizedPnL}, Realized PnL: {realizedPnL}")
             self.live_pnl_data.clear()
@@ -629,6 +632,23 @@ class IBApp(EWrapper, EClient):
                 "unrealizedPnL": round(unrealizedPnL, 2),
                 "realizedPnL": round(realizedPnL, 2)
             })
+            
+            # for save the daily pnl in db #
+            try:
+               session = Session()
+               pnl_record = session.query(LivePnl).filter_by(date_utc=current_date).first()
+               if pnl_record:
+                   pnl_record.daily_pnl = dailyPnL
+               else:
+                   pnl_data = LivePnl(
+                        daily_pnl=dailyPnL,
+                        date_utc=current_date
+                    )
+                   session.add(pnl_data)
+               session.commit()
+            except Exception as e:
+                session.rollback()
+
         except Exception as e:
             current_datetime = import_dubai_time()
             print(f'{current_datetime} | error in pnl code: {e}')
