@@ -621,7 +621,7 @@ class IBApp(EWrapper, EClient):
                 
     def pnl(self, reqId, dailyPnL, unrealizedPnL, realizedPnL):
         """Called when PnL data is returned"""
-        current_datetime = import_utc_time()
+        current_datetime = import_chicago_time()
         current_date = datetime.strptime(current_datetime, "%Y-%m-%d %H:%M:%S").strftime("%d-%m-%Y")
 
         try:

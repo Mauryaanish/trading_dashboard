@@ -98,34 +98,6 @@
         // Load default errors on page load
         fetchErrorData();
 
-//  // Function to fetch error data and update the table
-//  function fetchErrorData() {
-//             fetch('/errorlog')  // Fetch the latest error data from the Flask route
-//                 .then(response => response.json())
-//                 .then(data => {
-//                     const tableBody = document.querySelector('table tbody');
-//                     tableBody.innerHTML = '';  // Clear existing table rows
-
-//                     if (data.length > 0) {
-//                         data.forEach(error => {
-//                             const row = document.createElement('tr');
-//                             row.innerHTML = `
-//                                 <td>${error.current_datetime}</td>
-//                                 <td>${error.error_code}</td>
-//                                 <td>${error.massage}</td>
-//                             `;
-//                             tableBody.appendChild(row);
-//                         });
-//                     } else {
-//                         // If no data, display a message
-//                         const noDataMessage = document.querySelector('.no-data');
-//                         noDataMessage.style.display = 'block';  // Show the 'No errors found' message
-//                     }
-//                 })
-//                 .catch(error => {
-//                     console.error('Error fetching error data:', error);
-//                 });
-//         }
         // fetch the id connect and diconnect
         function fetchIDConnect() {
             fetch('/get_id_connect')  // Flask route to get the ID Connect value
@@ -190,5 +162,13 @@
         setInterval(updateTime, 1000);  // Update every second
 
     </script>
+
+     <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
+        </div>
+    </footer>
+
 </body>
 </html>

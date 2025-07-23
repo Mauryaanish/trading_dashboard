@@ -164,3 +164,19 @@ def import_utc_time():
         current_datetime = import_dubai_time()
         print(f'{current_datetime} | error in import utc time: {e}')
     return utc_datetime
+
+
+
+
+# Import Chicago Time
+def import_chicago_time():
+    try:
+        chicago_tz = pytz.timezone("America/Chicago")
+        chicago_time = datetime.now(chicago_tz)
+        chicago_datetime = chicago_time.strftime("%Y-%m-%d %H:%M:%S")
+    except Exception as e:
+        current_datetime = import_dubai_time()
+        print(f'{current_datetime} | error in import chicago time: {e}')
+    return chicago_datetime
+
+
