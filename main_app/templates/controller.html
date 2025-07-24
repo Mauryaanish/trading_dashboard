@@ -39,9 +39,9 @@
                 <thead>
                     <tr>
                         <th>Instrument</th>
-                        <th>Max Quantity</th>
-                        <th>Quantity</th> <!-- NEW COLUMN -->
-                        <th>Action</th>
+                        <th>Safety Cap</th>
+                        <th>Set Quantity</th> <!-- NEW COLUMN -->
+                        <th>Confirm</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -76,18 +76,19 @@
 
 
     <!-- Strategy Section (Top-right) -->
+    <!-- // 🧠 Commented out instrument dropdown and will use it in future  -->
     <div class="strategy-controller">
         <h2>STRATEGY CONTROLLER</h2>
         <table class="strategy-table">
             <thead>
                 <tr>
                     <th>Strategy</th>
-                    <th>Instrument</th>
+                    <!-- <th>Instrument</th> --> 
                     <th>Execution Order</th>
                     <th>Quantity</th>
                     <th>Entry Slippage</th>       
                     <th>Exit Slippage</th>       
-                    <th>Action</th>
+                    <th>Launch Pad</th>
 
                 </tr>
             </thead>
@@ -268,18 +269,19 @@
                     strategyCell.appendChild(strategyName);
                     row.appendChild(strategyCell);
     
+                    // 🧠 Commented out instrument dropdown and will use it in future 
                     // Instrument dropdown
-                    const instrumentCell = document.createElement('td');
-                    const instrumentDropdown = document.createElement('select');
-                    ['ZN', 'ZF', 'ZT', 'ZB'].forEach(instrument => {
-                        const option = document.createElement('option');
-                        option.value = instrument;
-                        option.textContent = instrument;
-                        if (instrument === strategy.instrument) option.selected = true;
-                        instrumentDropdown.appendChild(option);
-                    });
-                    instrumentCell.appendChild(instrumentDropdown);
-                    row.appendChild(instrumentCell);
+                    // const instrumentCell = document.createElement('td');
+                    // const instrumentDropdown = document.createElement('select');
+                    // ['ZN', 'ZF', 'ZT', 'ZB'].forEach(instrument => {
+                    //     const option = document.createElement('option');
+                    //     option.value = instrument;
+                    //     option.textContent = instrument;
+                    //     if (instrument === strategy.instrument) option.selected = true;
+                    //     instrumentDropdown.appendChild(option);
+                    // });
+                    // instrumentCell.appendChild(instrumentDropdown);
+                    // row.appendChild(instrumentCell);
     
                     // Execution order dropdown
                     const executionOrderCell = document.createElement('td');
@@ -341,7 +343,7 @@
 
 
                     // Actions cell
-                    const actionsCell = document.createElement('td');
+                    const controlCell = document.createElement('td');
                     const startStopButton = document.createElement('button');
                     const statusSpan = document.createElement('span');
     
@@ -360,9 +362,9 @@
                         toggleStrategyStatus(startStopButton, statusSpan, row, strategyId);
                     });
     
-                    actionsCell.appendChild(startStopButton);
-                    actionsCell.appendChild(statusSpan);
-                    row.appendChild(actionsCell);
+                    controlCell.appendChild(startStopButton);
+                    controlCell.appendChild(statusSpan);
+                    row.appendChild(controlCell);
                     strategyTableBody.appendChild(row);
                 }
     
