@@ -440,4 +440,4 @@ class LivePnl(db.Model):
     __tablename__ = 'LivePnl'
     id = db.Column(db.Integer, primary_key=True)
     daily_pnl = db.Column(db.Numeric, nullable=False)
-    date_utc = db.Column(db.String(15), nullable=False)
+    date_utc = db.Column(db.Date, nullable=False)

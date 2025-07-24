@@ -168,15 +168,17 @@ def import_utc_time():
 
 
 
-# Import Chicago Time
-def import_chicago_time():
+
+
+# Import Chicago Date Only
+def import_chicago_date():
     try:
         chicago_tz = pytz.timezone("America/Chicago")
-        chicago_time = datetime.now(chicago_tz)
-        chicago_datetime = chicago_time.strftime("%Y-%m-%d %H:%M:%S")
+        chicago_date = datetime.now(chicago_tz).date()  # returns datetime.date object
     except Exception as e:
         current_datetime = import_dubai_time()
-        print(f'{current_datetime} | error in import chicago time: {e}')
-    return chicago_datetime
+        print(f'{current_datetime} | error in import chicago date: {e}')
+        return None
+    return chicago_date
 
 

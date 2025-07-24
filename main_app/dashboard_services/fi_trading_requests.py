@@ -621,9 +621,7 @@ class IBApp(EWrapper, EClient):
                 
     def pnl(self, reqId, dailyPnL, unrealizedPnL, realizedPnL):
         """Called when PnL data is returned"""
-        current_datetime = import_chicago_time()
-        current_date = datetime.strptime(current_datetime, "%Y-%m-%d %H:%M:%S").strftime("%d-%m-%Y")
-
+        current_date = import_chicago_date()
         try:
             print(f"PnL -> reqId: {reqId}, Daily PnL: {dailyPnL}, Unrealized PnL: {unrealizedPnL}, Realized PnL: {realizedPnL}")
             self.live_pnl_data.clear()
