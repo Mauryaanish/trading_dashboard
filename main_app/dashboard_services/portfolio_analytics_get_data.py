@@ -1,0 +1,170 @@
+
+from datetime import datetime, timedelta
+from sqlalchemy import create_engine, Column, String, Numeric,Integer,Date
+from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy import func, cast, Date
+from sqlalchemy import text
+from decimal import Decimal
+import numpy as np
+from main_app.dashboard_services.db_connection import *
+from main_app.models.database_table_models import *
+
+# # --- SQLAlchemy setup ---
+# DATABASE_URI = ("postgresql://postgres:FiTrading!123@40.172.109.175/fi_trading") # ✅ Update this
+# engine = create_engine(DATABASE_URI)
+# Session = sessionmaker(bind=engine)
+# Base = declarative_base()
+
+# # --- Table mapping ---
+# class LivePnl(Base):
+#     __tablename__ = 'LivePnl'
+#     id = Column(Integer, primary_key=True)
+#     daily_pnl = Column(Numeric, nullable=False)
+#     date_utc = Column(Date, nullable=False)
+# # Set first weekday to Monday
+
+engine, Session = get_engine_and_session()
+def fetch_summary_from_db():
+    session = Session()
+    summary = {}
+    try:
+        results = session.query(LivePnl).all()
+        for row in results:
+            try:
+                # Convert date object to string in 'YYYY-MM-DD' format
+                date_str = row.date_utc.strftime("%Y-%m-%d")
+                summary[date_str] = float(row.daily_pnl or 0)
+            except Exception as e:
+                print(f"Error parsing row: {row.date_utc} - {e}")
+    finally:
+        session.close()
+        
+    return summary
+
+
+
+
+
+def fetch_data_frequency_wise(frequency, start_date=None, end_date=None, quarter=None):
+    session = Session()
+    today = datetime.today().date()
+
+    if frequency == "mtd":
+        start_date = today.replace(day=1)
+        end_date = today
+
+    elif frequency == "quarterly":
+        year = today.year
+        if quarter == "Q1":
+            start_date = datetime(year, 1, 1).date()
+            end_date = datetime(year, 3, 31).date()
+        elif quarter == "Q2":
+            start_date = datetime(year, 4, 1).date()
+            end_date = datetime(year, 6, 30).date()
+        elif quarter == "Q3":
+            start_date = datetime(year, 7, 1).date()
+            end_date = datetime(year, 9, 30).date()
+        elif quarter == "Q4":
+            start_date = datetime(year, 10, 1).date()
+            end_date = datetime(year, 12, 31).date()
+        else:
+            # Default: Current quarter based on today's month
+            start_month = today.month - (today.month - 1) % 3
+            start_date = today.replace(month=start_month, day=1)
+            end_date = today
+
+    elif frequency == "yearly":
+        start_date = today.replace(month=1, day=1)
+        end_date = today
+
+    elif frequency == "custom":
+        if isinstance(start_date, str):
+            start_date = datetime.strptime(start_date, "%Y-%m-%d").date()
+            print('start_date--', start_date)
+        if isinstance(end_date, str):
+            end_date = datetime.strptime(end_date, "%Y-%m-%d").date()
+            print('end_date--', end_date)
+    else:
+        raise ValueError("Invalid frequency")
+
+    query = text("""
+        SELECT * FROM "LivePnl"
+        WHERE date_utc BETWEEN :start AND :end
+    """)
+    result = session.execute(query, {"start": start_date, "end": end_date})
+    rows = result.fetchall()
+    session.close()
+    
+    return rows
+
+
+
+def calculate_pnl_metrics(row_data):
+    """
+    Calculate total PnL, win rate, highest profit/loss, Sharpe ratio, and Sortino ratio from row_data.
+    """
+    pnl_list = [float(row[1]) for row in row_data]
+
+    total_pnl = sum(pnl_list)
+    wins = [p for p in pnl_list if p > 0]
+    losses = [p for p in pnl_list if p < 0]
+    win_rate = (len(wins) / len(pnl_list)) * 100 if pnl_list else 0
+    highest_profit = max(pnl_list) if pnl_list else 0
+    highest_loss = min(pnl_list) if pnl_list else 0
+
+    returns = np.array(pnl_list)
+    mean_return = np.mean(returns)
+    std_return = np.std(returns)
+    sharpe_ratio = mean_return / std_return if std_return != 0 else 0
+
+    downside_returns = [r for r in returns if r < 0]
+    std_downside = np.std(downside_returns)
+    sortino_ratio = mean_return / std_downside if std_downside != 0 else 0
+
+    labels = []
+    cumulative_data = []
+    cumulative_sum = 0
+    # === Convert to summary dictionary ===
+    summary = {d.strftime('%Y-%m-%d'): float(pnl) for _, pnl, d in row_data}
+    labels = []
+    cumulative_data = []
+    cumulative_sum = 0
+
+    for dt, pnl in sorted(summary.items()):
+        try:
+            parsed_dt = datetime.strptime(dt, '%Y-%m-%d')
+            # if parsed_dt.year == year and parsed_dt.month == month:
+            labels.append(parsed_dt.strftime('%d-%b'))
+            cumulative_sum += pnl
+            cumulative_data.append(round(cumulative_sum, 2))
+        except Exception as e:
+            print(f"Skipping invalid date {dt}: {e}")
+
+
+    return {
+        "Total PnL": round(total_pnl, 2),
+        "Win Rate (%)": round(win_rate, 2),
+        "Highest Profit": round(highest_profit, 2),
+        "Highest Loss": round(highest_loss, 2),
+        "Sharpe Ratio": round(sharpe_ratio, 2),
+        "Sortino Ratio": round(sortino_ratio, 2),
+        "lables" : labels,
+        "cumulative_data" :cumulative_data
+    }
+
+
+def fetch_monthly_data(year, month):
+ 
+    session = Session()
+
+    year_month = f"{year}-{month:02d}"
+
+    query = text("""
+        SELECT * FROM "LivePnl"
+        WHERE TO_CHAR(date_utc, 'YYYY-MM') = :year_month
+    """)
+
+    result = session.execute(query, {"year_month": year_month}).fetchall()
+    session.close()
+
+    return result

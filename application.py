@@ -14,6 +14,7 @@ from copy import deepcopy
 
 # Third-Party Libraries
 from flask import Flask, render_template, request, jsonify, send_from_directory, redirect, url_for, Response, stream_with_context, flash
+import calendar
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
 from dotenv import load_dotenv
@@ -44,7 +45,7 @@ from main_app.dashboard_services.candlestick_chart_code import create_dash_app
 from flask import render_template
 from copy import deepcopy
 from main_app.dashboard_services.volume_distribution_chart import *
-
+from main_app.dashboard_services.portfolio_analytics_get_data import *
 
 
 
@@ -1297,7 +1298,109 @@ def account_values_page():
 
 ################################################################################
 
+# for portfolio analytics
 
+calendar.setfirstweekday(calendar.MONDAY)
+@app.route('/HeatMapPlot', methods=['GET', 'POST'])
+def index_new():
+    # year = None
+    # month = None
+    year = request.args.get('year', type=int)
+    month = request.args.get('month', type=int)
+    today = datetime.today()
+    print(f'year : {year} | month : {month} | today : {today}')
+
+
+    if not year or not month:
+        year = today.year
+        month = today.month
+        print(f'after if condition : year | month ; {year}| {month}')
+    current_date = datetime(year, month, 1)
+    print('current date' , current_date)
+    # Prepare calendar matrix
+    month_matrix = calendar.monthcalendar(year, month)
+    calendar_matrix = []
+    for week in month_matrix:
+        week_dates = []
+        for day in week:
+            if day == 0:
+                week_dates.append(None)
+            else:
+                week_dates.append(datetime(year, month, day))
+        calendar_matrix.append(week_dates)
+
+    summary = fetch_summary_from_db()
+    
+
+    # Previous and next month
+    prev_month_date = current_date - timedelta(days=1)
+    next_month_date = current_date + timedelta(days=32)
+    prev_month = prev_month_date.month
+    prev_year = prev_month_date.year
+    next_month = next_month_date.month
+    next_year = next_month_date.year
+
+    # Filter only the days in the current month
+     # Filter and build cumulative PnL list
+    labels = []
+    cumulative_data = []
+    cumulative_sum = 0
+
+    for dt, pnl in sorted(summary.items()):
+        try:
+            parsed_dt = datetime.strptime(dt, '%Y-%m-%d')
+            if parsed_dt.year == year and parsed_dt.month == month:
+                labels.append(parsed_dt.strftime('%d-%b'))
+                cumulative_sum += pnl
+                cumulative_data.append(round(cumulative_sum, 2))
+        except Exception as e:
+            print(f"Skipping invalid date {dt}: {e}")
+
+
+    ## fetch the metrix
+    row = fetch_monthly_data(year = year, month = month)
+    metric = calculate_pnl_metrics(row)
+    return render_template(
+        'portfolio_analytics.html',
+        summary=summary,
+        calendar_matrix=calendar_matrix,
+        current_date=current_date,
+        prev_month=prev_month,
+        prev_year=prev_year,
+        next_month=next_month,
+        next_year=next_year,
+        chart_labels=labels,
+        cumulative_data=cumulative_data,
+
+        total_pnl=float(metric.get("Total PnL", 0)),
+        win_rate= float(metric.get("Win Rate (%)", 0)),
+        highest_profit= float(metric.get("Highest Profit", 0)),
+        highest_loss= float(metric.get("Highest Loss", 0)),
+        sharpe = float(metric.get("Sharpe Ratio", 0)),
+        sortino =  float(metric.get("Sortino Ratio", 0))
+    )
+
+@app.route('/set_frequency', methods=['POST'])
+def set_frequency():
+    data = request.get_json()
+    frequency = data.get("frequency")
+    start_date = data.get("start_date")
+    end_date = data.get("end_date")
+    quarter = data.get("quarter")
+
+    # ✅ Return for other frequencies (Monthly, Quarterly, Yearly)
+    rows_data =fetch_data_frequency_wise(frequency = frequency, start_date=start_date, end_date=end_date , quarter = quarter)
+    metric = calculate_pnl_metrics(rows_data)
+    return jsonify({
+            "total_pnl": float(metric.get("Total PnL", 0)),
+            "win_rate": float(metric.get("Win Rate (%)", 0)),
+            "highest_profit": float(metric.get("Highest Profit", 0)),
+            "highest_loss": float(metric.get("Highest Loss", 0)),
+            "sharpe": float(metric.get("Sharpe Ratio", 0)),
+            "sortino": float(metric.get("Sortino Ratio", 0)),
+            "lables" : metric.get('lables'),
+            "cumulative_data" : metric.get('cumulative_data')
+        })
 
 
 
