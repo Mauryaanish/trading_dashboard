@@ -96,106 +96,121 @@ class IBHistoricalApp(EWrapper, EClient):
         api_thread.start()
         time.sleep(3)
 
-        run_count = 0
+        # run_count = 0
+        try:
 
-        while run_count < 3:
-            # 🟢 Run 1: Immediately, Runs 2 & 3: Wait for second == 2
-            if run_count == 0 or datetime.utcnow().second == 2:
-                print(f"[{self.symbol}] 🔁 Run {run_count + 1}/3 started")
-                self.data = []
-                self.done.clear()
+        # while run_count < 3:
+            while True:
+                # 🟢 Run 1: Immediately, Runs 2 & 3: Wait for second == 2
+                # if run_count == 0 or datetime.utcnow().second == 2:
+                if datetime.utcnow().second == 2:
+                    # print(f"[{self.symbol}] 🔁 Run {run_count + 1}/3 started")
+                    print(f"[{self.symbol}] 🔁 New fetch cycle started at {datetime.utcnow()}")
 
-                # --- Determine fetch range ---
-                with get_db_session() as session:
-                    last_record = session.query(model_class).order_by(model_class.time_utc.desc()).first()
-                    if last_record:
-                        start_time = last_record.time_utc + timedelta(minutes=1)
-                        days = (datetime.now(timezone.utc) - start_time).days
-                        if days <= 0:
-                            print(f"[{self.symbol}] Data may be up to date. Fetching last 1 day for safety.")
-                            days = 2
-                    else:
-                        days = 7
-                        start_time = datetime.now(timezone.utc) - timedelta(days=days)
+                    self.data = []
+                    self.done.clear()
 
-                    print(f"[{self.symbol}] Fetching {days} days of 1m bars from {start_time}")
-
-                duration_str = f"{days} D"
-                query_time = datetime.now(timezone.utc).strftime("%Y%m%d-%H:%M:%S")
-
-                # --- Historical data request ---
-                self.reqHistoricalData(
-                    reqId=client_id,
-                    contract=self.contract(),
-                    endDateTime='',
-                    durationStr=duration_str,
-                    barSizeSetting='1 min',
-                    whatToShow='TRADES',
-                    useRTH=0,
-                    formatDate=1,
-                    keepUpToDate=False,
-                    chartOptions=[]
-                )
-
-                print(f"[{self.symbol}] Requesting historical data... Query time: {query_time}")
-
-                self.done.wait(timeout=120)
-
-                # --- Save to DB ---
-                # --- Save to DB ---
-                if self.data:
-                    current_minute_utc = datetime.utcnow().replace(second=0, microsecond=0, tzinfo=timezone.utc)
-
-                    # Filter out volume == 0, but print them
-                    for row in self.data:
-                        if row["volume"] == 0:
-                            print(f"[{self.symbol}] ⏭ Skipped 0-volume bar: {row['time_utc']}")
-                    
-                    self.data = [
-                        row for row in self.data
-                        if row["time_utc"] < current_minute_utc and row["volume"] > 0
-                    ]
-
+                    # --- Determine fetch range ---
                     with get_db_session() as session:
-                        existing_times = set(
-                            r[0] for r in session.query(model_class.time_utc).filter(
-                                model_class.time_utc.in_([row["time_utc"] for row in self.data])
-                            ).all()
-                        )
+                        last_record = session.query(model_class).order_by(model_class.time_utc.desc()).first()
+                        if last_record:
+                            start_time = last_record.time_utc + timedelta(minutes=1)
+                            days = (datetime.now(timezone.utc) - start_time).days
+                            if days <= 0:
+                                print(f"[{self.symbol}] Data may be up to date. Fetching last 1 day for safety.")
+                                days = 2
+                        else:
+                            days = 7
+                            start_time = datetime.now(timezone.utc) - timedelta(days=days)
 
-                        new_records = [
-                            model_class(**row)
-                            for row in self.data
-                            if row["time_utc"] not in existing_times
+                        print(f"[{self.symbol}] Fetching {days} days of 1m bars from {start_time}")
+
+                    duration_str = f"{days} D"
+                    query_time = datetime.now(timezone.utc).strftime("%Y%m%d-%H:%M:%S")
+
+                    # --- Historical data request ---
+                    self.reqHistoricalData(
+                        reqId=client_id,
+                        contract=self.contract(),
+                        endDateTime='',
+                        durationStr=duration_str,
+                        barSizeSetting='1 min',
+                        whatToShow='TRADES',
+                        useRTH=0,
+                        formatDate=1,
+                        keepUpToDate=False,
+                        chartOptions=[]
+                    )
+
+                    print(f"[{self.symbol}] Requesting historical data... Query time: {query_time}")
+
+                    self.done.wait(timeout=120)
+
+                    # --- Save to DB ---
+                    # --- Save to DB ---
+                    if self.data:
+                        current_minute_utc = datetime.utcnow().replace(second=0, microsecond=0, tzinfo=timezone.utc)
+
+                        # Filter out volume == 0, but print them
+                        for row in self.data:
+                            if row["volume"] == 0:
+                                print(f"[{self.symbol}] ⏭ Skipped 0-volume bar: {row['time_utc']}")
+                        
+                        self.data = [
+                            row for row in self.data
+                            if row["time_utc"] < current_minute_utc and row["volume"] > 0
                         ]
 
-                        if new_records:
-                            session.add_all(new_records)
-                            try:
-                                session.commit()
-                                print(f"[{self.symbol}] ✅ Inserted {len(new_records)} new bars:")
-                                for rec in new_records:
-                                    print(f"[{self.symbol}] ✅ {rec.time_utc} | O: {rec.open_price}, H: {rec.high_price}, L: {rec.low_price}, C: {rec.close_price}, V: {rec.volume}")
+                        with get_db_session() as session:
+                            existing_times = set(
+                                r[0] for r in session.query(model_class.time_utc).filter(
+                                    model_class.time_utc.in_([row["time_utc"] for row in self.data])
+                                ).all()
+                            )
 
-                            except Exception as e:
-                                session.rollback()
-                                print(f"[{self.symbol}] ❌ DB Error during insert: {e}")
-                        else:
-                            print(f"[{self.symbol}] ⏭ No new data to insert.")
-                else:
-                    print(f"[{self.symbol}] ⚠ No data received.")
+                            new_records = [
+                                model_class(**row)
+                                for row in self.data
+                                if row["time_utc"] not in existing_times
+                            ]
 
-                run_count += 1
+                            if new_records:
+                                session.add_all(new_records)
+                                try:
+                                    session.commit()
+                                    print(f"[{self.symbol}] ✅ Inserted {len(new_records)} new bars:")
+                                    for rec in new_records:
+                                        print(f"[{self.symbol}] ✅ {rec.time_utc} | O: {rec.open_price}, H: {rec.high_price}, L: {rec.low_price}, C: {rec.close_price}, V: {rec.volume}")
 
-            time.sleep(0.5)  # Avoid CPU hog, wait for .second == 2
-            continue
+                                except Exception as e:
+                                    session.rollback()
+                                    print(f"[{self.symbol}] ❌ DB Error during insert: {e}")
+                            else:
+                                print(f"[{self.symbol}] ⏭ No new data to insert.")
+                    else:
+                        print(f"[{self.symbol}] ⚠ No data received.")
 
-        # --- Disconnect only after 3 runs ---
-        self.disconnect()
-        api_thread.join(timeout=2)
-        print(f"[{self.symbol}] 🛑 Completed all 3 runs and disconnected.")
-        # run resample code here
+                    # run_count += 1
 
+                time.sleep(0.5)  # Avoid CPU hog, wait for .second == 2
+                continue
+
+            # --- Disconnect only after 3 runs ---
+            # self.disconnect()
+            # api_thread.join(timeout=2)
+            # print(f"[{self.symbol}] 🛑 Completed all 3 runs and disconnected.")
+            # run resample code here
+
+        except KeyboardInterrupt:
+                print(f"[{self.symbol}] 🛑 KeyboardInterrupt received. Disconnecting...")
+                self.disconnect()
+        except Exception as e:
+            print(f"[{self.symbol}] ❌ Error during data fetch: {e}")
+            self.disconnect()
+        finally:
+            if self.isConnected():
+                self.disconnect()
+            print(f"[{self.symbol}] 🛑 Disconnected from IBKR API.")
 
 
 def start_thread(symbol, expiry):
@@ -236,4 +251,4 @@ def trigger_resample_via_supervisor():
 
 if __name__ == "__main__":
     main()
-    trigger_resample_via_supervisor()
+    # trigger_resample_via_supervisor()

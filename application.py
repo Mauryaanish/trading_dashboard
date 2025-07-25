@@ -1600,28 +1600,6 @@ def stop_strategy_by_id(strategy_id):
 
 
 
-def get_strategy_logs(strategy_name):
-    # Navigate from fi_trading_dashboard → fi_trading
-    base_dir = Path(__file__).resolve().parents[1]
-
-    # Define both possible paths
-    logs_dir_testing = base_dir / 'fi_trading_algo' / strategy_name / 'logs'
-    logs_dir_live = base_dir / strategy_name / 'logs_live'
-
-    # Check which one exists
-    if logs_dir_testing.exists():
-        logs_dir = logs_dir_testing
-        print(f"📂 Logs found in TESTING path: {logs_dir}")
-    elif logs_dir_live.exists():
-        logs_dir = logs_dir_live
-        print(f"📂 Logs found in LIVE path: {logs_dir}")
-    else:
-        print(f"❌ Logs directory not found for strategy: {strategy_name}")
-        return []
-
-    # Return sorted log file names
-    return sorted([f.name for f in logs_dir.glob('log_*.log')], reverse=True)
-
 
 
 
@@ -1669,6 +1647,29 @@ def contract_details():
     contracts = ContractDetails.query.all()
     return render_template('contract_details.html', contracts=contracts)
 
+# ALGO STATUS PAGE
+
+def get_strategy_logs(strategy_name):
+    # Navigate from fi_trading_dashboard → fi_trading
+    base_dir = Path(__file__).resolve().parents[1]
+
+    # Define both possible paths
+    logs_dir_testing = base_dir / 'fi_trading_algo' / strategy_name / 'logs'
+    logs_dir_live = base_dir / strategy_name / 'logs_live'
+
+    # Check which one exists
+    if logs_dir_testing.exists():
+        logs_dir = logs_dir_testing
+        print(f"📂 Logs found in TESTING path: {logs_dir}")
+    elif logs_dir_live.exists():
+        logs_dir = logs_dir_live
+        print(f"📂 Logs found in LIVE path: {logs_dir}")
+    else:
+        print(f"❌ Logs directory not found for strategy: {strategy_name}")
+        return []
+
+    # Return sorted log file names
+    return sorted([f.name for f in logs_dir.glob('log_*.log')], reverse=True)
 
 
 @app.route('/algo_status')
