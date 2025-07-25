@@ -39,6 +39,7 @@ class IBHistoricalApp(EWrapper, EClient):
         self.expiry = expiry
         self.data = []
         self.done = threading.Event()
+        self.resample_triggered = False
 
 
         # First instance sets the base client ID
@@ -179,6 +180,10 @@ class IBHistoricalApp(EWrapper, EClient):
                                 try:
                                     session.commit()
                                     print(f"[{self.symbol}] ✅ Inserted {len(new_records)} new bars:")
+                                    # 🔁 Trigger resample only once
+                                    if not self.resample_triggered:
+                                        self.trigger_resample()
+                                        self.resample_triggered = True
                                     for rec in new_records:
                                         print(f"[{self.symbol}] ✅ {rec.time_utc} | O: {rec.open_price}, H: {rec.high_price}, L: {rec.low_price}, C: {rec.close_price}, V: {rec.volume}")
 
@@ -211,6 +216,18 @@ class IBHistoricalApp(EWrapper, EClient):
             if self.isConnected():
                 self.disconnect()
             print(f"[{self.symbol}] 🛑 Disconnected from IBKR API.")
+    
+    def trigger_resample(self):
+        try:
+            print("🚀 Triggering resample_all via Supervisor...")
+            result = subprocess.run(["supervisorctl", "restart", "resample_all"], capture_output=True, text=True)
+            
+            if result.returncode == 0:
+                print(f"✅ Resample start triggered:\n{result.stdout.strip()}")
+            else:
+                print(f"❌ Failed to trigger resample:\n{result.stderr.strip()}")
+        except Exception as e:
+            print(f"🔥 Error while triggering resample: {e}")
 
 
 def start_thread(symbol, expiry):
@@ -236,19 +253,7 @@ def main():
 
     print("✅ All historical 1-minute data fetched and saved.")
 
-def trigger_resample_via_supervisor():
-    try:
-        print("🚀 Triggering resample_all via Supervisor...")
-        result = subprocess.run(["supervisorctl", "restart", "resample_all"], capture_output=True, text=True)
-        
-        if result.returncode == 0:
-            print(f"✅ Resample start triggered:\n{result.stdout.strip()}")
-        else:
-            print(f"❌ Failed to trigger resample:\n{result.stderr.strip()}")
-    except Exception as e:
-        print(f"🔥 Error while triggering resample: {e}")
 
 
 if __name__ == "__main__":
     main()
-    # trigger_resample_via_supervisor()
