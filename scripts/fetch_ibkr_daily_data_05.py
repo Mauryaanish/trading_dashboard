@@ -124,7 +124,7 @@ def main():
     ip = os.getenv("ip", "127.0.0.1")
     port = int(os.getenv("port", 4002))
     print(f"🔌 Connecting to IBKR at {ip}:{port}...")
-    app.connect(ip, port, clientId=9100)
+    app.connect(ip, port, clientId=9200)
 
     time.sleep(1)
     app_thread = threading.Thread(target=app.run, daemon=True)
