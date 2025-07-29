@@ -216,20 +216,22 @@ if __name__ == "__main__":
         now = datetime.now(timezone.utc)
         current_minute = now.minute
 
-        if now.second == 2 and current_minute != last_minute_triggered:
-            last_minute_triggered = current_minute
-            print(f"\n🕒 {now.strftime('%Y-%m-%d %H:%M:%S')} — Resampling 1m...")
+        if now.second == 3 and current_minute != last_minute_triggered:
+            if current_minute % 5 == 0: # Trigger every 5 minutes
 
-            for symbol in symbols:
-                def task(symbol=symbol):
-                    # last_ts = resample_5s_to_1m(symbol)
-                    # if last_ts:
-                    #     trigger_higher_resample(symbol, last_ts)
-                    with get_db_session() as session:
-                        last_1m = session.query(MODEL_1M_MAP[symbol]).order_by(MODEL_1M_MAP[symbol].time_utc.desc()).first()
-                        if last_1m:
-                            trigger_higher_resample(symbol, last_1m.time_utc)
+                last_minute_triggered = current_minute
+                print(f"\n🕒 {now.strftime('%Y-%m-%d %H:%M:%S')} — Resampling 1m...")
 
-                threading.Thread(target=task).start()
+                for symbol in symbols:
+                    def task(symbol=symbol):
+                        # last_ts = resample_5s_to_1m(symbol)
+                        # if last_ts:
+                        #     trigger_higher_resample(symbol, last_ts)
+                        with get_db_session() as session:
+                            last_1m = session.query(MODEL_1M_MAP[symbol]).order_by(MODEL_1M_MAP[symbol].time_utc.desc()).first()
+                            if last_1m:
+                                trigger_higher_resample(symbol, last_1m.time_utc)
+
+                    threading.Thread(target=task).start()
 
         time.sleep(0.25)
