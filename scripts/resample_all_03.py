@@ -179,10 +179,10 @@ def trigger_higher_resample(symbol, last_ts, force=False):
     end_time = last_ts + timedelta(minutes=1)
 
     checks = [
-        (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol], (minute + 1) % 5 == 0),
-        (15, MODEL_1M_MAP[symbol], MODEL_15M_MAP[symbol], (minute + 1) % 15 == 0),
-        (30, MODEL_1M_MAP[symbol], MODEL_30M_MAP[symbol], (minute + 1) % 30 == 0),
-        (60, MODEL_1M_MAP[symbol], MODEL_60M_MAP[symbol], (minute + 1) % 60 == 0),
+        (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol], (minute) % 5 == 0),
+        (15, MODEL_1M_MAP[symbol], MODEL_15M_MAP[symbol], (minute) % 15 == 0),
+        (30, MODEL_1M_MAP[symbol], MODEL_30M_MAP[symbol], (minute) % 30 == 0),
+        (60, MODEL_1M_MAP[symbol], MODEL_60M_MAP[symbol], (minute) % 60 == 0),
     ]
 
     now = datetime.now(timezone.utc)
