@@ -235,6 +235,9 @@ class MarketDataZB30m(MarketData):
 class MarketDataZB60m(MarketData):
     __tablename__ = "market_data_zb_60min"
 
+class MarketDataZB1d(MarketData):
+    __tablename__ = "market_data_zb_1day"
+
 # ZN (10-year notes)
 
 
@@ -252,6 +255,9 @@ class MarketDataZN30m(MarketData):
 
 class MarketDataZN60m(MarketData):
     __tablename__ = "market_data_zn_60min"
+
+class MarketDataZN1d(MarketData):
+    __tablename__ = "market_data_zn_1day"
 
 # ZF (5-year notes)
 
@@ -271,6 +277,9 @@ class MarketDataZF30m(MarketData):
 class MarketDataZF60m(MarketData):
     __tablename__ = "market_data_zf_60min"
 
+class MarketDataZF1d(MarketData):
+    __tablename__ = "market_data_zf_1day"
+
 # ZT (2-year notes)
 
 
@@ -288,6 +297,9 @@ class MarketDataZT30m(MarketData):
 
 class MarketDataZT60m(MarketData):
     __tablename__ = "market_data_zt_60min"
+
+class MarketDataZT1d(MarketData):
+    __tablename__ = "market_data_zt_1day"
 
 
 

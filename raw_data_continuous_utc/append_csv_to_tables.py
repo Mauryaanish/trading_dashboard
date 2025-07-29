@@ -8,10 +8,10 @@ import os
 import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from main_app.models.database_table_models import (
-    MarketDataZB1m, MarketDataZB5m, MarketDataZB15m, MarketDataZB30m, MarketDataZB60m,
-    MarketDataZN1m, MarketDataZN5m, MarketDataZN15m, MarketDataZN30m, MarketDataZN60m,
-    MarketDataZF1m, MarketDataZF5m, MarketDataZF15m, MarketDataZF30m, MarketDataZF60m,
-    MarketDataZT1m, MarketDataZT5m, MarketDataZT15m, MarketDataZT30m, MarketDataZT60m,
+    MarketDataZB1m, MarketDataZB5m, MarketDataZB15m, MarketDataZB30m, MarketDataZB60m,MarketDataZB1d,
+    MarketDataZN1m, MarketDataZN5m, MarketDataZN15m, MarketDataZN30m, MarketDataZN60m,MarketDataZN1d,
+    MarketDataZF1m, MarketDataZF5m, MarketDataZF15m, MarketDataZF30m, MarketDataZF60m,MarketDataZF1d,
+    MarketDataZT1m, MarketDataZT5m, MarketDataZT15m, MarketDataZT30m, MarketDataZT60m,MarketDataZT1d,
 )
 
 # Update this with your actual PostgreSQL URI
@@ -29,7 +29,8 @@ INTERVAL_FOLDER_MAP = {
     "5_min": "5m",
     "15_min": "15m",
     "30_min": "30m",
-    "60_min": "60m"
+    "60_min": "60m",
+    "1_day": "1d",
 }
 
 # Mapping: symbol -> uppercase used in model class
@@ -47,21 +48,25 @@ MODEL_CLASS_MAP = {
     "ZB15m": MarketDataZB15m,
     "ZB30m": MarketDataZB30m,
     "ZB60m": MarketDataZB60m,
+    "ZB1d": MarketDataZB1d,
     "ZN1m": MarketDataZN1m,
     "ZN5m": MarketDataZN5m,
     "ZN15m": MarketDataZN15m,
     "ZN30m": MarketDataZN30m,
     "ZN60m": MarketDataZN60m,
+    "ZN1d": MarketDataZN1d,
     "ZF1m": MarketDataZF1m,
     "ZF5m": MarketDataZF5m,
     "ZF15m": MarketDataZF15m,
     "ZF30m": MarketDataZF30m,
     "ZF60m": MarketDataZF60m,
+    "ZF1d": MarketDataZF1d,
     "ZT1m": MarketDataZT1m,
     "ZT5m": MarketDataZT5m,
     "ZT15m": MarketDataZT15m,
     "ZT30m": MarketDataZT30m,
     "ZT60m": MarketDataZT60m,
+    "ZT1d": MarketDataZT1d,
 }
 
 BASE_PATH = "raw_data_continuous_utc"
