@@ -156,7 +156,8 @@ def resample_1m_to_higher(symbol, interval, model_1m, model_target, end_time):
 
 # Trigger all intervals (5m, 15m, 30m, 60m) unconditionally — used for first-time run
 def trigger_all_higher_resamples_once(symbol, last_ts):
-    end_time = last_ts
+    end_time = last_ts - timedelta(minutes=1)
+
 
 
     checks = [
@@ -177,7 +178,8 @@ def trigger_all_higher_resamples_once(symbol, last_ts):
 # Trigger higher intervals after 1m insert
 def trigger_higher_resample(symbol, last_ts, force=False):
     minute = last_ts.minute
-    end_time = last_ts
+    end_time = last_ts - timedelta(minutes=1)
+
 
 
     checks = [
