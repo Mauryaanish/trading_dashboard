@@ -179,23 +179,25 @@ def trigger_all_higher_resamples_once(symbol, last_ts):
 
 # Trigger higher intervals after 1m insert
 def trigger_higher_resample(symbol, last_ts, force=False):
-    minute = last_ts.minute
-    end_time = last_ts - timedelta(minutes=1)
-
-
+    now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
+    rounded_end_times = {
+        5: now.replace(minute=(now.minute // 5) * 5),
+        15: now.replace(minute=(now.minute // 15) * 15),
+        30: now.replace(minute=(now.minute // 30) * 30),
+        60: now.replace(minute=0),
+    }
 
     checks = [
-        (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol], (minute) % 5 == 0),
-        (15, MODEL_1M_MAP[symbol], MODEL_15M_MAP[symbol], (minute) % 15 == 0),
-        (30, MODEL_1M_MAP[symbol], MODEL_30M_MAP[symbol], (minute) % 30 == 0),
-        (60, MODEL_1M_MAP[symbol], MODEL_60M_MAP[symbol], (minute) % 60 == 0),
+        (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol], now.minute % 5 == 0),
+        (15, MODEL_1M_MAP[symbol], MODEL_15M_MAP[symbol], now.minute % 15 == 0),
+        (30, MODEL_1M_MAP[symbol], MODEL_30M_MAP[symbol], now.minute % 30 == 0),
+        (60, MODEL_1M_MAP[symbol], MODEL_60M_MAP[symbol], now.minute % 60 == 0),
     ]
-
-    now = datetime.now(timezone.utc)
 
     for interval, m1, mt, should_trigger in checks:
         if should_trigger or force:
-            print(f"Time: {now} [{symbol}-{interval}m] ⏳ Triggering {interval}m resample...", flush=True)
+            end_time = rounded_end_times[interval]
+            print(f"Time: {now} [{symbol}-{interval}m] ⏳ Triggering resample to {end_time}...", flush=True)
             threading.Thread(target=resample_1m_to_higher, args=(symbol, interval, m1, mt, end_time)).start()
 
 # Main loop
