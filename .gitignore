@@ -30,7 +30,4 @@ build/
 dist/
 *.egg-info/
 *.log
-/raw_data_continuous_utc
-/raw_data_continuous_utc
-/raw_data_continuous_utc
 myvenv/
