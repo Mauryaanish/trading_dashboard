@@ -156,9 +156,13 @@ def resample_1m_to_higher(symbol, interval, model_1m, model_target, end_time):
 
 # Trigger all intervals (5m, 15m, 30m, 60m) unconditionally — used for first-time run
 def trigger_all_higher_resamples_once(symbol, last_ts):
-    end_time = last_ts - timedelta(minutes=1)
-
-
+    now = last_ts - timedelta(minutes=1)
+    rounded_end_times = {
+        5: now.replace(minute=(now.minute // 5) * 5, second=0, microsecond=0),
+        15: now.replace(minute=(now.minute // 15) * 15, second=0, microsecond=0),
+        30: now.replace(minute=(now.minute // 30) * 30, second=0, microsecond=0),
+        60: now.replace(minute=0, second=0, microsecond=0),
+    }
 
     checks = [
         (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol]),
@@ -167,12 +171,10 @@ def trigger_all_higher_resamples_once(symbol, last_ts):
         (60, MODEL_1M_MAP[symbol], MODEL_60M_MAP[symbol]),
     ]
 
-    now = datetime.now(timezone.utc)
-
     for interval, m1, mt in checks:
-        print(f"Time: {now} [{symbol}-{interval}m] ⏳ (first-time) Triggering {interval}m resample...", flush=True)
+        end_time = rounded_end_times[interval]
+        print(f"[{symbol}-{interval}m] Triggering resample to {end_time}...", flush=True)
         threading.Thread(target=resample_1m_to_higher, args=(symbol, interval, m1, mt, end_time)).start()
-
 
 
 # Trigger higher intervals after 1m insert
@@ -206,12 +208,12 @@ if __name__ == "__main__":
     for symbol in symbols:
         # last_ts = resample_5s_to_1m(symbol)
         # if last_ts:
-            trigger_all_higher_resamples_once(symbol, last_ts)
+        
 
         with get_db_session() as session:
             last_1m = session.query(MODEL_1M_MAP[symbol]).order_by(MODEL_1M_MAP[symbol].time_utc.desc()).first()
             if last_1m:
-                trigger_higher_resample(symbol, last_1m.time_utc)
+                trigger_all_higher_resamples_once(symbol, last_1m.time_utc)
 
 
     print("⏳ Waiting for second == 2 to start 1m resampling loop...", flush=True)
