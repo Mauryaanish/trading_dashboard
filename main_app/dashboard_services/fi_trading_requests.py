@@ -634,17 +634,19 @@ class IBApp(EWrapper, EClient):
             # for save the daily pnl in db #
             try:
                session = Session()
-               pnl_record = session.query(LivePnl).filter_by(date_utc=current_date).first()
+               pnl_record = session.query(PortFolio_analytics_pnl).filter_by(date_utc=current_date).first()
                if pnl_record:
                    pnl_record.daily_pnl = dailyPnL
                else:
-                   pnl_data = LivePnl(
+                   pnl_data = PortFolio_analytics_pnl(
                         daily_pnl=dailyPnL,
                         date_utc=current_date
                     )
                    session.add(pnl_data)
                session.commit()
             except Exception as e:
+                print(
+                    'error in pnl data dump ',e)
                 session.rollback()
 
         except Exception as e:
@@ -713,6 +715,16 @@ class IBApp(EWrapper, EClient):
                     'currency': currency,
                     'account': accountName
                 }
+                if key == 'CashBalance':
+                    current_date = import_chicago_date()
+                    try:
+                        session = Session()
+                        data_record = session.query(PortFolio_analytics_pnl).filter_by(date_utc=current_date).first()
+                        if not data_record.cash_fund:
+                            data_record.cash_fund = float(val)
+                        session.commit()
+                    except Exception as e:
+                        session.rollback()
         except Exception as e:
             current_datetime = import_dubai_time()
             print(f'{current_datetime} | error in updateAccountValue : {e}')

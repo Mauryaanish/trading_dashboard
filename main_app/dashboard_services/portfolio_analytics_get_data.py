@@ -27,19 +27,27 @@ engine, Session = get_engine_and_session()
 def fetch_summary_from_db():
     session = Session()
     summary = {}
+    percent_summary = {}
     try:
-        results = session.query(LivePnl).all()
+        results = session.query(PortFolio_analytics_pnl).all()
         for row in results:
             try:
                 # Convert date object to string in 'YYYY-MM-DD' format
                 date_str = row.date_utc.strftime("%Y-%m-%d")
                 summary[date_str] = float(row.daily_pnl or 0)
+                daily_pnl = float(row.daily_pnl or 0)
+                daily_fund = float(row.cash_fund or 0)
+                if daily_fund != 0:
+                     percent_pnl = round((daily_pnl / daily_fund) * 100, 3)
+                else:
+                    percent_pnl = 0.0
+                percent_summary[date_str] = percent_pnl
             except Exception as e:
                 print(f"Error parsing row: {row.date_utc} - {e}")
     finally:
         session.close()
-        
-    return summary
+    print('percent_summary of data ' , percent_summary)
+    return summary,percent_summary
 
 
 
@@ -88,7 +96,7 @@ def fetch_data_frequency_wise(frequency, start_date=None, end_date=None, quarter
         raise ValueError("Invalid frequency")
 
     query = text("""
-        SELECT * FROM "LivePnl"
+        SELECT * FROM "PortFolio_analytics_pnl"
         WHERE date_utc BETWEEN :start AND :end
     """)
     result = session.execute(query, {"start": start_date, "end": end_date})
@@ -103,7 +111,8 @@ def calculate_pnl_metrics(row_data):
     """
     Calculate total PnL, win rate, highest profit/loss, Sharpe ratio, and Sortino ratio from row_data.
     """
-    pnl_list = [float(row[1]) for row in row_data]
+
+    pnl_list = [float(row[2]) for row in row_data]
 
     total_pnl = sum(pnl_list)
     wins = [p for p in pnl_list if p > 0]
@@ -125,7 +134,11 @@ def calculate_pnl_metrics(row_data):
     cumulative_data = []
     cumulative_sum = 0
     # === Convert to summary dictionary ===
-    summary = {d.strftime('%Y-%m-%d'): float(pnl) for _, pnl, d in row_data}
+    summary = {
+    d.strftime('%Y-%m-%d'): float(daily_pnl)
+    for _, d, daily_pnl, _ in row_data
+    }
+
     labels = []
     cumulative_data = []
     cumulative_sum = 0
@@ -160,7 +173,7 @@ def fetch_monthly_data(year, month):
     year_month = f"{year}-{month:02d}"
 
     query = text("""
-        SELECT * FROM "LivePnl"
+        SELECT * FROM "PortFolio_analytics_pnl"
         WHERE TO_CHAR(date_utc, 'YYYY-MM') = :year_month
     """)
 

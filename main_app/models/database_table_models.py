@@ -448,8 +448,10 @@ class UserSessionVolumeDistribution(db.Model):
 
 
 
-class LivePnl(db.Model):
-    __tablename__ = 'LivePnl'
+class PortFolio_analytics_pnl(db.Model):
+    __tablename__ = 'PortFolio_analytics_pnl'
     id = db.Column(db.Integer, primary_key=True)
-    daily_pnl = db.Column(db.Numeric, nullable=False)
     date_utc = db.Column(db.Date, nullable=False)
+    daily_pnl = db.Column(db.Numeric, nullable=False)
+    cash_fund = db.Column(db.Numeric, nullable=True)
+    

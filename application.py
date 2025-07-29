@@ -1039,9 +1039,9 @@ def run_ib_api():
     """Start IB API in a separate thread for live data"""
     print(f"Current Date Time: {current_datetime} | Starting IB API...inside run_ib_api")
     # loadenv()
-    ib_app.connect(ip, port, client_id)
+    #ib_app.connect(ip, port, client_id)
    
-    #ib_app.connect('127.0.0.1', 4002, 365)
+    ib_app.connect('127.0.0.1', 4002, 365)
     #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 4002 , 15)
     time.sleep(10)
@@ -1308,15 +1308,15 @@ def index_new():
     year = request.args.get('year', type=int)
     month = request.args.get('month', type=int)
     today = datetime.today()
-    print(f'year : {year} | month : {month} | today : {today}')
+    # print(f'year : {year} | month : {month} | today : {today}')
 
 
     if not year or not month:
         year = today.year
         month = today.month
-        print(f'after if condition : year | month ; {year}| {month}')
+        # print(f'after if condition : year | month ; {year}| {month}')
     current_date = datetime(year, month, 1)
-    print('current date' , current_date)
+    # print('current date' , current_date)
     # Prepare calendar matrix
     month_matrix = calendar.monthcalendar(year, month)
     calendar_matrix = []
@@ -1329,7 +1329,7 @@ def index_new():
                 week_dates.append(datetime(year, month, day))
         calendar_matrix.append(week_dates)
 
-    summary = fetch_summary_from_db()
+    summary,percent_summary = fetch_summary_from_db()
     
 
     # Previous and next month
@@ -1363,6 +1363,7 @@ def index_new():
     return render_template(
         'portfolio_analytics.html',
         summary=summary,
+        percent_summary=percent_summary,
         calendar_matrix=calendar_matrix,
         current_date=current_date,
         prev_month=prev_month,

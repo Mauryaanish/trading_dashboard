@@ -48,7 +48,7 @@
     <div class="container">
         <!-- Left: Heatmap -->
         <div class="left">
-            <h3>Heat Map</h3>
+            <h3>MTM Heat Map</h3>
             <div class="nav-buttons">
                 <a href="/HeatMapPlot?year={{ prev_year }}&month={{ prev_month }}">← Previous</a>
                 <span class="month-label">{{ current_date.strftime('%B %Y') }}</span>
@@ -69,15 +69,19 @@
                         {% if day %}
                             {% set day_str = day.strftime('%Y-%m-%d') %}
                             {% set pnl = summary.get(day_str, 0) %}
+                            {% set percent = percent_summary.get(day_str, 0) %}
                             {% if day.month != current_date.month %}
                                 <div class="day empty"></div>
                             {% else %}
                                 <div class="day 
                                     {% if pnl > 0 %}profit{% elif pnl < 0 %}loss{% else %}neutral{% endif %}">
                                     <strong>{{ day.day }}</strong><br>
-                                        {% if day.weekday() < 5 %}
-                                            ${{ '{:.2f}'.format(pnl) }}
-                                        {% endif %}
+                                    {% if day.weekday() < 5 %}
+                                        <span style="font-size: 13px;">${{ '{:.2f}'.format(pnl) }}</span><br>
+                                        <span style="font-size: 11px; color: #333;">
+                                            ({{ '{:.2f}'.format(percent) }}%)
+                                        </span>
+                                    {% endif %}
                                 </div>
                             {% endif %}
                         {% else %}
@@ -85,17 +89,18 @@
                         {% endif %}
                     {% endfor %}
                 {% endfor %}
+
             </div>
         </div>
 
         <!-- Right: Line Chart -->
         <div class="right">
-            <h3>Cumulative MTM Line Chart</h3>
+            <h3>Cumulative MTM Chart</h3>
             <canvas id="lineChart"></canvas>
         </div>
     </div>
 
-    <label><strong>Mertic Value:</strong></label>
+    <!-- <label><strong>Mertic Value:</strong></label> -->
     <div class="metric-box-container">
         <div class="metric-box">
             Total MTM<br>
@@ -163,7 +168,7 @@
                 responsive: true,
                 plugins: {
                     legend: {
-                        display: true
+                        display: false
                     },
                     tooltip: {
                         mode: 'index',
@@ -185,7 +190,6 @@
                     y: {
                         title: {
                             display: true,
-                            text: 'P&L (₹)'
                         }
                     }
                 }
