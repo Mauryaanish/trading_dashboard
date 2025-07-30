@@ -1,3 +1,4 @@
+# config/fetch_1d_data.sh
 #!/bin/bash
 
 # Navigate to the project root
