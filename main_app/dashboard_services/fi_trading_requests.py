@@ -14,6 +14,7 @@ from datetime import datetime
 from ibapi.ticktype import TickTypeEnum
 from ibapi.common import TickerId
 from main_app.dashboard_services.save_orderId import get_next_order_id
+from scripts.email_alert import *
 from main_app.dashboard_services.instruement_price_converter import *
 from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime,UniqueConstraint
 from sqlalchemy.orm import sessionmaker,scoped_session
@@ -179,7 +180,7 @@ class IBApp(EWrapper, EClient):
         order.eTradeOnly = False
         order.smartRouting = False
         order.firmQuoteOnly = False
-        order.orderRef = 'Macro_Order'
+        order.orderRef = "Algo_1"  #'Macro_Order'
         
 
         order_id = int(get_next_order_id())
@@ -207,7 +208,7 @@ class IBApp(EWrapper, EClient):
                 limitprice=decimal_to_handle(price),
                 timeinForce=time_in_force,
                 gtddatetime=gtd_datetime,
-                orderref='Macro_Order',
+                orderref=order.orderRef,
                 order_time=dubai_datetime,
                 ibker_submit_status=None,
                 executed_id=None,
@@ -957,6 +958,7 @@ class IBApp(EWrapper, EClient):
                 completed_data_id.executed_price= decimal_to_handle(execution.price)
                 completed_data_id.executed_order_reference = execution.orderRef
 
+
             elif not completed_data_id:
                 print('not get the order is and append the new record')
                 executed_order_data = orderDetails(
@@ -999,6 +1001,37 @@ class IBApp(EWrapper, EClient):
             if already_done:
                 # print(f"Execution {execution.execId} already processed. Skipping.")
                 return  # or continue if in a loop
+
+            ## complete order Email Alert part
+            if execution.orderRef != "Macro_Order":
+                print('inside the alert part ')
+                symbol = contract.symbol
+                side = execution.side
+                qty = execution.shares
+                price = execution.price
+                order_ref = execution.orderRef
+
+                subject = f"[ALERT] {symbol} | {side.upper()} {qty} @ {price} | Ref: {order_ref}"
+
+                body = (
+                    f"📌 Trade Execution Alert\n\n"
+                    f"🔹 Symbol     : {symbol}\n"
+                    f"🔹 Action     : {side.upper()}\n"
+                    f"🔹 Quantity   : {qty}\n"
+                    f"🔹 Price      : {price}\n"
+                    f"🔹 Order Ref  : {order_ref}\n\n"
+                    f"⏰ Please review this trade for confirmation or investigation."
+                )
+
+                send_email_alert(
+                    to_email=[
+                        'anishmaurya709@gmail.com',
+                        'abhisar@ksonsglobal.com',
+                        'e.anand@kunvarji.com'
+                    ],
+                    subject=subject,
+                    body=body
+                )
 
             # ✅ Proceed with position update only if not already done
             if execution.orderRef and contract.symbol and execution.time:

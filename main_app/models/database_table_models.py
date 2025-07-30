@@ -455,3 +455,5 @@ class PortFolio_analytics_pnl(db.Model):
     daily_pnl = db.Column(db.Numeric, nullable=False)
     cash_fund = db.Column(db.Numeric, nullable=True)
     
+
+
