@@ -1372,7 +1372,7 @@ def index_new():
         next_year=next_year,
         chart_labels=labels,
         cumulative_data=cumulative_data,
-
+        total_net_pnl=float(metric.get("Total_net_pnl", 0)),
         total_pnl=float(metric.get("Total PnL", 0)),
         win_rate= float(metric.get("Win Rate (%)", 0)),
         highest_profit= float(metric.get("Highest Profit", 0)),
@@ -1393,6 +1393,7 @@ def set_frequency():
     rows_data =fetch_data_frequency_wise(frequency = frequency, start_date=start_date, end_date=end_date , quarter = quarter)
     metric = calculate_pnl_metrics(rows_data)
     return jsonify({
+            "total_net_pnl" : float(metric.get("Total_net_pnl", 0)),
             "total_pnl": float(metric.get("Total PnL", 0)),
             "win_rate": float(metric.get("Win Rate (%)", 0)),
             "highest_profit": float(metric.get("Highest Profit", 0)),

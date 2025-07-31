@@ -641,7 +641,8 @@ class IBApp(EWrapper, EClient):
                else:
                    pnl_data = PortFolio_analytics_pnl(
                         daily_pnl=dailyPnL,
-                        date_utc=current_date
+                        date_utc=current_date,
+                        commission = 0
                     )
                    session.add(pnl_data)
                session.commit()

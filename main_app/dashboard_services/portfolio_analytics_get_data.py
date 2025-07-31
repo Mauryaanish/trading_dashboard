@@ -46,7 +46,7 @@ def fetch_summary_from_db():
                 print(f"Error parsing row: {row.date_utc} - {e}")
     finally:
         session.close()
-    print('percent_summary of data ' , percent_summary)
+   
     return summary,percent_summary
 
 
@@ -113,8 +113,13 @@ def calculate_pnl_metrics(row_data):
     """
 
     pnl_list = [float(row[2]) for row in row_data]
+    commission_list = [float(row[4]) for row in row_data if row[4] is not None]
+    # print('commission list' , commission_list)
 
     total_pnl = sum(pnl_list)
+    total_net_pnl = sum(pnl_list) - abs(sum(commission_list))
+
+    # print('total_net_pnl' , total_net_pnl)
     wins = [p for p in pnl_list if p > 0]
     losses = [p for p in pnl_list if p < 0]
     win_rate = (len(wins) / len(pnl_list)) * 100 if pnl_list else 0
@@ -136,7 +141,7 @@ def calculate_pnl_metrics(row_data):
     # === Convert to summary dictionary ===
     summary = {
     d.strftime('%Y-%m-%d'): float(daily_pnl)
-    for _, d, daily_pnl, _ in row_data
+    for _, d, daily_pnl, _,_ in row_data
     }
 
     labels = []
@@ -155,6 +160,7 @@ def calculate_pnl_metrics(row_data):
 
 
     return {
+        'Total_net_pnl' : round(total_net_pnl, 2),
         "Total PnL": round(total_pnl, 2),
         "Win Rate (%)": round(win_rate, 2),
         "Highest Profit": round(highest_profit, 2),

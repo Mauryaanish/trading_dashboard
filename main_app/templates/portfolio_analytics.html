@@ -102,6 +102,13 @@
 
     <!-- <label><strong>Mertic Value:</strong></label> -->
     <div class="metric-box-container">
+        
+
+        <div class="metric-box">
+            Total Net PnL<br>
+            <span id="total-net-pnl">{{ total_net_pnl }}</span>
+        </div>
+
         <div class="metric-box">
             Total MTM<br>
             <span id="total-pnl">{{ total_pnl }}</span>
@@ -282,7 +289,7 @@
 
         function updateMetricValues(data) {
             if (!data) return;
-
+            document.getElementById("total-net-pnl").innerText = data["total_net_pnl"]?.toFixed(2) ?? "--";
             document.getElementById("total-pnl").innerText = data["total_pnl"]?.toFixed(2) ?? "--";
             document.getElementById("win-rate").innerText = data["win_rate"]?.toFixed(2) ?? "--";
             document.getElementById("highest-profit").innerText = data["highest_profit"]?.toFixed(2) ?? "--";

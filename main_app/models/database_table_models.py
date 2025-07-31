@@ -454,6 +454,7 @@ class PortFolio_analytics_pnl(db.Model):
     date_utc = db.Column(db.Date, nullable=False)
     daily_pnl = db.Column(db.Numeric, nullable=False)
     cash_fund = db.Column(db.Numeric, nullable=True)
+    commission = db.Column(db.Numeric, nullable=True)
     
 
 
