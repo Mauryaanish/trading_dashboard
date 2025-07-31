@@ -80,7 +80,7 @@ def fetch_price_sent_alert(symbol, price):
 
                 if condition_fn(float(price), float(alert_price)):
                     send_email_alert(
-                        to_email=['anishmaurya709@gmail.com', 'abhisar@ksonsglobal.com' , 'e.anand@kunvarji.com'],
+                        to_email=['anishmaurya709@gmail.com', 'abhisar@ksonsglobal.com' , 'e.anand@kunvarji.com','anish.maurya@techaxion.com'],
                         subject=f'Alert - {alert.symbol} price crossed {condition_symbol} {decimal_to_handle(alert_price)}.',
                         body=f'Alert - {alert.symbol} price crossed {condition_symbol} {decimal_to_handle(alert_price)}.'
                     )

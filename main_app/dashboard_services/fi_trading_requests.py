@@ -180,7 +180,7 @@ class IBApp(EWrapper, EClient):
         order.eTradeOnly = False
         order.smartRouting = False
         order.firmQuoteOnly = False
-        order.orderRef = "Algo_1"  #'Macro_Order'
+        order.orderRef ='Macro_Order'
         
 
         order_id = int(get_next_order_id())
@@ -944,6 +944,7 @@ class IBApp(EWrapper, EClient):
             "order_status" : 'Completed order'
             
         })
+         # === 1. Update or Insert orderDetails ===
         try:
             session = Session()
             completed_data_id = session.query(orderDetails).filter_by(order_id= execution.orderId).first()
@@ -987,7 +988,8 @@ class IBApp(EWrapper, EClient):
             session.rollback()
         finally:
             session.close()
-# this is for client wise position save 
+
+         # === 2. Update clientWisePosition ===
         try:
             session = Session() 
             # Determine execution direction
@@ -1004,11 +1006,11 @@ class IBApp(EWrapper, EClient):
 
             ## complete order Email Alert part
             if execution.orderRef != "Macro_Order":
-                print('inside the alert part ')
+                # print('inside the alert part ')
                 symbol = contract.symbol
                 side = execution.side
                 qty = execution.shares
-                price = execution.price
+                price = decimal_to_handle(execution.price)
                 order_ref = execution.orderRef
 
                 subject = f"[ALERT] {symbol} | {side.upper()} {qty} @ {price} | Ref: {order_ref}"
@@ -1027,7 +1029,8 @@ class IBApp(EWrapper, EClient):
                     to_email=[
                         'anishmaurya709@gmail.com',
                         'abhisar@ksonsglobal.com',
-                        'e.anand@kunvarji.com'
+                        'e.anand@kunvarji.com',
+                        'anish.maurya@techaxion.com'
                     ],
                     subject=subject,
                     body=body

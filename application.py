@@ -2142,7 +2142,7 @@ def get_last_user_session():
         
         
         if existing_record:
-            print('Fetched record:', existing_record)
+            # print('Fetched record:', existing_record)
             time.sleep(2)
             session_val = existing_record.session_country
             # print(f"session_country raw value: '{session_val}'")
