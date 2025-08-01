@@ -36,7 +36,7 @@ class IBDailyFetcher(EWrapper, EClient):
     def __init__(self):
         EClient.__init__(self, self)
         self.data_ready = False
-        self.daily_bar = None
+        self.daily_bars = []
         self.current_symbol = None
         self.expiry = None
 
@@ -50,8 +50,8 @@ class IBDailyFetcher(EWrapper, EClient):
         return c
 
     def historicalData(self, reqId: int, bar: BarData):
-        self.daily_bar = bar
         print(f"[{self.current_symbol}] {bar.date} | O:{bar.open} H:{bar.high} L:{bar.low} C:{bar.close} V:{bar.volume}")
+        self.daily_bars.append(bar)
 
     def historicalDataEnd(self, reqId: int, start: str, end: str):
         print(f"[{self.current_symbol}] ✅ Data fetch complete.")
@@ -66,14 +66,14 @@ class IBDailyFetcher(EWrapper, EClient):
     def fetch_daily_bar(self, symbol, expiry):
         self.current_symbol = symbol
         self.expiry = expiry
-        self.daily_bar = None
+        self.daily_bars = []
         self.data_ready = False
 
         self.reqHistoricalData(
             reqId=1,
             contract=self.contract(symbol, expiry),
             endDateTime="",
-            durationStr="1 D",
+            durationStr="5 D",
             barSizeSetting="1 day",
             whatToShow="TRADES",
             useRTH=1,
@@ -87,24 +87,43 @@ class IBDailyFetcher(EWrapper, EClient):
         while not self.data_ready and time.time() < timeout:
             time.sleep(0.1)
 
-        if self.daily_bar:
+        if self.daily_bars:
             try:
-                dt_utc = datetime.strptime(self.daily_bar.date, "%Y%m%d")
                 model = SYMBOL_TABLE_MAPPING[symbol]
-                row = model(
-                    time_utc=dt_utc,
-                    open_price=self.daily_bar.open,
-                    high_price=self.daily_bar.high,
-                    low_price=self.daily_bar.low,
-                    close_price=self.daily_bar.close,
-                    volume=self.daily_bar.volume
-                )
-
                 with get_db_session() as session:
-                    session.merge(row)
-                    session.commit()
+                    for bar in self.daily_bars:
+                        dt_utc = datetime.strptime(bar.date, "%Y%m%d")
+                        existing = session.query(model).filter_by(time_utc=dt_utc).first()
 
-                print(f"[{symbol}] ✅ Saved to DB.")
+                        if existing:
+                            if (
+                                existing.open_price != bar.open or
+                                existing.high_price != bar.high or
+                                existing.low_price != bar.low or
+                                existing.close_price != bar.close or
+                                existing.volume != bar.volume
+                            ):
+                                existing.open_price = bar.open
+                                existing.high_price = bar.high
+                                existing.low_price = bar.low
+                                existing.close_price = bar.close
+                                existing.volume = bar.volume
+                                print(f"[{symbol}] 🔁 Updated for {dt_utc.date()}")
+                            else:
+                                print(f"[{symbol}] ⏩ No change for {dt_utc.date()}")
+                        else:
+                            new_row = model(
+                                time_utc=dt_utc,
+                                open_price=bar.open,
+                                high_price=bar.high,
+                                low_price=bar.low,
+                                close_price=bar.close,
+                                volume=bar.volume
+                            )
+                            session.add(new_row)
+                            print(f"[{symbol}] ➕ Inserted new for {dt_utc.date()}")
+
+                    session.commit()
             except Exception as e:
                 session.rollback()
                 print(f"[{symbol}] ❌ DB Save Error:", e)
@@ -131,13 +150,13 @@ def main():
     app_thread.start()
 
     for symbol, expiry in instruments.items():
-        print(f"🚀 Fetching daily data for {symbol}...")
+        print(f"🚀 Fetching last 5 daily bars for {symbol}...")
         app.fetch_daily_bar(symbol, expiry)
         time.sleep(1)
 
     app.disconnect()
     print("🎉 All daily OHLCV fetches complete.")
-    
+
 
 if __name__ == "__main__":
     main()
