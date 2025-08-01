@@ -181,10 +181,10 @@ def trigger_all_higher_resamples_once(symbol, last_ts):
 def trigger_higher_resample(symbol, last_ts, force=False):
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     rounded_end_times = {
-        5: now.replace(minute=(now.minute // 5) * 5),
-        15: now.replace(minute=(now.minute // 15) * 15),
-        30: now.replace(minute=(now.minute // 30) * 30),
-        60: now.replace(minute=0),
+        5: now.replace(minute=(now.minute // 5) * 5, second=0, microsecond=0),
+        15: now.replace(minute=(now.minute // 15) * 15, second=0, microsecond=0),
+        30: now.replace(minute=(now.minute // 30) * 30, second=0, microsecond=0),
+        60: now.replace(minute=0, second=0, microsecond=0),
     }
 
     checks = [
@@ -224,7 +224,7 @@ if __name__ == "__main__":
         now = datetime.now(timezone.utc)
         current_minute = now.minute
 
-        if now.second == 3 and current_minute != last_minute_triggered:
+        if now.second == 4 and current_minute != last_minute_triggered:
             if current_minute % 5 == 0: # Trigger every 5 minutes
 
                 last_minute_triggered = current_minute
