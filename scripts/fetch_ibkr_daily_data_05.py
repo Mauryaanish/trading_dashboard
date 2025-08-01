@@ -41,6 +41,7 @@ class IBDailyFetcher(EWrapper, EClient):
         self.expiry = None
 
     def contract(self, symbol, expiry):
+        print(f"📄 Building contract for {symbol} {expiry}")
         c = Contract()
         c.symbol = symbol
         c.secType = "FUT"
@@ -50,11 +51,11 @@ class IBDailyFetcher(EWrapper, EClient):
         return c
 
     def historicalData(self, reqId: int, bar: BarData):
-        print(f"[{self.current_symbol}] {bar.date} | O:{bar.open} H:{bar.high} L:{bar.low} C:{bar.close} V:{bar.volume}")
+        print(f"[{self.current_symbol}] 📊 Received bar: {bar.date} | O:{bar.open} H:{bar.high} L:{bar.low} C:{bar.close} V:{bar.volume}")
         self.daily_bars.append(bar)
 
     def historicalDataEnd(self, reqId: int, start: str, end: str):
-        print(f"[{self.current_symbol}] ✅ Data fetch complete.")
+        print(f"[{self.current_symbol}] ✅ Data fetch complete for request {reqId}. Start: {start}, End: {end}")
         self.data_ready = True
 
     def error(self, reqId, errorCode, errorString, advancedOrderRejectJson=''):
@@ -64,6 +65,7 @@ class IBDailyFetcher(EWrapper, EClient):
             self.data_ready = True
 
     def fetch_daily_bar(self, symbol, expiry):
+        print(f"🔍 Starting fetch for {symbol} - expiry {expiry}")
         self.current_symbol = symbol
         self.expiry = expiry
         self.daily_bars = []
@@ -84,15 +86,18 @@ class IBDailyFetcher(EWrapper, EClient):
 
         # Wait for response
         timeout = time.time() + 15
+        print(f"⏳ Waiting for data for {symbol} (max 15 seconds)...")
         while not self.data_ready and time.time() < timeout:
             time.sleep(0.1)
 
         if self.daily_bars:
             try:
+                print(f"💾 Preparing to save data for {symbol}")
                 model = SYMBOL_TABLE_MAPPING[symbol]
                 with get_db_session() as session:
                     for bar in self.daily_bars:
                         dt_utc = datetime.strptime(bar.date, "%Y%m%d")
+                        print(f"🔎 Checking DB for {symbol} at {dt_utc}")
                         existing = session.query(model).filter_by(time_utc=dt_utc).first()
 
                         if existing:
@@ -103,15 +108,16 @@ class IBDailyFetcher(EWrapper, EClient):
                                 existing.close_price != bar.close or
                                 existing.volume != bar.volume
                             ):
+                                print(f"📝 Updating existing record for {symbol} at {dt_utc}")
                                 existing.open_price = bar.open
                                 existing.high_price = bar.high
                                 existing.low_price = bar.low
                                 existing.close_price = bar.close
                                 existing.volume = bar.volume
-                                print(f"[{symbol}] 🔁 Updated for {dt_utc.date()}")
                             else:
-                                print(f"[{symbol}] ⏩ No change for {dt_utc.date()}")
+                                print(f"[{symbol}] ⏩ No change needed for {dt_utc.date()}")
                         else:
+                            print(f"[{symbol}] ➕ Inserting new row for {dt_utc.date()}")
                             new_row = model(
                                 time_utc=dt_utc,
                                 open_price=bar.open,
@@ -121,14 +127,14 @@ class IBDailyFetcher(EWrapper, EClient):
                                 volume=bar.volume
                             )
                             session.add(new_row)
-                            print(f"[{symbol}] ➕ Inserted new for {dt_utc.date()}")
 
+                    print(f"📤 Committing DB changes for {symbol}")
                     session.commit()
             except Exception as e:
-                session.rollback()
                 print(f"[{symbol}] ❌ DB Save Error:", e)
+                session.rollback()
         else:
-            print(f"[{symbol}] ⚠️ No data received.")
+            print(f"[{symbol}] ⚠️ No data received from IBKR.")
 
 
 def main():
@@ -150,7 +156,7 @@ def main():
     app_thread.start()
 
     for symbol, expiry in instruments.items():
-        print(f"🚀 Fetching last 5 daily bars for {symbol}...")
+        print(f"\n🚀 Fetching last 5 daily bars for {symbol}...")
         app.fetch_daily_bar(symbol, expiry)
         time.sleep(1)
 
