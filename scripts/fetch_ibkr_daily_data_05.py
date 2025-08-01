@@ -78,7 +78,7 @@ class IBDailyFetcher(EWrapper, EClient):
             durationStr="5 D",
             barSizeSetting="1 day",
             whatToShow="TRADES",
-            useRTH=1,
+            useRTH=0,
             formatDate=1,
             keepUpToDate=False,
             chartOptions=[]
