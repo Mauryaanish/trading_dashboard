@@ -101,21 +101,28 @@ class IBDailyFetcher(EWrapper, EClient):
                         existing = session.query(model).filter_by(time_utc=dt_utc).first()
 
                         if existing:
-                            if (
-                                existing.open_price != bar.open or
-                                existing.high_price != bar.high or
-                                existing.low_price != bar.low or
-                                existing.close_price != bar.close or
-                                existing.volume != bar.volume
-                            ):
-                                print(f"📝 Updating existing record for {symbol} at {dt_utc}")
+                            diffs = []
+                            if round(existing.open_price, 5) != round(bar.open, 5):
+                                diffs.append(f"open: {existing.open_price} → {bar.open}")
                                 existing.open_price = bar.open
+                            if round(existing.high_price, 5) != round(bar.high, 5):
+                                diffs.append(f"high: {existing.high_price} → {bar.high}")
                                 existing.high_price = bar.high
+                            if round(existing.low_price, 5) != round(bar.low, 5):
+                                diffs.append(f"low: {existing.low_price} → {bar.low}")
                                 existing.low_price = bar.low
+                            if round(existing.close_price, 5) != round(bar.close, 5):
+                                diffs.append(f"close: {existing.close_price} → {bar.close}")
                                 existing.close_price = bar.close
+                            if round(existing.volume, 2) != round(bar.volume, 2):
+                                diffs.append(f"volume: {existing.volume} → {bar.volume}")
                                 existing.volume = bar.volume
+
+                            if diffs:
+                                print(f"📝 Updated {symbol} for {dt_utc.date()} | " + ", ".join(diffs))
                             else:
                                 print(f"[{symbol}] ⏩ No change needed for {dt_utc.date()}")
+
                         else:
                             print(f"[{symbol}] ➕ Inserting new row for {dt_utc.date()}")
                             new_row = model(
