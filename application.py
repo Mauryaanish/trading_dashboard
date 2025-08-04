@@ -1792,7 +1792,7 @@ def algo_status():
 
         logs = get_strategy_logs(meta['strategy_name'])
         print(f"📝 Logs fetched for {meta['strategy_name']} (Last {len(logs)} lines):")
-        for line in logs[-3:]:  # Print last 3 lines only to keep console clean
+        for line in logs[-10:]:  # Print last 3 lines only to keep console clean
             print(f"   {line.strip()}")
 
         strategy_data.append({
@@ -1826,16 +1826,22 @@ def generate(log_path, mode="deep"):
                 time.sleep(0.5)
 
 
-@app.route('/stream_log/<mode>/<strategy>/<filename>')
-@login_required
-def stream_log(mode, strategy, filename):
-    base_dir = Path(__file__).resolve().parents[2]
-    log_path = base_dir / strategy / 'logs' / filename
-    print("Log path is ",log_path)
-    if not log_path.exists():
-        return "Log file not found", 404
+from flask import send_file, abort
+from pathlib import Path
 
-    return Response(stream_with_context(generate(log_path, mode)), mimetype='text/event-stream')
+from flask import Response, stream_with_context
+
+@app.route('/stream_log/<strategy>/<filename>')
+def stream_log(strategy, filename):
+    base_dir = Path(__file__).resolve().parents[1] / 'fi_trading_algo'
+    log_path = base_dir / strategy / 'logs' / filename
+
+    if log_path.exists():
+        return Response(stream_with_context(generate(str(log_path), mode="live")),
+                        mimetype='text/event-stream')
+    else:
+        return abort(404, description="Log file not found.")
+
 
 
 

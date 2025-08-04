@@ -5,8 +5,30 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Algo Status</title>
-    <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='algo_status.css') }}">
+    <style>
+        #logDisplay {
+            background-color: #1e1e1e;
+            color: #dcdcdc;
+            font-family: monospace;
+            padding: 10px;
+            border: 1px solid #ccc;
+            height: 500px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .log-header {
+            margin-top: 30px;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .loading {
+            color: #888;
+            font-style: italic;
+        }
+    </style>
 </head>
 
 <body>
@@ -44,42 +66,54 @@
         </tbody>
     </table>
 
-    <h3>Live Log Viewer</h3>
-    <div id="logDisplay"></div>
+    <div class="log-header">Log Viewer</div>
+    <div id="logDisplay" class="log-content">
+        <span class="loading">Select a strategy log and click "Live Log" to begin streaming...</span>
+    </div>
 
     <script>
         let eventSource = null;
-        let autoScroll = true; // Default for Live Log
+        let autoScroll = true;
 
         function startStream(strategyName, id, mode) {
             const logFile = document.getElementById(`logSelect_${id}`).value;
+            const logDisplay = document.getElementById("logDisplay");
+
+            // Close previous stream
             if (eventSource) {
                 eventSource.close();
             }
 
-            const logDisplay = document.getElementById("logDisplay");
-            logDisplay.textContent = '';
-            autoScroll = (mode === 'live'); // Only live mode scrolls automatically
+            // Reset display
+            logDisplay.innerHTML = '<span class="loading">Loading...</span>';
+            autoScroll = (mode === 'live');
 
-            eventSource = new EventSource(`/stream_log/${mode}/${strategyName}/${logFile}`);
+            const encodedLogFile = encodeURIComponent(logFile);
+            const streamURL = `/stream_log/${mode}/${strategyName}/${encodedLogFile}`;
+
+            eventSource = new EventSource(streamURL);
+            logDisplay.innerHTML = ''; // clear loader once data starts
+
             eventSource.onmessage = function (event) {
                 logDisplay.textContent += event.data + "\n";
                 if (autoScroll) {
                     logDisplay.scrollTop = logDisplay.scrollHeight;
                 }
             };
+
+            eventSource.onerror = function () {
+                logDisplay.textContent += "\n⚠️ Connection lost. Please try again.\n";
+                eventSource.close();
+            };
         }
     </script>
 
-     <!-- Footer -->
     <footer class="footer">
         <div class="footer-container">
             <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
         </div>
     </footer>
 
-
-    
 </body>
 
 </html>
