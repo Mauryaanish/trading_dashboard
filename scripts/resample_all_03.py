@@ -197,8 +197,76 @@ def trigger_higher_resample(symbol, last_ts, force=False):
     for interval, m1, mt, should_trigger in checks:
         if should_trigger or force:
             end_time = rounded_end_times[interval]
-            print(f"Time: {now} [{symbol}-{interval}m] ⏳ Triggering resample to {end_time}...", flush=True)
-            threading.Thread(target=resample_1m_to_higher, args=(symbol, interval, m1, mt, end_time)).start()
+
+            def delayed_resample(delay, symbol=symbol, interval=interval, m1=m1, mt=mt, end_time=end_time):
+                time.sleep(delay)
+                print(f"[{symbol}-{interval}m] 🕒 Delayed Resample (t+{delay}s) to {end_time}")
+                with get_db_session() as session:
+                    # Fetch new bar
+                    query = session.query(m1).filter(
+                        m1.time_utc < end_time,
+                        m1.time_utc >= end_time - timedelta(minutes=interval)
+                    ).order_by(m1.time_utc.asc()).all()
+
+                    if not query:
+                        print(f"[{symbol}-{interval}m] ⚠ Not enough 1m data to resample after {delay}s.")
+                        return
+
+                    df = pd.DataFrame([{ "time_utc": r.time_utc, "open": r.open_price, "high": r.high_price,
+                                         "low": r.low_price, "close": r.close_price, "volume": r.volume } for r in query])
+                    df.set_index("time_utc", inplace=True)
+                    df.sort_index(inplace=True)
+
+                    if df["volume"].sum() == 0:
+                        o = df["open"].iloc[0]
+                        h = df["high"].max()
+                        l = df["low"].min()
+                        c = df["close"].iloc[-1]
+                        v = 0
+                    else:
+                        nz = df[df["volume"] > 0]
+                        if nz.empty:
+                            return
+                        o = nz["open"].iloc[0]
+                        h = nz["high"].max()
+                        l = nz["low"].min()
+                        c = nz["close"].iloc[-1]
+                        v = int(nz["volume"].sum())
+
+                    new_bar = (end_time, o, h, l, c, v)
+
+                    existing = session.query(mt).filter(mt.time_utc == end_time).first()
+                    if existing:
+                        if (existing.open_price == o and existing.high_price == h and
+                            existing.low_price == l and existing.close_price == c and
+                            existing.volume == v):
+                            print(f"[{symbol}-{interval}m] ⏭ No change in bar at {end_time}, skipping update.")
+                            return
+                        else:
+                            print(f"[{symbol}-{interval}m] 🔄 Updating bar at {end_time} due to change.")
+                            existing.open_price = o
+                            existing.high_price = h
+                            existing.low_price = l
+                            existing.close_price = c
+                            existing.volume = v
+                    else:
+                        print(f"[{symbol}-{interval}m] ➕ Inserting new bar at {end_time}")
+                        session.add(mt(time_utc=end_time, open_price=o, high_price=h, low_price=l, close_price=c, volume=v))
+
+                    try:
+                        session.commit()
+                        print(f"[{symbol}-{interval}m] ✅ Committed bar at {end_time}")
+                    except Exception as e:
+                        session.rollback()
+                        print(f"[{symbol}-{interval}m] ❌ Commit error: {e}")
+
+            # Start 2 checks: at 4s and 15s
+            threading.Thread(target=delayed_resample, args=(4,)).start()
+            threading.Thread(target=delayed_resample, args=(15,)).start()
+
+
+
+
 
 # Main loop
 
