@@ -1830,17 +1830,19 @@ from flask import send_file, abort
 from pathlib import Path
 
 from flask import Response, stream_with_context
+BASE_LOG_DIR = Path('/home/ubuntu/fi_trading/fi_trading_algo')
 
 @app.route('/stream_log/<strategy>/<filename>')
 def stream_log(strategy, filename):
-    base_dir = Path(__file__).resolve().parents[1] / 'fi_trading_algo'
-    log_path = base_dir / strategy / 'logs' / filename
-
+    log_path = BASE_LOG_DIR / strategy / 'logs' / filename
+    print(f"📁 Looking for log file at: {log_path}")
     if log_path.exists():
-        return Response(stream_with_context(generate(str(log_path), mode="live")),
-                        mimetype='text/event-stream')
+        return send_file(log_path, as_attachment=True)
     else:
-        return abort(404, description="Log file not found.")
+        return abort(404, description=f"Log file not found: {log_path}")
+    
+        
+
 
 
 
