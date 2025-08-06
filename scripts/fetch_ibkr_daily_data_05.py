@@ -75,7 +75,7 @@ class IBDailyFetcher(EWrapper, EClient):
             reqId=1,
             contract=self.contract(symbol, expiry),
             endDateTime="",
-            durationStr="5 D",
+            durationStr="30 D",
             barSizeSetting="1 day",
             whatToShow="TRADES",
             useRTH=0,
