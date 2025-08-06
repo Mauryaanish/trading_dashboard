@@ -23,14 +23,12 @@ from main_app.dashboard_services.db_connection import get_db_session
 # Load environment variables
 load_dotenv()
 
-
 SYMBOL_TABLE_MAPPING = {
     "ZB": MarketDataZB1d,
     "ZN": MarketDataZN1d,
     "ZF": MarketDataZF1d,
     "ZT": MarketDataZT1d,
 }
-
 
 class IBDailyFetcher(EWrapper, EClient):
     def __init__(self):
@@ -92,12 +90,17 @@ class IBDailyFetcher(EWrapper, EClient):
 
         if self.daily_bars:
             try:
+                # Sort bars by date (ascending)
+                self.daily_bars.sort(key=lambda bar: bar.date)
+
                 print(f"💾 Preparing to save data for {symbol}")
                 model = SYMBOL_TABLE_MAPPING[symbol]
                 with get_db_session() as session:
                     for bar in self.daily_bars:
                         dt_utc = datetime.strptime(bar.date, "%Y%m%d")
                         print(f"🔎 Checking DB for {symbol} at {dt_utc}")
+                        
+                        # Query DB in ascending order by time_utc
                         existing = session.query(model).filter_by(time_utc=dt_utc).first()
 
                         if existing:
