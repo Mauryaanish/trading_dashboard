@@ -94,10 +94,10 @@ def resample_5s_to_1m(symbol):
 
 # Generic resampler
 
-def resample_1m_to_higher(symbol, interval, model_1m, model_target, end_time):
+def resample_5m_to_higher(symbol, interval, model_1m, model_target, end_time):
     with get_db_session() as session:
         last = session.query(model_target).order_by(model_target.time_utc.desc()).first()
-        start_time = last.time_utc + timedelta(minutes=1) if last else None
+        start_time = last.time_utc + timedelta(minutes=5) if last else None
 
         query = session.query(model_1m).order_by(model_1m.time_utc.asc())
         if start_time:
@@ -158,40 +158,40 @@ def resample_1m_to_higher(symbol, interval, model_1m, model_target, end_time):
 def trigger_all_higher_resamples_once(symbol, last_ts):
     now = last_ts - timedelta(minutes=1)
     rounded_end_times = {
-        5: now.replace(minute=(now.minute // 5) * 5, second=0, microsecond=0),
+        # 5: now.replace(minute=(now.minute // 5) * 5, second=0, microsecond=0),
         15: now.replace(minute=(now.minute // 15) * 15, second=0, microsecond=0),
         30: now.replace(minute=(now.minute // 30) * 30, second=0, microsecond=0),
         60: now.replace(minute=0, second=0, microsecond=0),
     }
 
     checks = [
-        (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol]),
-        (15, MODEL_1M_MAP[symbol], MODEL_15M_MAP[symbol]),
-        (30, MODEL_1M_MAP[symbol], MODEL_30M_MAP[symbol]),
-        (60, MODEL_1M_MAP[symbol], MODEL_60M_MAP[symbol]),
+        # (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol]),
+        (15, MODEL_5M_MAP[symbol], MODEL_15M_MAP[symbol]),
+        (30, MODEL_5M_MAP[symbol], MODEL_30M_MAP[symbol]),
+        (60, MODEL_5M_MAP[symbol], MODEL_60M_MAP[symbol]),
     ]
 
     for interval, m1, mt in checks:
         end_time = rounded_end_times[interval]
         print(f"[{symbol}-{interval}m] Triggering resample to {end_time}...", flush=True)
-        threading.Thread(target=resample_1m_to_higher, args=(symbol, interval, m1, mt, end_time)).start()
+        threading.Thread(target=resample_5m_to_higher, args=(symbol, interval, m1, mt, end_time)).start()
 
 
 # Trigger higher intervals after 1m insert
 def trigger_higher_resample(symbol, last_ts, force=False):
     now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
     rounded_end_times = {
-        5: now.replace(minute=(now.minute // 5) * 5, second=0, microsecond=0),
+        # 5: now.replace(minute=(now.minute // 5) * 5, second=0, microsecond=0),
         15: now.replace(minute=(now.minute // 15) * 15, second=0, microsecond=0),
         30: now.replace(minute=(now.minute // 30) * 30, second=0, microsecond=0),
         60: now.replace(minute=0, second=0, microsecond=0),
     }
 
     checks = [
-        (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol], now.minute % 5 == 0),
-        (15, MODEL_1M_MAP[symbol], MODEL_15M_MAP[symbol], now.minute % 15 == 0),
-        (30, MODEL_1M_MAP[symbol], MODEL_30M_MAP[symbol], now.minute % 30 == 0),
-        (60, MODEL_1M_MAP[symbol], MODEL_60M_MAP[symbol], now.minute % 60 == 0),
+        # (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol], now.minute % 5 == 0),
+        (15, MODEL_5M_MAP[symbol], MODEL_15M_MAP[symbol], now.minute % 15 == 0),
+        (30, MODEL_5M_MAP[symbol], MODEL_30M_MAP[symbol], now.minute % 30 == 0),
+        (60, MODEL_5M_MAP[symbol], MODEL_60M_MAP[symbol], now.minute % 60 == 0),
     ]
 
     for interval, m1, mt, should_trigger in checks:
@@ -209,7 +209,7 @@ def trigger_higher_resample(symbol, last_ts, force=False):
                     ).order_by(m1.time_utc.asc()).all()
 
                     if not query:
-                        print(f"[{symbol}-{interval}m] ⚠ Not enough 1m data to resample after {delay}s.")
+                        print(f"[{symbol}-{interval}m] ⚠ Not enough 5m data to resample after {delay}s.")
                         return
 
                     df = pd.DataFrame([{ "time_utc": r.time_utc, "open": r.open_price, "high": r.high_price,
@@ -261,7 +261,7 @@ def trigger_higher_resample(symbol, last_ts, force=False):
                         print(f"[{symbol}-{interval}m] ❌ Commit error: {e}")
 
             # Start 2 checks: at 4s and 15s
-            threading.Thread(target=delayed_resample, args=(4,)).start()
+            threading.Thread(target=delayed_resample, args=(5,)).start()
             threading.Thread(target=delayed_resample, args=(15,)).start()
 
 
@@ -281,7 +281,7 @@ if __name__ == "__main__":
         
 
         with get_db_session() as session:
-            last_1m = session.query(MODEL_1M_MAP[symbol]).order_by(MODEL_1M_MAP[symbol].time_utc.desc()).first()
+            last_1m = session.query(MODEL_5M_MAP[symbol]).order_by(MODEL_5M_MAP[symbol].time_utc.desc()).first()
             if last_1m:
                 trigger_all_higher_resamples_once(symbol, last_1m.time_utc)
 
@@ -304,7 +304,7 @@ if __name__ == "__main__":
                         # if last_ts:
                         #     trigger_higher_resample(symbol, last_ts)
                         with get_db_session() as session:
-                            last_1m = session.query(MODEL_1M_MAP[symbol]).order_by(MODEL_1M_MAP[symbol].time_utc.desc()).first()
+                            last_1m = session.query(MODEL_5M_MAP[symbol]).order_by(MODEL_5M_MAP[symbol].time_utc.desc()).first()
                             if last_1m:
                                 trigger_higher_resample(symbol, last_1m.time_utc)
 

@@ -15,7 +15,7 @@ from ibapi.utils import iswrapper
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from main_app.models.database_table_models import (
-    MarketDataZB1m, MarketDataZN1m, MarketDataZF1m, MarketDataZT1m
+    MarketDataZB5m, MarketDataZN5m, MarketDataZF5m, MarketDataZT5m
 )
 from main_app.dashboard_services.db_connection import get_db_session
 from dotenv import load_dotenv
@@ -23,10 +23,10 @@ from dotenv import load_dotenv
 load_dotenv()
 # Mapping for symbol → model
 SYMBOL_MODEL_MAP = {
-    "ZB": MarketDataZB1m,
-    "ZN": MarketDataZN1m,
-    "ZF": MarketDataZF1m,
-    "ZT": MarketDataZT1m,
+    "ZB": MarketDataZB5m,
+    "ZN": MarketDataZN5m,
+    "ZF": MarketDataZF5m,
+    "ZT": MarketDataZT5m,
 }
 
 class IBHistoricalApp(EWrapper, EClient):
@@ -135,7 +135,7 @@ class IBHistoricalApp(EWrapper, EClient):
                         contract=self.contract(),
                         endDateTime='',
                         durationStr=duration_str,
-                        barSizeSetting='1 min',
+                        barSizeSetting='5 mins',
                         whatToShow='TRADES',
                         useRTH=0,
                         formatDate=1,

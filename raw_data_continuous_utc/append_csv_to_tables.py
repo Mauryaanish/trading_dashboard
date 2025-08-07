@@ -1,29 +1,29 @@
+# fi_trading/fi_trading_dashboard/raw_data_continuous_utc/append_csv_to_tables.py
 import os
+import sys
 import pandas as pd
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from datetime import datetime
 from decimal import Decimal
-import os
-import sys
+
+# Add parent directory to path for imports
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from main_app.models.database_table_models import (
-    MarketDataZB1m, MarketDataZB5m, MarketDataZB15m, MarketDataZB30m, MarketDataZB60m,MarketDataZB1d,
-    MarketDataZN1m, MarketDataZN5m, MarketDataZN15m, MarketDataZN30m, MarketDataZN60m,MarketDataZN1d,
-    MarketDataZF1m, MarketDataZF5m, MarketDataZF15m, MarketDataZF30m, MarketDataZF60m,MarketDataZF1d,
-    MarketDataZT1m, MarketDataZT5m, MarketDataZT15m, MarketDataZT30m, MarketDataZT60m,MarketDataZT1d,
+    MarketDataZB1m, MarketDataZB5m, MarketDataZB15m, MarketDataZB30m, MarketDataZB60m, MarketDataZB1d,
+    MarketDataZN1m, MarketDataZN5m, MarketDataZN15m, MarketDataZN30m, MarketDataZN60m, MarketDataZN1d,
+    MarketDataZF1m, MarketDataZF5m, MarketDataZF15m, MarketDataZF30m, MarketDataZF60m, MarketDataZF1d,
+    MarketDataZT1m, MarketDataZT5m, MarketDataZT15m, MarketDataZT30m, MarketDataZT60m, MarketDataZT1d,
 )
 
-# Update this with your actual PostgreSQL URI
+# Update with your actual DB URI
 DATABASE_URL = "postgresql://postgres:FiTrading!123@40.172.109.175:5432/fi_trading"
-
-
 
 engine = create_engine(DATABASE_URL)
 Session = sessionmaker(bind=engine)
 session = Session()
 
-# Mapping: folder -> interval suffix in model
+# Folder to model suffix mapping
 INTERVAL_FOLDER_MAP = {
     "1_min": "1m",
     "5_min": "5m",
@@ -33,7 +33,7 @@ INTERVAL_FOLDER_MAP = {
     "1_day": "1d",
 }
 
-# Mapping: symbol -> uppercase used in model class
+# Symbol to class prefix mapping
 SYMBOL_MODEL_MAP = {
     "zb": "ZB",
     "zn": "ZN",
@@ -41,43 +41,28 @@ SYMBOL_MODEL_MAP = {
     "zt": "ZT"
 }
 
-# Master map to class names
+# Full class mapping
 MODEL_CLASS_MAP = {
-    "ZB1m": MarketDataZB1m,
-    "ZB5m": MarketDataZB5m,
-    "ZB15m": MarketDataZB15m,
-    "ZB30m": MarketDataZB30m,
-    "ZB60m": MarketDataZB60m,
-    "ZB1d": MarketDataZB1d,
-    "ZN1m": MarketDataZN1m,
-    "ZN5m": MarketDataZN5m,
-    "ZN15m": MarketDataZN15m,
-    "ZN30m": MarketDataZN30m,
-    "ZN60m": MarketDataZN60m,
-    "ZN1d": MarketDataZN1d,
-    "ZF1m": MarketDataZF1m,
-    "ZF5m": MarketDataZF5m,
-    "ZF15m": MarketDataZF15m,
-    "ZF30m": MarketDataZF30m,
-    "ZF60m": MarketDataZF60m,
-    "ZF1d": MarketDataZF1d,
-    "ZT1m": MarketDataZT1m,
-    "ZT5m": MarketDataZT5m,
-    "ZT15m": MarketDataZT15m,
-    "ZT30m": MarketDataZT30m,
-    "ZT60m": MarketDataZT60m,
-    "ZT1d": MarketDataZT1d,
+    "ZB1m": MarketDataZB1m, "ZB5m": MarketDataZB5m, "ZB15m": MarketDataZB15m,
+    "ZB30m": MarketDataZB30m, "ZB60m": MarketDataZB60m, "ZB1d": MarketDataZB1d,
+    "ZN1m": MarketDataZN1m, "ZN5m": MarketDataZN5m, "ZN15m": MarketDataZN15m,
+    "ZN30m": MarketDataZN30m, "ZN60m": MarketDataZN60m, "ZN1d": MarketDataZN1d,
+    "ZF1m": MarketDataZF1m, "ZF5m": MarketDataZF5m, "ZF15m": MarketDataZF15m,
+    "ZF30m": MarketDataZF30m, "ZF60m": MarketDataZF60m, "ZF1d": MarketDataZF1d,
+    "ZT1m": MarketDataZT1m, "ZT5m": MarketDataZT5m, "ZT15m": MarketDataZT15m,
+    "ZT30m": MarketDataZT30m, "ZT60m": MarketDataZT60m, "ZT1d": MarketDataZT1d,
 }
 
 BASE_PATH = "raw_data_continuous_utc"
 
+
 def insert_data_from_csv(folder, symbol_file):
-    interval = INTERVAL_FOLDER_MAP[folder]
+    interval = INTERVAL_FOLDER_MAP.get(folder)
     symbol = os.path.splitext(symbol_file)[0]
-    key = f"{SYMBOL_MODEL_MAP[symbol]}{interval}"
+    key = f"{SYMBOL_MODEL_MAP.get(symbol)}{interval}"
     model = MODEL_CLASS_MAP.get(key)
 
-    if model is None:
+    if not model:
         print(f"❌ Model not found for {key}")
         return
 
@@ -89,22 +74,17 @@ def insert_data_from_csv(folder, symbol_file):
         return
 
     df.columns = [col.lower().strip() for col in df.columns]
-    df.rename(columns={'time': 'time_utc'}, inplace=True)
-
-    # Handle 'datetime' column if needed
-    if 'datetime' in df.columns:
-        df.rename(columns={'datetime': 'time_utc'}, inplace=True)
-    elif 'time_utc' not in df.columns:
-        raise ValueError(f"❌ 'datetime' or 'time_utc' column not found in {file_path}")
-
+    df.rename(columns={'datetime': 'time_utc'}, inplace=True)
     df['time_utc'] = pd.to_datetime(df['time_utc'], utc=True)
 
-    # Convert rows to list of model instances
     records = []
     skipped_count = 0
+    updated_count = 0
+    unchanged_count = 0
 
     for _, row in df.iterrows():
         try:
+            time_utc = row['time_utc']
             volume = int(row['volume']) if not pd.isna(row['volume']) else 0
 
             if volume == 0:
@@ -112,30 +92,63 @@ def insert_data_from_csv(folder, symbol_file):
                 print(f"⏭ Skipped zero-volume row: {row.to_dict()}")
                 continue
 
-            obj = model(
-                time_utc=row['time_utc'],
-                open_price=Decimal(str(row['open'])),
-                high_price=Decimal(str(row['high'])),
-                low_price=Decimal(str(row['low'])),
-                close_price=Decimal(str(row['close'])),
-                volume=volume
-            )
+            open_price = Decimal(str(row['open']))
+            high_price = Decimal(str(row['high']))
+            low_price = Decimal(str(row['low']))
+            close_price = Decimal(str(row['close']))
 
-            print(f"✅ Will insert row: {row.to_dict()}")
-            records.append(obj)
+            existing = session.query(model).filter(model.time_utc == time_utc).first()
+
+            if existing:
+                # Compare values
+                if (existing.open_price != open_price or
+                    existing.high_price != high_price or
+                    existing.low_price != low_price or
+                    existing.close_price != close_price):
+
+                    # Update fields
+                    existing.open_price = open_price
+                    existing.high_price = high_price
+                    existing.low_price = low_price
+                    existing.close_price = close_price
+                    existing.volume = volume
+                    updated_count += 1
+                    print(f"🔄 Updated row for {symbol} at {time_utc} | Open: {existing.open_price}={open_price}, High: {existing.high_price}={high_price}, Low: {existing.low_price}={low_price}, Close: {existing.close_price}={close_price}, Volume: {existing.volume}={volume}")
+
+
+                else:
+                    unchanged_count += 1
+                    print(f"✅ No change for {symbol} at {time_utc} | Open: {existing.open_price}={open_price}, High: {existing.high_price}={high_price}, Low: {existing.low_price}={low_price}, Close: {existing.close_price}={close_price}, Volume: {existing.volume}={volume}")
+
+            else:
+                # New row
+                obj = model(
+                    time_utc=time_utc,
+                    open_price=open_price,
+                    high_price=high_price,
+                    low_price=low_price,
+                    close_price=close_price,
+                    volume=volume
+                )
+                records.append(obj)
+                print(f"🆕 Will insert row: {row.to_dict()}")
 
         except Exception as e:
             print(f"❌ Error on row: {row.to_dict()}, Error: {e}")
 
-    # Bulk insert
+    # Commit to DB
     try:
-        session.bulk_save_objects(records)
+        if records:
+            session.bulk_save_objects(records)
         session.commit()
-        print(f"✅ Inserted {len(records)} rows into {key}. Skipped {skipped_count} zero-volume rows.")
+        print(f"\n✅ Summary for {symbol_file} in {folder}:")
+        print(f"Inserted: {len(records)} rows")
+        print(f"Updated : {updated_count} rows")
+        print(f"Skipped : {skipped_count} zero-volume rows")
+        print(f"Unchanged: {unchanged_count} rows\n")
     except Exception as e:
         session.rollback()
         print(f"❌ DB Error for {key}: {e}")
-
 
 def main():
     for folder in os.listdir(BASE_PATH):
