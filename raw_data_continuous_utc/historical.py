@@ -63,7 +63,8 @@ class TestApp(EClient, EWrapper):
         # Convert the datetime string into a Python datetime object
         # date_str = date_str.replace("  ", " ") # for live
 
-        bar_time = datetime.strptime(date_str, "%Y%m%d %H:%M:%S")
+        bar_time = datetime.strptime(date_str, "%Y%m%d" if len(date_str) == 8 else "%Y%m%d %H:%M:%S")
+
         formatted_time = bar_time.strftime("%Y-%m-%d %H:%M:%S")
         
         # Create a unique key using all relevant fields (date, open, high, low, close, volume)
@@ -86,7 +87,7 @@ class TestApp(EClient, EWrapper):
 
     def save_to_csv(self, bar_time, bar):
         # Prepare the data for saving
-        symbol = "CBOT:ZB1!"  # Static symbol; you can dynamically set it if needed
+        symbol = "CBOT:ZN1!"  # Static symbol; you can dynamically set it if needed
         open_price = bar.open
         high_price = bar.high
         low_price = bar.low
@@ -94,7 +95,7 @@ class TestApp(EClient, EWrapper):
         volume = bar.volume
 
         # File path to the CSV file
-        file_path = os.path.join(script_dir, "historical_data_zf.csv")
+        file_path = os.path.join(script_dir, "historical_data_zn.csv")
         print("file_path is ",file_path)
         # file_path = '/home/eanand/ean/fi_trading/ZN_Momentum_5/historical_data.csv' # for local
         # file_path = '/home/ubuntu/ZN_Momentum_5/historical_data.csv' # for live
@@ -140,7 +141,7 @@ class TestApp(EClient, EWrapper):
 
 
 def get_last_datetime_from_csv():
-    file_path = os.path.join(script_dir, "historical_data_zf.csv")
+    file_path = os.path.join(script_dir, "historical_data_zb.csv")
     if not os.path.exists(file_path):
         return None
     with open(file_path, 'r') as f:
@@ -195,18 +196,20 @@ if __name__ == "__main__":
 
 
         else:
-            duration_str = "30 D"
+            duration_str = "60 D"
             end_time_str = ""
 
         # Create contract
         mycontract = Contract()
-        mycontract.symbol = "ZF"
+        mycontract.symbol = "ZN"
         mycontract.secType = "FUT"
         mycontract.exchange = "CBOT"
         mycontract.currency = "USD"
         mycontract.lastTradeDateOrContractMonth = "202509"
 
         print(f"📥 Requesting historical data with end_time='{end_time_str}' and duration='{duration_str}'")
-        app.reqHistoricalData(app.nextId(), mycontract, end_time_str, duration_str, "1 min", "TRADES", 0, 1, False, [])
+        # app.reqHistoricalData(app.nextId(), mycontract, end_time_str, duration_str, "1 day", "TRADES", 0, 1, False, []) # for 1 day and rth false
+        app.reqHistoricalData(app.nextId(), mycontract, end_time_str, duration_str, "1 hour", "TRADES", 0, 1, False, []) # for 1 day and rth false
+
         time.sleep(2)
         break
