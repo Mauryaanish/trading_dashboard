@@ -198,14 +198,18 @@ def trigger_higher_resample(symbol, last_ts, force=False):
         if should_trigger or force:
             end_time = rounded_end_times[interval]
 
+
             def delayed_resample(delay, symbol=symbol, interval=interval, m1=m1, mt=mt, end_time=end_time):
                 time.sleep(delay)
                 print(f"[{symbol}-{interval}m] 🕒 Delayed Resample (t+{delay}s) to {end_time}")
+
+                start_time = end_time
+                true_end_time = end_time + timedelta(minutes=interval)
+
                 with get_db_session() as session:
-                    # Fetch new bar
                     query = session.query(m1).filter(
-                        m1.time_utc < end_time,
-                        m1.time_utc >= end_time - timedelta(minutes=interval)
+                        m1.time_utc >= start_time,
+                        m1.time_utc < true_end_time
                     ).order_by(m1.time_utc.asc()).all()
 
                     if not query:
@@ -213,7 +217,7 @@ def trigger_higher_resample(symbol, last_ts, force=False):
                         return
 
                     df = pd.DataFrame([{ "time_utc": r.time_utc, "open": r.open_price, "high": r.high_price,
-                                         "low": r.low_price, "close": r.close_price, "volume": r.volume } for r in query])
+                                        "low": r.low_price, "close": r.close_price, "volume": r.volume } for r in query])
                     df.set_index("time_utc", inplace=True)
                     df.sort_index(inplace=True)
 
@@ -233,29 +237,29 @@ def trigger_higher_resample(symbol, last_ts, force=False):
                         c = nz["close"].iloc[-1]
                         v = int(nz["volume"].sum())
 
-                    new_bar = (end_time, o, h, l, c, v)
+                    new_bar = (start_time, o, h, l, c, v)
 
-                    existing = session.query(mt).filter(mt.time_utc == end_time).first()
+                    existing = session.query(mt).filter(mt.time_utc == start_time).first()
                     if existing:
                         if (existing.open_price == o and existing.high_price == h and
                             existing.low_price == l and existing.close_price == c and
                             existing.volume == v):
-                            print(f"[{symbol}-{interval}m] ⏭ No change in bar at {end_time}, skipping update.")
+                            print(f"[{symbol}-{interval}m] ⏭ No change in bar at {start_time}, skipping update.")
                             return
                         else:
-                            print(f"[{symbol}-{interval}m] 🔄 Updating bar at {end_time} due to change.")
+                            print(f"[{symbol}-{interval}m] 🔄 Updating bar at {start_time} due to change.")
                             existing.open_price = o
                             existing.high_price = h
                             existing.low_price = l
                             existing.close_price = c
                             existing.volume = v
                     else:
-                        print(f"[{symbol}-{interval}m] ➕ Inserting new bar at {end_time}")
-                        session.add(mt(time_utc=end_time, open_price=o, high_price=h, low_price=l, close_price=c, volume=v))
+                        print(f"[{symbol}-{interval}m] ➕ Inserting new bar at {start_time}")
+                        session.add(mt(time_utc=start_time, open_price=o, high_price=h, low_price=l, close_price=c, volume=v))
 
                     try:
                         session.commit()
-                        print(f"[{symbol}-{interval}m] ✅ Committed bar at {end_time}")
+                        print(f"[{symbol}-{interval}m] ✅ Committed bar at {start_time}")
                     except Exception as e:
                         session.rollback()
                         print(f"[{symbol}-{interval}m] ❌ Commit error: {e}")
@@ -293,7 +297,7 @@ if __name__ == "__main__":
         current_minute = now.minute
 
         if now.second == 4 and current_minute != last_minute_triggered:
-            if current_minute % 5 == 0: # Trigger every 5 minutes
+            if current_minute % 15 == 0: # Trigger every 15 minutes
 
                 last_minute_triggered = current_minute
                 print(f"\n🕒 {now.strftime('%Y-%m-%d %H:%M:%S')} — Resampling 1m...")
