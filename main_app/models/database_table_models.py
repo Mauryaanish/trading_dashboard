@@ -219,6 +219,9 @@ class MarketData(db.Model):
     volume = db.Column(db.Integer, nullable=False)
 
 # ZB (30-year bonds)
+class MarketDataZB30sec(MarketData):
+    __tablename__ = "market_data_zb_30sec"
+
 
 class MarketDataZB1m(MarketData):
     __tablename__ = "market_data_zb_1min"
@@ -238,8 +241,10 @@ class MarketDataZB60m(MarketData):
 class MarketDataZB1d(MarketData):
     __tablename__ = "market_data_zb_1day"
 
-# ZN (10-year notes)
 
+# ZN (10-year notes)
+class MarketDataZN30sec(MarketData):
+    __tablename__ = "market_data_zn_30sec"
 
 class MarketDataZN1m(MarketData):
     __tablename__ = "market_data_zn_1min"
@@ -260,7 +265,8 @@ class MarketDataZN1d(MarketData):
     __tablename__ = "market_data_zn_1day"
 
 # ZF (5-year notes)
-
+class MarketDataZF30sec(MarketData):
+    __tablename__ = "market_data_zf_30sec"
 
 class MarketDataZF1m(MarketData):
     __tablename__ = "market_data_zf_1min"
@@ -281,7 +287,8 @@ class MarketDataZF1d(MarketData):
     __tablename__ = "market_data_zf_1day"
 
 # ZT (2-year notes)
-
+class MarketDataZT30sec(MarketData):
+    __tablename__ = "market_data_zt_30sec"
 
 class MarketDataZT1m(MarketData):
     __tablename__ = "market_data_zt_1min"
