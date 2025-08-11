@@ -160,8 +160,8 @@ def resample_5m_to_higher(symbol, interval, model_1m, model_target, end_time):
                 print(f"[{symbol}-{interval}m] ❌ Insert error: {e}")
 
 
-# Trigger all intervals (5m, 15m, 30m, 60m) unconditionally — used for first-time run
-def trigger_all_higher_resamples_once(symbol, last_ts):
+# Trigger higher intervals after 1m insert
+def trigger_higher_resample(symbol, last_ts, force=False):
     now = last_ts - timedelta(minutes=1)
     rounded_end_times = {
         # 5: now.replace(minute=(now.minute // 5) * 5, second=0, microsecond=0),
@@ -183,116 +183,6 @@ def trigger_all_higher_resamples_once(symbol, last_ts):
         threading.Thread(target=resample_5m_to_higher, args=(symbol, interval, m1, mt, end_time)).start()
 
 
-# Trigger higher intervals after 1m insert
-def trigger_higher_resample(symbol, last_ts, force=False):
-    now = datetime.now(timezone.utc).replace(second=0, microsecond=0)
-    rounded_end_times = {
-        # 5: now.replace(minute=(now.minute // 5) * 5, second=0, microsecond=0),
-        15: now.replace(minute=(now.minute // 15) * 15, second=0, microsecond=0),
-        30: now.replace(minute=(now.minute // 30) * 30, second=0, microsecond=0),
-        60: now.replace(minute=0, second=0, microsecond=0),
-    }
-
-    checks = [
-        # (5, MODEL_1M_MAP[symbol], MODEL_5M_MAP[symbol], now.minute % 5 == 0),
-        (15, MODEL_5M_MAP[symbol], MODEL_15M_MAP[symbol], now.minute % 15 == 0),
-        (30, MODEL_5M_MAP[symbol], MODEL_30M_MAP[symbol], now.minute % 30 == 0),
-        (60, MODEL_5M_MAP[symbol], MODEL_60M_MAP[symbol], now.minute % 60 == 0),
-    ]
-
-    for interval, m1, mt, should_trigger in checks:
-        if should_trigger or force:
-            end_time = rounded_end_times[interval]
-
-
-            def delayed_resample(delay, symbol=symbol, interval=interval, m1=m1, mt=mt, end_time=end_time):
-                time.sleep(delay)
-                print(f"[{symbol}-{interval}m] 🕒 Delayed Resample (t+{delay}s) to {end_time}")
-
-                start_time = end_time
-                true_end_time = end_time + timedelta(minutes=interval)
-
-                with get_db_session() as session:
-                    query = session.query(m1).filter(
-                        m1.time_utc >= start_time,
-                        m1.time_utc < true_end_time
-                    ).order_by(m1.time_utc.asc()).all()
-
-                    if not query:
-                        print(f"[{symbol}-{interval}m] ⚠ Not enough 5m data to resample after {delay}s.")
-                        return
-
-                    df = pd.DataFrame([{
-                        "time_utc": r.time_utc,
-                        "open": r.open_price,
-                        "high": r.high_price,
-                        "low": r.low_price,
-                        "close": r.close_price,
-                        "volume": r.volume
-                    } for r in query])
-
-                    df.set_index("time_utc", inplace=True)
-                    df.sort_index(inplace=True)
-
-                    # 🔹 Print the bars that are being combined
-                    print(f"[{symbol}-{interval}m] Source bars for {start_time} to {true_end_time}:")
-                    for idx, row in df.iterrows():
-                        print(f"    {idx}  O:{row['open']}  H:{row['high']}  L:{row['low']}  C:{row['close']}  V:{row['volume']}")
-
-                    # Calculate OHLCV
-                    if df["volume"].sum() == 0:
-                        o = df["open"].iloc[0]
-                        h = df["high"].max()
-                        l = df["low"].min()
-                        c = df["close"].iloc[-1]
-                        v = 0
-                    else:
-                        nz = df[df["volume"] > 0]
-                        if nz.empty:
-                            return
-                        o = nz["open"].iloc[0]
-                        h = nz["high"].max()
-                        l = nz["low"].min()
-                        c = nz["close"].iloc[-1]
-                        v = int(nz["volume"].sum())
-
-                    # 🔹 Print the final calculated resampled bar
-                    print(f"➡ Resampled Bar: {start_time}  O:{o}  H:{h}  L:{l}  C:{c}  V:{v}")
-
-                    existing = session.query(mt).filter(mt.time_utc == start_time).first()
-                    if existing:
-                        if (existing.open_price == o and existing.high_price == h and
-                            existing.low_price == l and existing.close_price == c and
-                            existing.volume == v):
-                            print(f"[{symbol}-{interval}m] ⏭ No change in bar at {start_time}, skipping update.")
-                            return
-                        else:
-                            print(f"[{symbol}-{interval}m] 🔄 Updating bar at {start_time} due to change.")
-                            existing.open_price = o
-                            existing.high_price = h
-                            existing.low_price = l
-                            existing.close_price = c
-                            existing.volume = v
-                    else:
-                        print(f"[{symbol}-{interval}m] ➕ Inserting new bar at {start_time}")
-                        session.add(mt(time_utc=start_time, open_price=o, high_price=h,
-                                    low_price=l, close_price=c, volume=v))
-
-                    try:
-                        session.commit()
-                        print(f"[{symbol}-{interval}m] ✅ Committed bar at {start_time}")
-                    except Exception as e:
-                        session.rollback()
-                        print(f"[{symbol}-{interval}m] ❌ Commit error: {e}")
-
-            # Start 2 checks: at 4s and 15s
-            threading.Thread(target=delayed_resample, args=(5,)).start()
-            threading.Thread(target=delayed_resample, args=(15,)).start()
-
-
-
-
-
 # Main loop
 
 if __name__ == "__main__":
@@ -308,7 +198,7 @@ if __name__ == "__main__":
         with get_db_session() as session:
             last_1m = session.query(MODEL_5M_MAP[symbol]).order_by(MODEL_5M_MAP[symbol].time_utc.desc()).first()
             if last_1m:
-                trigger_all_higher_resamples_once(symbol, last_1m.time_utc)
+                trigger_higher_resample(symbol, last_1m.time_utc)
 
 
     print("⏳ Waiting for second == 2 to start 1m resampling loop...", flush=True)
@@ -317,19 +207,18 @@ if __name__ == "__main__":
         now = datetime.now(timezone.utc)
         current_minute = now.minute
 
-        if now.second == 9 and current_minute != last_minute_triggered:
-            if current_minute % 15 == 0: # Trigger every 15 minutes
-
+        # Trigger at 9s or 15s, but only once per minute
+        if now.second in (9, 15) and current_minute != last_minute_triggered:
+            if current_minute % 15 == 0:  # Trigger every 15 minutes
                 last_minute_triggered = current_minute
                 print(f"\n🕒 {now.strftime('%Y-%m-%d %H:%M:%S')} — Resampling 1m...")
 
                 for symbol in symbols:
                     def task(symbol=symbol):
-                        # last_ts = resample_5s_to_1m(symbol)
-                        # if last_ts:
-                        #     trigger_higher_resample(symbol, last_ts)
                         with get_db_session() as session:
-                            last_1m = session.query(MODEL_5M_MAP[symbol]).order_by(MODEL_5M_MAP[symbol].time_utc.desc()).first()
+                            last_1m = session.query(MODEL_5M_MAP[symbol]) \
+                                .order_by(MODEL_5M_MAP[symbol].time_utc.desc()) \
+                                .first()
                             if last_1m:
                                 trigger_higher_resample(symbol, last_1m.time_utc)
 
