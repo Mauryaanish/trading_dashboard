@@ -104,7 +104,8 @@ class IBHistoricalApp(EWrapper, EClient):
             while True:
                 # 🟢 Run 1: Immediately, Runs 2 & 3: Wait for second == 2
                 # if run_count == 0 or datetime.utcnow().second == 2:
-                if datetime.utcnow().second == 6:
+                now = datetime.utcnow()
+                if now.minute % 5 == 0 and now.second == 6:
                     # print(f"[{self.symbol}] 🔁 Run {run_count + 1}/3 started")
                     print(f"[{self.symbol}] 🔁 New fetch cycle started at {datetime.utcnow()}")
 
@@ -124,7 +125,7 @@ class IBHistoricalApp(EWrapper, EClient):
                             days = 7
                             start_time = datetime.now(timezone.utc) - timedelta(days=days)
 
-                        print(f"[{self.symbol}] Fetching {days} days of 1m bars from {start_time}")
+                        print(f"[{self.symbol}] Fetching {days} days of 1m bars from {start_time} at ")
 
                     duration_str = f"{days} D"
                     query_time = datetime.now(timezone.utc).strftime("%Y%m%d-%H:%M:%S")
