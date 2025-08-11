@@ -137,6 +137,12 @@ def resample_5m_to_higher(symbol, interval, model_1m, model_target, end_time):
                 c = nz["close"].iloc[-1]
                 v = int(nz["volume"].sum())
 
+            # 🔹 Debug log: show the bars being combined
+            print(f"[{symbol}-{interval}m] Source bars for {ts} to {ts + timedelta(minutes=interval)}:")
+            for idx, row in group.iterrows():
+                print(f"    {idx}  O:{row['open']}  H:{row['high']}  L:{row['low']}  C:{row['close']}  V:{row['volume']}")
+            print(f"➡ Resampled Bar: {ts}  O:{o}  H:{h}  L:{l}  C:{c}  V:{v}")
+            
             resampled_rows.append((ts, o, h, l, c, v))
         existing = set(r[0] for r in session.query(model_target.time_utc)
                        .filter(model_target.time_utc.in_([r[0] for r in resampled_rows])).all())
@@ -216,11 +222,24 @@ def trigger_higher_resample(symbol, last_ts, force=False):
                         print(f"[{symbol}-{interval}m] ⚠ Not enough 5m data to resample after {delay}s.")
                         return
 
-                    df = pd.DataFrame([{ "time_utc": r.time_utc, "open": r.open_price, "high": r.high_price,
-                                        "low": r.low_price, "close": r.close_price, "volume": r.volume } for r in query])
+                    df = pd.DataFrame([{
+                        "time_utc": r.time_utc,
+                        "open": r.open_price,
+                        "high": r.high_price,
+                        "low": r.low_price,
+                        "close": r.close_price,
+                        "volume": r.volume
+                    } for r in query])
+
                     df.set_index("time_utc", inplace=True)
                     df.sort_index(inplace=True)
 
+                    # 🔹 Print the bars that are being combined
+                    print(f"[{symbol}-{interval}m] Source bars for {start_time} to {true_end_time}:")
+                    for idx, row in df.iterrows():
+                        print(f"    {idx}  O:{row['open']}  H:{row['high']}  L:{row['low']}  C:{row['close']}  V:{row['volume']}")
+
+                    # Calculate OHLCV
                     if df["volume"].sum() == 0:
                         o = df["open"].iloc[0]
                         h = df["high"].max()
@@ -237,7 +256,8 @@ def trigger_higher_resample(symbol, last_ts, force=False):
                         c = nz["close"].iloc[-1]
                         v = int(nz["volume"].sum())
 
-                    new_bar = (start_time, o, h, l, c, v)
+                    # 🔹 Print the final calculated resampled bar
+                    print(f"➡ Resampled Bar: {start_time}  O:{o}  H:{h}  L:{l}  C:{c}  V:{v}")
 
                     existing = session.query(mt).filter(mt.time_utc == start_time).first()
                     if existing:
@@ -255,7 +275,8 @@ def trigger_higher_resample(symbol, last_ts, force=False):
                             existing.volume = v
                     else:
                         print(f"[{symbol}-{interval}m] ➕ Inserting new bar at {start_time}")
-                        session.add(mt(time_utc=start_time, open_price=o, high_price=h, low_price=l, close_price=c, volume=v))
+                        session.add(mt(time_utc=start_time, open_price=o, high_price=h,
+                                    low_price=l, close_price=c, volume=v))
 
                     try:
                         session.commit()
@@ -296,7 +317,7 @@ if __name__ == "__main__":
         now = datetime.now(timezone.utc)
         current_minute = now.minute
 
-        if now.second == 7 and current_minute != last_minute_triggered:
+        if now.second == 8 and current_minute != last_minute_triggered:
             if current_minute % 15 == 0: # Trigger every 15 minutes
 
                 last_minute_triggered = current_minute
