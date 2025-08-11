@@ -65,7 +65,6 @@ class IBHistoricalApp(EWrapper, EClient):
 
     def historicalData(self, reqId, bar):
         time_str = bar.date
-        # print(f"[{self.symbol}] ⏱ {time_str} | O: {bar.open}, H: {bar.high}, L: {bar.low}, C: {bar.close}, V: {bar.volume}")
 
         # Inside historicalData():
         self.data.append({
@@ -76,6 +75,19 @@ class IBHistoricalApp(EWrapper, EClient):
             "close_price": bar.close,
             "volume": bar.volume,
         })
+        
+        # Print last 5 only
+        last_five = self.data[-5:]
+        print(f"[{self.symbol}] 📊 Last {len(last_five)} bars:")
+        for row in last_five:
+            print(
+                f"[{self.symbol}] {row['time_utc']} | "
+                f"O: {row['open_price']}, "
+                f"H: {row['high_price']}, "
+                f"L: {row['low_price']}, "
+                f"C: {row['close_price']}, "
+                f"V: {row['volume']}"
+            )
 
     @iswrapper
     def historicalDataEnd(self, reqId, start: str, end: str):
@@ -186,7 +198,7 @@ class IBHistoricalApp(EWrapper, EClient):
                                         self.trigger_resample()
                                         self.resample_triggered = True
                                     for rec in new_records:
-                                        print(f"[{self.symbol}] ✅ {rec.time_utc} | O: {rec.open_price}, H: {rec.high_price}, L: {rec.low_price}, C: {rec.close_price}, V: {rec.volume}")
+                                        print(f" Inserted [{self.symbol}] ✅ {rec.time_utc} | O: {rec.open_price}, H: {rec.high_price}, L: {rec.low_price}, C: {rec.close_price}, V: {rec.volume}")
 
                                 except Exception as e:
                                     session.rollback()
