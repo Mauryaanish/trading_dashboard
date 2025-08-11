@@ -1067,7 +1067,7 @@ def cancel_order_endpoint():
     if order_id:
         
         
-        if order_ref == 'ZN_MOMENTUM_5':
+        if order_ref == 'ZN_Momentum_5':
             db_session = Session()
             completed_data_id = db_session.query(orderDetails).filter_by(order_id=order_id).first()
             print("####################3",completed_data_id)
