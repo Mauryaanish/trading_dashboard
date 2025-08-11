@@ -65,7 +65,7 @@ class IBHistoricalApp(EWrapper, EClient):
 
     def historicalData(self, reqId, bar):
         time_str = bar.date
-        print(f"[{self.symbol}] ⏱ {time_str} | O: {bar.open}, H: {bar.high}, L: {bar.low}, C: {bar.close}, V: {bar.volume}")
+        # print(f"[{self.symbol}] ⏱ {time_str} | O: {bar.open}, H: {bar.high}, L: {bar.low}, C: {bar.close}, V: {bar.volume}")
 
         # Inside historicalData():
         self.data.append({
