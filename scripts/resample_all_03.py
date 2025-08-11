@@ -19,12 +19,12 @@ from main_app.models.database_table_models import (
 from main_app.dashboard_services.db_connection import get_db_session
 
 # Symbol maps
-MODEL_5S_MAP = {"ZB": MarketDataZB5s, "ZN": MarketDataZN5s, "ZF": MarketDataZF5s, "ZT": MarketDataZT5s}
-MODEL_1M_MAP = {"ZB": MarketDataZB1m, "ZN": MarketDataZN1m, "ZF": MarketDataZF1m, "ZT": MarketDataZT1m}
-MODEL_5M_MAP = {"ZB": MarketDataZB5m, "ZN": MarketDataZN5m, "ZF": MarketDataZF5m, "ZT": MarketDataZT5m}
-MODEL_15M_MAP = {"ZB": MarketDataZB15m, "ZN": MarketDataZN15m, "ZF": MarketDataZF15m, "ZT": MarketDataZT15m}
-MODEL_30M_MAP = {"ZB": MarketDataZB30m, "ZN": MarketDataZN30m, "ZF": MarketDataZF30m, "ZT": MarketDataZT30m}
-MODEL_60M_MAP = {"ZB": MarketDataZB60m, "ZN": MarketDataZN60m, "ZF": MarketDataZF60m, "ZT": MarketDataZT60m}
+MODEL_5S_MAP = {"ZN": MarketDataZN5s, "ZB": MarketDataZB5s, "ZF": MarketDataZF5s, "ZT": MarketDataZT5s}
+MODEL_1M_MAP = {"ZN": MarketDataZN1m, "ZB": MarketDataZB1m, "ZF": MarketDataZF1m, "ZT": MarketDataZT1m}
+MODEL_5M_MAP = {"ZN": MarketDataZN5m, "ZB": MarketDataZB5m, "ZF": MarketDataZF5m, "ZT": MarketDataZT5m}
+MODEL_15M_MAP = {"ZN": MarketDataZN15m, "ZB": MarketDataZB15m, "ZF": MarketDataZF15m, "ZT": MarketDataZT15m}
+MODEL_30M_MAP = {"ZN": MarketDataZN30m, "ZB": MarketDataZB30m, "ZF": MarketDataZF30m, "ZT": MarketDataZT30m}
+MODEL_60M_MAP = {"ZN": MarketDataZN60m, "ZB": MarketDataZB60m, "ZF": MarketDataZF60m, "ZT": MarketDataZT60m}
 
 # Core 1-minute resample function
 def resample_5s_to_1m(symbol):
@@ -317,7 +317,7 @@ if __name__ == "__main__":
         now = datetime.now(timezone.utc)
         current_minute = now.minute
 
-        if now.second == 8 and current_minute != last_minute_triggered:
+        if now.second == 9 and current_minute != last_minute_triggered:
             if current_minute % 15 == 0: # Trigger every 15 minutes
 
                 last_minute_triggered = current_minute
