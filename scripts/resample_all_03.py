@@ -296,7 +296,7 @@ if __name__ == "__main__":
         now = datetime.now(timezone.utc)
         current_minute = now.minute
 
-        if now.second == 4 and current_minute != last_minute_triggered:
+        if now.second == 7 and current_minute != last_minute_triggered:
             if current_minute % 15 == 0: # Trigger every 15 minutes
 
                 last_minute_triggered = current_minute
