@@ -104,7 +104,7 @@ class IBHistoricalApp(EWrapper, EClient):
             while True:
                 # 🟢 Run 1: Immediately, Runs 2 & 3: Wait for second == 2
                 # if run_count == 0 or datetime.utcnow().second == 2:
-                if datetime.utcnow().second == 2:
+                if datetime.utcnow().second == 6:
                     # print(f"[{self.symbol}] 🔁 Run {run_count + 1}/3 started")
                     print(f"[{self.symbol}] 🔁 New fetch cycle started at {datetime.utcnow()}")
 
