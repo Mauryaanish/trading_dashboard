@@ -182,3 +182,27 @@ def import_chicago_date():
     return chicago_date
 
 
+
+
+
+
+
+
+def utc_to_dubai_datetime(dt_str):
+    if not dt_str:
+        return None
+
+    # Parse the string to datetime in UTC
+    utc = pytz.timezone('UTC')
+    dubai = pytz.timezone('Asia/Dubai')
+
+    try:
+        utc_dt = utc.localize(datetime.strptime(dt_str, "%Y-%m-%d %H:%M:%S"))
+    except ValueError:
+        return None  # invalid input format
+
+    # Convert to Dubai time
+    dubai_dt = utc_dt.astimezone(dubai)
+
+    # Return in desired format
+    return dubai_dt.strftime("%Y-%m-%d %H:%M:%S")

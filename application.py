@@ -812,6 +812,7 @@ def activity_orders():
     try:
         orders = session.query(orderDetails).order_by(orderDetails.id.desc()).all()
         orders_data = [
+           
             {
                 "order_id": order.order_id,
                 "symbol": order.symbol,
@@ -820,9 +821,14 @@ def activity_orders():
                 'limitprice' : order.limitprice,
                 "quantity": order.quantity,
                 'order_ref' : order.orderref,
-                'order_time' : order.order_time,
+                'order_time' : utc_to_dubai_datetime(order.order_time),
                 'order_executed_price' : order.executed_price,
-                'order_executed_time' : order.executed_order_time,
+                'order_executed_time': (
+                                utc_to_dubai_datetime(order.executed_order_time)
+                                if order.executed_order_time and str(order.executed_order_time).strip() not in ['None', '']
+                                else None
+                            ),
+
                 "executed_order_status": order.executed_order_status
             }
             for order in orders
@@ -834,6 +840,7 @@ def activity_orders():
         return jsonify(orders_data)
     except Exception as e:
         session.rollback()
+        return jsonify({"error": str(e)}), 500
     finally:
         session.close()
 
@@ -1039,9 +1046,9 @@ def run_ib_api():
     """Start IB API in a separate thread for live data"""
     print(f"Current Date Time: {current_datetime} | Starting IB API...inside run_ib_api")
     # loadenv()
-    #ib_app.connect(ip, port, client_id)
+    ib_app.connect(ip, port, client_id)
    
-    ib_app.connect('127.0.0.1', 4002, 365)
+    # ib_app.connect('127.0.0.1', 4002, 365)
     #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 4002 , 15)
     time.sleep(10)

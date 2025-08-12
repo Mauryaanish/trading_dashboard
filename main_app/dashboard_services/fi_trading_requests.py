@@ -192,9 +192,9 @@ class IBApp(EWrapper, EClient):
 
         self.placeOrder(order_id  , contract, order)
 
-        dubai_tz = pytz.timezone("Asia/Dubai")
-        dubai_time = datetime.now(dubai_tz)
-        dubai_datetime = dubai_time.strftime("%Y-%m-%d %H:%M:%S")
+        # dubai_tz = pytz.timezone("Asia/Dubai")
+        # dubai_time = datetime.now(dubai_tz)
+        # dubai_datetime = dubai_time.strftime("%Y-%m-%d %H:%M:%S")
 
         
         try:
@@ -209,7 +209,7 @@ class IBApp(EWrapper, EClient):
                 timeinForce=time_in_force,
                 gtddatetime=gtd_datetime,
                 orderref=order.orderRef,
-                order_time=dubai_datetime,
+                order_time=import_utc_time(),
                 ibker_submit_status=None,
                 executed_id=None,
                 executed_price=None,
@@ -339,7 +339,7 @@ class IBApp(EWrapper, EClient):
                 timeinForce=time_in_force,
                 gtddatetime=gtd_datetime,
                 orderref='Macro_Order',
-                order_time=import_dubai_time(),
+                order_time=import_utc_time(),
                 ibker_submit_status=None,
                 executed_id=None,
                 executed_price=None,
@@ -360,7 +360,7 @@ class IBApp(EWrapper, EClient):
                 timeinForce=time_in_force,
                 gtddatetime=gtd_datetime,
                 orderref='Macro_Order',
-                order_time=import_dubai_time(),
+                order_time=import_utc_time(),
                 ibker_submit_status=None,
                 executed_id=None,
                 executed_price=None,
@@ -382,7 +382,7 @@ class IBApp(EWrapper, EClient):
                 timeinForce=time_in_force,
                 gtddatetime=gtd_datetime,
                 orderref='Macro_Order',
-                order_time=import_dubai_time(),
+                order_time=import_utc_time(),
                 ibker_submit_status=None,
                 executed_id=None,
                 executed_price=None,
@@ -511,7 +511,7 @@ class IBApp(EWrapper, EClient):
                 timeinForce=time_in_force,
                 gtddatetime=gtd_datetime,
                 orderref='Macro_Order',
-                order_time=import_dubai_time(),
+                order_time=import_utc_time(),
                 executed_order_status='Submitted Order'
             )
             session.add(stop_loss_order_data)
@@ -893,7 +893,7 @@ class IBApp(EWrapper, EClient):
                     timeinForce='-',
                     gtddatetime='-',
                     orderref=order.orderRef,
-                    order_time=import_dubai_time(),
+                    order_time=import_utc_time(),
                     ibker_submit_status='-',
                     executed_id='-',
                     executed_price='-',
@@ -902,17 +902,17 @@ class IBApp(EWrapper, EClient):
                     executed_order_status='Open Order'
                 )
                 session.add(open_order_data)
-            elif current_time.hour == 1 and current_time.minute == 30:
-                # Perform the update on the matching rows
-                session.query(orderDetails).filter(
-                    orderDetails.executed_order_status == 'Open Order',
-                    or_(
-                        orderDetails.timeinForce == None,  # NULL check
-                        orderDetails.timeinForce == ""     # Empty string check
-                    )
-                ).update(
-                    {orderDetails.executed_order_status: 'Cancelled Order'}
-                )
+            # elif current_time.hour == 1 and current_time.minute == 30:
+            #     # Perform the update on the matching rows
+            #     session.query(orderDetails).filter(
+            #         orderDetails.executed_order_status == 'Open Order',
+            #         or_(
+            #             orderDetails.timeinForce == None,  # NULL check
+            #             orderDetails.timeinForce == ""     # Empty string check
+            #         )
+            #     ).update(
+            #         {orderDetails.executed_order_status: 'Cancelled Order'}
+            #     )
             # session.flush()
             session.commit()
         except Exception  as e:
@@ -952,7 +952,7 @@ class IBApp(EWrapper, EClient):
             # print('part  A is Start ----------------')
             if completed_data_id:
                 if not completed_data_id.executed_order_time:
-                    completed_data_id.executed_order_time = import_dubai_time()  # Set time only once
+                    completed_data_id.executed_order_time = import_utc_time()  # Set time only once
                 
                 completed_data_id.executed_order_status = 'Completed Order'
                 completed_data_id.executed_id = execution.execId
@@ -974,11 +974,11 @@ class IBApp(EWrapper, EClient):
                 timeinForce=None,
                 gtddatetime=None,
                 orderref=execution.orderRef,
-                order_time = import_dubai_time(),
+                order_time = import_utc_time(),
                 ibker_submit_status=None,
                 executed_id=execution.execId,
                 executed_price= decimal_to_handle(execution.price),
-                executed_order_time= convert_time_utc_to_dubai(execution.time),  # This corresponds to the new column
+                executed_order_time= import_utc_time(),  # This corresponds to the new column
                 executed_order_reference=execution.orderRef,
                 executed_order_status='Completed Order'
                 )
@@ -1006,7 +1006,7 @@ class IBApp(EWrapper, EClient):
                 return  # or continue if in a loop
 
             ## complete order Email Alert part
-            if execution.orderRef != "Macro_Order":
+            if execution.orderRef != "Macro_Order" :
                 # print('inside the alert part ')
                 symbol = contract.symbol
                 side = execution.side
@@ -1026,16 +1026,16 @@ class IBApp(EWrapper, EClient):
                     f"⏰ Please review this trade for confirmation or investigation."
                 )
 
-                send_email_alert(
-                    to_email=[
-                        'anishmaurya709@gmail.com',
-                        'abhisar@ksonsglobal.com',
-                        'e.anand@kunvarji.com',
-                        'anish.maurya@techaxion.com'
-                    ],
-                    subject=subject,
-                    body=body
-                )
+                # send_email_alert(
+                #     to_email=[
+                #         'anishmaurya709@gmail.com',
+                #         'abhisar@ksonsglobal.com',
+                #         'e.anand@kunvarji.com',
+                #         'anish.maurya@techaxion.com'
+                #     ],
+                #     subject=subject,
+                #     body=body
+                # )
 
             # ✅ Proceed with position update only if not already done
             if execution.orderRef and contract.symbol and execution.time:
