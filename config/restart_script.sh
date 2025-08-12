@@ -16,6 +16,6 @@ echo "✅ Supervisor configuration reloaded."
 
 echo "🚀 Starting Supervisor processes..."
 # Start all the processes as per the Supervisor configuration
-sudo supervisorctl start historical_1_min_to_db real_time_ltp parallel_db_sync five_second_all_instrument
+sudo supervisorctl start historical_5_min_to_db historical_1_min_to_db real_time_ltp parallel_db_sync five_second_all_instrument
 
 echo "✅ All processes started."
