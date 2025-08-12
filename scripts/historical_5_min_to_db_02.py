@@ -1,4 +1,4 @@
-# scripts/historical_30_sec_to_db_02.py
+# scripts/historical_1_min_to_db_02.py
 import os
 import sys
 import time
@@ -15,7 +15,7 @@ from ibapi.utils import iswrapper
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from main_app.models.database_table_models import (
-    MarketDataZB30sec, MarketDataZN30sec, MarketDataZF30sec, MarketDataZT30sec
+    MarketDataZB5m, MarketDataZN5m, MarketDataZF5m, MarketDataZT5m
 )
 from main_app.dashboard_services.db_connection import get_db_session
 from dotenv import load_dotenv
@@ -23,10 +23,10 @@ from dotenv import load_dotenv
 load_dotenv()
 # Mapping for symbol → model
 SYMBOL_MODEL_MAP = {
-    "ZB": MarketDataZB30sec,
-    "ZN": MarketDataZN30sec,
-    "ZF": MarketDataZF30sec,
-    "ZT": MarketDataZT30sec,
+    "ZB": MarketDataZB5m,
+    "ZN": MarketDataZN5m,
+    "ZF": MarketDataZF5m,
+    "ZT": MarketDataZT5m,
 }
 
 class IBHistoricalApp(EWrapper, EClient):
@@ -65,7 +65,6 @@ class IBHistoricalApp(EWrapper, EClient):
 
     def historicalData(self, reqId, bar):
         time_str = bar.date
-        print(f"[{self.symbol}] ⏱ {time_str} | O: {bar.open}, H: {bar.high}, L: {bar.low}, C: {bar.close}, V: {bar.volume}")
 
         # Inside historicalData():
         self.data.append({
@@ -76,6 +75,19 @@ class IBHistoricalApp(EWrapper, EClient):
             "close_price": bar.close,
             "volume": bar.volume,
         })
+        
+        # Print last 5 only
+        last_five = self.data[-5:]
+        print(f"[{self.symbol}] 📊 Last {len(last_five)} bars:")
+        for row in last_five:
+            print(
+                f"[{self.symbol}] {row['time_utc']} | "
+                f"O: {row['open_price']}, "
+                f"H: {row['high_price']}, "
+                f"L: {row['low_price']}, "
+                f"C: {row['close_price']}, "
+                f"V: {row['volume']}"
+            )
 
     @iswrapper
     def historicalDataEnd(self, reqId, start: str, end: str):
@@ -104,7 +116,8 @@ class IBHistoricalApp(EWrapper, EClient):
             while True:
                 # 🟢 Run 1: Immediately, Runs 2 & 3: Wait for second == 2
                 # if run_count == 0 or datetime.utcnow().second == 2:
-                if datetime.utcnow().second == 2:
+                now = datetime.utcnow()
+                if now.minute % 5 == 0 and now.second == 6:
                     # print(f"[{self.symbol}] 🔁 Run {run_count + 1}/3 started")
                     print(f"[{self.symbol}] 🔁 New fetch cycle started at {datetime.utcnow()}")
 
@@ -124,7 +137,7 @@ class IBHistoricalApp(EWrapper, EClient):
                             days = 7
                             start_time = datetime.now(timezone.utc) - timedelta(days=days)
 
-                        print(f"[{self.symbol}] Fetching {days} days of 30 sec bars from {start_time}")
+                        print(f"[{self.symbol}] Fetching {days} days of 1m bars from {start_time} at ")
 
                     duration_str = f"{days} D"
                     query_time = datetime.now(timezone.utc).strftime("%Y%m%d-%H:%M:%S")
@@ -135,7 +148,7 @@ class IBHistoricalApp(EWrapper, EClient):
                         contract=self.contract(),
                         endDateTime='',
                         durationStr=duration_str,
-                        barSizeSetting='30 secs',
+                        barSizeSetting='5 mins',
                         whatToShow='TRADES',
                         useRTH=0,
                         formatDate=1,
@@ -185,7 +198,7 @@ class IBHistoricalApp(EWrapper, EClient):
                                         self.trigger_resample()
                                         self.resample_triggered = True
                                     for rec in new_records:
-                                        print(f"[{self.symbol}] ✅ {rec.time_utc} | O: {rec.open_price}, H: {rec.high_price}, L: {rec.low_price}, C: {rec.close_price}, V: {rec.volume}")
+                                        print(f" Inserted [{self.symbol}] ✅ {rec.time_utc} | O: {rec.open_price}, H: {rec.high_price}, L: {rec.low_price}, C: {rec.close_price}, V: {rec.volume}")
 
                                 except Exception as e:
                                     session.rollback()
@@ -251,9 +264,9 @@ def main():
     for t in threads:
         t.join()
 
-    print("✅ All historical 30 sec-minute data fetched and saved.")
+    print("✅ All historical 1-minute data fetched and saved.")
 
 
 
-# if __name__ == "__main__":
-#     main()
+if __name__ == "__main__":
+    main()

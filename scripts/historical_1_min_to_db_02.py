@@ -15,7 +15,7 @@ from ibapi.utils import iswrapper
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from main_app.models.database_table_models import (
-    MarketDataZB5m, MarketDataZN5m, MarketDataZF5m, MarketDataZT5m
+    MarketDataZB1m, MarketDataZN1m, MarketDataZF1m, MarketDataZT1m
 )
 from main_app.dashboard_services.db_connection import get_db_session
 from dotenv import load_dotenv
@@ -23,10 +23,10 @@ from dotenv import load_dotenv
 load_dotenv()
 # Mapping for symbol → model
 SYMBOL_MODEL_MAP = {
-    "ZB": MarketDataZB5m,
-    "ZN": MarketDataZN5m,
-    "ZF": MarketDataZF5m,
-    "ZT": MarketDataZT5m,
+    "ZB": MarketDataZB1m,
+    "ZN": MarketDataZN1m,
+    "ZF": MarketDataZF1m,
+    "ZT": MarketDataZT1m,
 }
 
 class IBHistoricalApp(EWrapper, EClient):
@@ -44,7 +44,7 @@ class IBHistoricalApp(EWrapper, EClient):
 
         # First instance sets the base client ID
         if IBHistoricalApp.base_client_id is None:
-            IBHistoricalApp.base_client_id = 9000 + abs(hash(symbol)) % 500
+            IBHistoricalApp.base_client_id = 8000 + abs(hash(symbol)) % 500
             self.client_id = IBHistoricalApp.base_client_id
         else:
             IBHistoricalApp.base_client_id += IBHistoricalApp.increment
@@ -117,7 +117,7 @@ class IBHistoricalApp(EWrapper, EClient):
                 # 🟢 Run 1: Immediately, Runs 2 & 3: Wait for second == 2
                 # if run_count == 0 or datetime.utcnow().second == 2:
                 now = datetime.utcnow()
-                if now.minute % 5 == 0 and now.second == 6:
+                if now.minute % 1 == 0 and now.second == 2:
                     # print(f"[{self.symbol}] 🔁 Run {run_count + 1}/3 started")
                     print(f"[{self.symbol}] 🔁 New fetch cycle started at {datetime.utcnow()}")
 
@@ -131,8 +131,8 @@ class IBHistoricalApp(EWrapper, EClient):
                             start_time = last_record.time_utc + timedelta(minutes=1)
                             days = (datetime.now(timezone.utc) - start_time).days
                             if days <= 0:
-                                print(f"[{self.symbol}] Data may be up to date. Fetching last 1 day for safety.")
-                                days = 2
+                                print(f"[{self.symbol}] Data may be up to date. Fetching last 2 day for safety.")
+                                days = 5
                         else:
                             days = 7
                             start_time = datetime.now(timezone.utc) - timedelta(days=days)
@@ -148,7 +148,7 @@ class IBHistoricalApp(EWrapper, EClient):
                         contract=self.contract(),
                         endDateTime='',
                         durationStr=duration_str,
-                        barSizeSetting='5 mins',
+                        barSizeSetting='1 min',
                         whatToShow='TRADES',
                         useRTH=0,
                         formatDate=1,
@@ -193,10 +193,6 @@ class IBHistoricalApp(EWrapper, EClient):
                                 try:
                                     session.commit()
                                     print(f"[{self.symbol}] ✅ Inserted {len(new_records)} new bars:")
-                                    # 🔁 Trigger resample only once
-                                    if not self.resample_triggered:
-                                        self.trigger_resample()
-                                        self.resample_triggered = True
                                     for rec in new_records:
                                         print(f" Inserted [{self.symbol}] ✅ {rec.time_utc} | O: {rec.open_price}, H: {rec.high_price}, L: {rec.low_price}, C: {rec.close_price}, V: {rec.volume}")
 
@@ -210,7 +206,7 @@ class IBHistoricalApp(EWrapper, EClient):
 
                     # run_count += 1
 
-                time.sleep(0.5)  # Avoid CPU hog, wait for .second == 2
+                time.sleep(0.25)  # Avoid CPU hog, wait for .second == 2
                 continue
 
             # --- Disconnect only after 3 runs ---
@@ -230,17 +226,6 @@ class IBHistoricalApp(EWrapper, EClient):
                 self.disconnect()
             print(f"[{self.symbol}] 🛑 Disconnected from IBKR API.")
     
-    def trigger_resample(self):
-        try:
-            print("🚀 Triggering resample_all via Supervisor...")
-            result = subprocess.run(["supervisorctl", "restart", "resample_all"], capture_output=True, text=True)
-            
-            if result.returncode == 0:
-                print(f"✅ Resample start triggered:\n{result.stdout.strip()}")
-            else:
-                print(f"❌ Failed to trigger resample:\n{result.stderr.strip()}")
-        except Exception as e:
-            print(f"🔥 Error while triggering resample: {e}")
 
 
 def start_thread(symbol, expiry):

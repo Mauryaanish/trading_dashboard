@@ -6,6 +6,8 @@ from datetime import datetime, timedelta, timezone
 import threading
 import time
 import pandas as pd
+from datetime import timedelta
+
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from main_app.models.database_table_models import (
     MarketDataZB1m, MarketDataZN1m, MarketDataZF1m, MarketDataZT1m,
