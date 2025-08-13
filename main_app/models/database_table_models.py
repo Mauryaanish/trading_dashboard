@@ -458,10 +458,13 @@ class UserSessionVolumeDistribution(db.Model):
 class PortFolio_analytics_pnl(db.Model):
     __tablename__ = 'PortFolio_analytics_pnl'
     id = db.Column(db.Integer, primary_key=True)
-    date_utc = db.Column(db.Date, nullable=False)
+    date_utc = db.Column(db.Date, nullable=False , unique=True)
     daily_pnl = db.Column(db.Numeric, nullable=False)
-    cash_fund = db.Column(db.Numeric, nullable=True)
-    commission = db.Column(db.Numeric, nullable=True)
+    commissions = db.Column(db.Numeric, nullable=True)
+    interest_accrued = db.Column(db.Numeric, nullable=True)
+    other_fees_data_charge = db.Column(db.Numeric, nullable=True)
+    net_pnl = db.Column(db.Numeric, nullable=True)
+    starting_cash = db.Column(db.Numeric, nullable=True)
     
 
 

@@ -13,13 +13,16 @@
  
     <div class="filter-container">
         <label for="algo-filter">Filter:</label>
-        <select id="algo-filter" name="algo-filter">
-            <option value="Macro">Macro</option>
-            <option value="algo_1">algo_1</option>
-            <option value="algo_2">algo_2</option>
-            <option value="algo_3">algo_3</option>
-            <option value="algo_4">algo_4</option>
-        </select>
+            <select id="algo-filter" name="algo-filter">
+                <option value="All" {% if selected_filter == "All" %}selected{% endif %}>All</option>
+                <option value="Macro" {% if selected_filter == "Macro" %}selected{% endif %}>Macro</option>
+                {% for algo in algo_list %}
+                    <option value="{{ algo }}" {% if selected_filter == algo %}selected{% endif %}>
+                        {{ algo }}
+                    </option>
+                {% endfor %}
+            </select>
+
     </div>
 
     <label><strong>Select Frequency:</strong></label>
@@ -303,6 +306,15 @@
                     lineChartInstance.update();
                 }
         }
+
+        document.getElementById("algo-filter").addEventListener("change", function() {
+            const selectedValue = this.value;
+
+            // Preserve year and month in URL when changing filter
+            const params = new URLSearchParams(window.location.search);
+            params.set("algo_filter", selectedValue);
+            window.location.href = `/HeatMapPlot?${params.toString()}`;
+        });
 
 
 

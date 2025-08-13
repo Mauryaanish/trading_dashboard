@@ -36,9 +36,9 @@ def fetch_summary_from_db():
                 date_str = row.date_utc.strftime("%Y-%m-%d")
                 summary[date_str] = float(row.daily_pnl or 0)
                 daily_pnl = float(row.daily_pnl or 0)
-                daily_fund = float(row.cash_fund or 0)
-                if daily_fund != 0:
-                     percent_pnl = round((daily_pnl / daily_fund) * 100, 3)
+                starting_cash = float(row.starting_cash or 0)
+                if starting_cash != 0:
+                     percent_pnl = round((daily_pnl / starting_cash) * 100, 3)
                 else:
                     percent_pnl = 0.0
                 percent_summary[date_str] = percent_pnl
@@ -113,11 +113,11 @@ def calculate_pnl_metrics(row_data):
     """
 
     pnl_list = [float(row[2]) for row in row_data]
-    commission_list = [float(row[4]) for row in row_data if row[4] is not None]
-    # print('commission list' , commission_list)
+    total_net_pnl = sum([float(row[6]) for row in row_data if row[6] is not None])
+    print('total_net_pnl list' , total_net_pnl)
 
-    total_pnl = sum(pnl_list)
-    total_net_pnl = sum(pnl_list) - abs(sum(commission_list))
+    total_pnl_mtm = sum(pnl_list)
+    # total_net_pnl = sum(pnl_list) - abs(sum(commission_list))
 
     # print('total_net_pnl' , total_net_pnl)
     wins = [p for p in pnl_list if p > 0]
@@ -141,7 +141,7 @@ def calculate_pnl_metrics(row_data):
     # === Convert to summary dictionary ===
     summary = {
     d.strftime('%Y-%m-%d'): float(daily_pnl)
-    for _, d, daily_pnl, _,_ in row_data
+    for _, d, daily_pnl, _,_ ,_,_,_,in row_data
     }
 
     labels = []
@@ -160,8 +160,8 @@ def calculate_pnl_metrics(row_data):
 
 
     return {
-        'Total_net_pnl' : round(total_net_pnl, 2),
-        "Total PnL": round(total_pnl, 2),
+        'Total_net_pnl' : (total_net_pnl),
+        "Total PnL": (total_pnl_mtm),
         "Win Rate (%)": round(win_rate, 2),
         "Highest Profit": round(highest_profit, 2),
         "Highest Loss": round(highest_loss, 2),

@@ -1395,6 +1395,8 @@ calendar.setfirstweekday(calendar.MONDAY)
 def index_new():
     # year = None
     # month = None
+    selected_filter = request.args.get("algo_filter", "All")
+    print('selected filter-----------' , selected_filter)
     year = request.args.get('year', type=int)
     month = request.args.get('month', type=int)
     today = datetime.today()
@@ -1450,8 +1452,12 @@ def index_new():
     ## fetch the metrix
     row = fetch_monthly_data(year = year, month = month)
     metric = calculate_pnl_metrics(row)
+    ## for filter algo name 
+    algo_list_name = [v['strategy_name'] for v in STRATEGY_MAPPING.values()]
     return render_template(
         'portfolio_analytics.html',
+        algo_list=algo_list_name,
+        selected_filter=selected_filter,
         summary=summary,
         percent_summary=percent_summary,
         calendar_matrix=calendar_matrix,
