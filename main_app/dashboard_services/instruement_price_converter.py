@@ -121,29 +121,32 @@ def auto_shift_expiry():
 ## For position convert price to big and small handle
 def convert_price_to_handle(price , symbol , position):
     try:
-        big_handle = int(price)
-        
-        small_handle = price - big_handle
-        
-        if symbol == 'ZB':
-            tick_value = 32
-        elif symbol == 'ZN':
-            tick_value = 64
-        elif symbol == 'ZF':
-            tick_value = 128
-        elif symbol == 'ZT':
-            tick_value = 256
-
-        
-        if int(position) < 0:
-            small_handle = math.ceil(small_handle * tick_value) / tick_value
-        
-        elif int(position) > 0:
-            small_handle = math.floor(small_handle * tick_value) / tick_value
+        if symbol in ['ZB' , 'ZN' , 'ZF' ,'ZT']:
+            big_handle = int(price)
             
+            small_handle = price - big_handle
+            
+            if symbol == 'ZB':
+                tick_value = 32
+            elif symbol == 'ZN':
+                tick_value = 64
+            elif symbol == 'ZF':
+                tick_value = 128
+            elif symbol == 'ZT':
+                tick_value = 256
 
-        small_handle = small_handle*32
-        price_str = f'{str(big_handle)}-{str(small_handle)}'
+            
+            if int(position) < 0:
+                small_handle = math.ceil(small_handle * tick_value) / tick_value
+            
+            elif int(position) > 0:
+                small_handle = math.floor(small_handle * tick_value) / tick_value
+                
+
+            small_handle = small_handle*32
+            price_str = f'{str(big_handle)}-{str(small_handle)}'
+        else:
+            price_str = price
 
     except Exception as e:
         current_datetime = import_dubai_time()

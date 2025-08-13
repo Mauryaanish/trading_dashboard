@@ -680,10 +680,13 @@ class IBApp(EWrapper, EClient):
                 "ZN": 1000,
                 "ZF": 1000,
                 "ZT": 2000,
+                "SOFR1": 2500
             }
+
 
             # Determine the correct multiplier
             multiplier = multipliers.get(contract.symbol, 1)
+            
             avg_price = round(avgCost / multiplier, 5)  # Convert avgCost to avgPrice
             avg_price = convert_price_to_handle(avg_price ,contract.symbol ,position )
 
@@ -932,6 +935,8 @@ class IBApp(EWrapper, EClient):
 
     def execDetails(self, reqId: int, contract: Contract, execution: Execution):
         """Called when a trade (execution) occurs."""
+        if not execution.orderRef or not execution.orderRef.strip():
+            execution.orderRef = "TWS ORDERS"
         #print(f"Execution details: {execution.execId}, Symbol: {contract.symbol}, Action: {execution.side}, Quantity: {execution.shares}, Price: {execution.price}, Time: {execution.time} , orderRef : {execution.orderRef}")
         self.executions.append({
             "execId": execution.execId,
@@ -1000,13 +1005,16 @@ class IBApp(EWrapper, EClient):
                 execution_qty = -execution_qty
 
             # ✅ Check if this execution has already been processed
+            #print(f"Execution details: {execution.execId}, Symbol: {contract.symbol}, Action: {execution.side}, Quantity: {execution.shares}, Price: {execution.price}, Time: {execution.time} , orderRef : {execution.orderRef}")
             already_done = session.query(ProcessedExecution).filter_by(exec_id=execution.execId).first()
+            print('already_done excu id ' ,already_done )
             if already_done:
-                # print(f"Execution {execution.execId} already processed. Skipping.")
+                #print(f"Execution {execution.execId} already processed. Skipping.")
                 return  # or continue if in a loop
 
             ## complete order Email Alert part
             if execution.orderRef != "Macro_Order" :
+
                 # print('inside the alert part ')
                 symbol = contract.symbol
                 side = execution.side
@@ -1015,7 +1023,7 @@ class IBApp(EWrapper, EClient):
                 order_ref = execution.orderRef
 
                 subject = f"[ALERT] {symbol} | {side.upper()} {qty} @ {price} | Ref: {order_ref}"
-
+                print('subject is ' , subject)
                 body = (
                     f"📌 Trade Execution Alert\n\n"
                     f"🔹 Symbol     : {symbol}\n"
@@ -1026,16 +1034,16 @@ class IBApp(EWrapper, EClient):
                     f"⏰ Please review this trade for confirmation or investigation."
                 )
 
-                # send_email_alert(
-                #     to_email=[
-                #         'anishmaurya709@gmail.com',
-                #         'abhisar@ksonsglobal.com',
-                #         'e.anand@kunvarji.com',
-                #         'anish.maurya@techaxion.com'
-                #     ],
-                #     subject=subject,
-                #     body=body
-                # )
+                send_email_alert(
+                    to_email=[
+                        'anishmaurya709@gmail.com',
+                        'abhisar@ksonsglobal.com',
+                        'e.anand@kunvarji.com',
+                        'anish.maurya@techaxion.com'
+                    ],
+                    subject=subject,
+                    body=body
+                )
 
             # ✅ Proceed with position update only if not already done
             if execution.orderRef and contract.symbol and execution.time:
@@ -1182,6 +1190,7 @@ class IBApp(EWrapper, EClient):
         self.request_live_market_data()  # Live Price Fetching
         self.request_pnL() # Request Pnl
         self.request_positions()
+
         load_dotenv()
         account = os.getenv('account')
         self.reqAccountUpdates(True, account) # Request Account details
