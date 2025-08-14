@@ -9,19 +9,7 @@ import numpy as np
 from main_app.dashboard_services.db_connection import *
 from main_app.models.database_table_models import *
 
-# # --- SQLAlchemy setup ---
-# DATABASE_URI = ("postgresql://postgres:FiTrading!123@40.172.109.175/fi_trading") # ✅ Update this
-# engine = create_engine(DATABASE_URI)
-# Session = sessionmaker(bind=engine)
-# Base = declarative_base()
 
-# # --- Table mapping ---
-# class LivePnl(Base):
-#     __tablename__ = 'LivePnl'
-#     id = Column(Integer, primary_key=True)
-#     daily_pnl = Column(Numeric, nullable=False)
-#     date_utc = Column(Date, nullable=False)
-# # Set first weekday to Monday
 
 engine, Session = get_engine_and_session()
 def fetch_summary_from_db():
@@ -121,8 +109,10 @@ def calculate_pnl_metrics(row_data):
 
     # print('total_net_pnl' , total_net_pnl)
     wins = [p for p in pnl_list if p > 0]
+    
     losses = [p for p in pnl_list if p < 0]
-    win_rate = (len(wins) / len(pnl_list)) * 100 if pnl_list else 0
+    count_non_zero = len([x for x in pnl_list if x != 0])
+    win_rate = (len(wins) / count_non_zero) * 100 if pnl_list else 0
     highest_profit = max(pnl_list) if pnl_list else 0
     highest_loss = min(pnl_list) if pnl_list else 0
 
@@ -160,8 +150,8 @@ def calculate_pnl_metrics(row_data):
 
 
     return {
-        'Total_net_pnl' : (total_net_pnl),
-        "Total PnL": (total_pnl_mtm),
+        'Total_net_pnl' : round((total_net_pnl),2),
+        "Total PnL": round((total_pnl_mtm),2),
         "Win Rate (%)": round(win_rate, 2),
         "Highest Profit": round(highest_profit, 2),
         "Highest Loss": round(highest_loss, 2),

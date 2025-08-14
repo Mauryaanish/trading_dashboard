@@ -82,7 +82,7 @@ def main():
                 'starting_cash' : round(float(data['starting_cash']),2)
             }])
 
-    engine = create_engine("postgresql://postgres:FiTrading!123@40.172.109.175:5432/fi_trading")
+    engine = create_engine("postgresql://postgres:FiTrading!123@40.172.109.175:5432/paper_fi_trading")
     # Insert into existing table
     
     df.to_sql('PortFolio_analytics_pnl', engine, if_exists='append', index=False)
