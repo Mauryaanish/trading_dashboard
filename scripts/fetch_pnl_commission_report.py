@@ -50,7 +50,7 @@ def parse_mtm_report(xml_content):
 
     data = {
         "toDate": to_date,
-        "cashSettlingMtmMTD": cash_report.get("cashSettlingMtmMTD") if cash_report is not None else None,
+        'cash_settling_mtm' :cash_report.get("cashSettlingMtm") if cash_report is not None else None,
         "commissionsCom": cash_report.get("commissionsCom") if cash_report is not None else None,
         "interestAccrued": interest_report.get("interestAccrued") if interest_report is not None else None,
         "otherFeesMTD": cash_report.get("otherFeesMTD") if cash_report is not None else None,
@@ -67,27 +67,26 @@ def main():
     ref_code = get_reference_code(FLEX_TOKEN, QUERY_ID)
     if ref_code:
         xml_data = download_flex_report(FLEX_TOKEN, ref_code)
+        # print(xml_data)
         if xml_data:
             data = parse_mtm_report(xml_data)
+            #print(data)
+            
             df = pd.DataFrame([{
                 'date_utc': pd.to_datetime(data['toDate']),
-                'daily_pnl': round(float(data['cashSettlingMtmMTD']),2),
+                'daily_pnl': round(float(data['cash_settling_mtm']),2),
                 'commissions': round(float(data['commissionsCom']),2),
                 'interest_accrued': round(float(data['interestAccrued']),2),
                 'other_fees_data_charge': round(float(data['otherFeesMTD']),2),
-                'net_pnl' : round(float(data['cashSettlingMtmMTD']) +  float(data['commissionsCom']) + float(data['interestAccrued']),2),
+                'net_pnl' : round(float(data['cash_settling_mtm']) +  float(data['commissionsCom']) + float(data['interestAccrued']),2),
                 'starting_cash' : round(float(data['starting_cash']),2)
             }])
 
-        engine = create_engine("postgresql://postgres:FiTrading!123@40.172.109.175:5432/fi_trading")
-        
-        # Insert into existing table
-    try:
-        
-        df.to_sql('PortFolio_analytics_pnl', engine, if_exists='append', index=False)
-    except Exception as e:
-        print(e)
+    engine = create_engine("postgresql://postgres:FiTrading!123@40.172.109.175:5432/fi_trading")
+    # Insert into existing table
+    
+    df.to_sql('PortFolio_analytics_pnl', engine, if_exists='append', index=False)
     print("✅ Data inserted successfully")
 
 if __name__ == "__main__":
-    main()
+    df= main()
