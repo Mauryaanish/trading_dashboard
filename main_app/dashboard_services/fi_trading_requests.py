@@ -932,7 +932,7 @@ class IBApp(EWrapper, EClient):
                 
                 completed_data_id.executed_order_status = 'Completed Order'
                 completed_data_id.executed_id = execution.execId
-                #completed_data_id.executed_order_time = import_dubai_time()
+                completed_data_id.executed_order_time = import_utc_time()
                 completed_data_id.executed_price= decimal_to_handle(execution.price)
                 completed_data_id.executed_order_reference = execution.orderRef
 
