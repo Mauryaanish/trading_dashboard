@@ -476,3 +476,16 @@ class LoginLog(db.Model):
     user_name = db.Column(db.String(100), nullable=False)
     login_type = db.Column(db.String(50), nullable=False, default='User Login')
     timestamp_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
+
+class StrategyActionLog(db.Model):
+    __tablename__ = "algo_action_log"
+
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, nullable=False)
+    username = Column(String, nullable=False)
+    strategy_id = Column(Integer, nullable=False)
+    strategy_name = Column(String, nullable=False)
+    action = Column(String, nullable=False)  # 'start' or 'stop'
+    timestamp_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)

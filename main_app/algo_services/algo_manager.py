@@ -113,8 +113,8 @@ class AlgoManager:
             db.session.rollback()
             app.logger.error(f"Database error when starting Algo {strategy_id}: {e}")
 
-    @staticmethod
 
+    @staticmethod
     def stop_algo(strategy_id):
         """Stop an algo process using its PID and delete it from the database."""
         strategy = Strategy.query.filter_by(strategy_id=strategy_id, status=True).first()
@@ -145,6 +145,11 @@ class AlgoManager:
         except Exception as e:
             db.session.rollback()
             app.logger.error(f"❌ Database error when deleting Algo {strategy_id}: {e}")
+        
+        user_id = getattr(current_user, "id", 0)
+        username = getattr(current_user, "username", "System")
+        AlgoManager.log_strategy_action(user_id, username, strategy.strategy_id, strategy.strategy_name, "stop")
+
 
 
     @staticmethod
@@ -207,3 +212,28 @@ class AlgoManager:
         except Exception as e:
             app.logger.error(f"Error running strategy: {e}")
             return None
+        
+        # For manual start
+        user_id = getattr(current_user, "id", 0)
+        username = getattr(current_user, "username", "System")
+        AlgoManager.log_strategy_action(user_id, username, strategy_id, strategy_name, "start")
+
+
+    
+    @staticmethod
+    def log_strategy_action(user_id, username, strategy_id, strategy_name, action):
+        """Logs start/stop actions of strategies to the database."""
+        try:
+            action_log = StrategyActionLog(
+                user_id=user_id,
+                username=username,
+                strategy_id=strategy_id,
+                strategy_name=strategy_name,
+                action=action
+            )
+            db.session.add(action_log)
+            db.session.commit()
+            app.logger.info(f"✅ Logged action '{action}' for strategy {strategy_name} by {username}")
+        except Exception as e:
+            db.session.rollback()
+            app.logger.error(f"❌ Failed to log action '{action}' for strategy {strategy_name}: {e}")
