@@ -250,7 +250,32 @@ def login():
                 login_user(user)
                 print("User Logged In successfully")
                 flash('Logged in successfully!', 'success')
-                
+
+
+                # --- Helper function to log the login ---
+                def log_user_login(user_obj):
+                    try:
+                        # Get client IP
+                        ip_address = request.headers.getlist("X-Forwarded-For")[0] if request.headers.getlist("X-Forwarded-For") else request.remote_addr
+
+                        # Create log entry
+                        login_log = LoginLog(
+                            ip_address=ip_address,
+                            user_name=user_obj.username,
+                            login_type='User Login'
+                        )
+
+                        db.session.add(login_log)
+                        db.session.commit()
+                        print(f"Login logged for user {user_obj.username}")
+                    except Exception as e:
+                        db.session.rollback()
+                        print(f"Error logging login: {str(e)}")
+                # --- Call the helper function ---
+                log_user_login(user)
+
+
+
                 # Check if the logged-in user is a super admin
                 if user.is_super_admin:
                     # Redirect super admin to the approval page
@@ -2138,6 +2163,16 @@ def log_ip():
     except Exception as e:
         db.session.rollback()
         app.logger.error(f"Error logging IP: {e}")
+
+
+
+
+
+
+
+
+
+
 
 
 

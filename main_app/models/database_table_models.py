@@ -468,3 +468,11 @@ class PortFolio_analytics_pnl(db.Model):
     
 
 
+class LoginLog(db.Model):
+    __tablename__ = "user_mgmt_login_log"
+
+    id = db.Column(db.Integer, primary_key=True)
+    ip_address = db.Column(db.String(50), nullable=False)
+    user_name = db.Column(db.String(100), nullable=False)
+    login_type = db.Column(db.String(50), nullable=False, default='User Login')
+    timestamp_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
