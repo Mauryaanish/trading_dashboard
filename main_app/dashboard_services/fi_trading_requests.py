@@ -932,7 +932,7 @@ class IBApp(EWrapper, EClient):
                 
                 completed_data_id.executed_order_status = 'Completed Order'
                 completed_data_id.executed_id = execution.execId
-                completed_data_id.executed_order_time = import_utc_time()
+                completed_data_id.executed_order_time = datetime.strptime(execution.time , "%Y%m%d-%H:%M:%S").strftime("%Y-%m-%d %H:%M:%S")
                 completed_data_id.executed_price= decimal_to_handle(execution.price)
                 completed_data_id.executed_order_reference = execution.orderRef
 
@@ -954,7 +954,7 @@ class IBApp(EWrapper, EClient):
                 ibker_submit_status=None,
                 executed_id=execution.execId,
                 executed_price= decimal_to_handle(execution.price),
-                executed_order_time= import_utc_time(),  # This corresponds to the new column
+                executed_order_time= datetime.strptime(execution.time , "%Y%m%d-%H:%M:%S").strftime("%Y-%m-%d %H:%M:%S"),  # This corresponds to the new column
                 executed_order_reference=execution.orderRef,
                 executed_order_status='Completed Order'
                 )
