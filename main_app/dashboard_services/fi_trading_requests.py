@@ -642,8 +642,8 @@ class IBApp(EWrapper, EClient):
             Position = 'Short' if position < 0 else 'Long'
             Qty = abs(position)
             expiry_date = contract.lastTradeDateOrContractMonth if contract.lastTradeDateOrContractMonth else "N/A"
-
-            #print(f"Account: {account}, Symbol: {contract.symbol}, Position: {Position}, Qty: {Qty}, Avg Cost: {avgCost} , expiry : {expiry_date}")
+            multiplier = contract.multiplier if contract.multiplier else "?"
+            print(f"Account: {account}, Symbol: {contract.symbol}, Position: {Position}, Qty: {Qty}, Avg Cost: {avgCost} , expiry : {expiry_date} | Multiplier : {multiplier}")
             ## IF position carry in current month then position flag red other wise green 
             expiry_date_obj = datetime.strptime(expiry_date, "%Y%m%d")
             expiry_month = expiry_date_obj.month 
@@ -655,20 +655,20 @@ class IBApp(EWrapper, EClient):
             else:
                 position_flag = 'green'
 
-            # Define contract multipliers
-            multipliers = {
-                "ZB": 1000,
-                "ZN": 1000,
-                "ZF": 1000,
-                "ZT": 2000,
-                "SOFR1": 2500
-            }
+            # # Define contract multipliers
+            # multipliers = {
+            #     "ZB": 1000,
+            #     "ZN": 1000,
+            #     "ZF": 1000,
+            #     "ZT": 2000,
+            #     "SOFR1": 2500
+            # }
 
 
-            # Determine the correct multiplier
-            multiplier = multipliers.get(contract.symbol, 1)
+            # # Determine the correct multiplier
+            # multiplier = multipliers.get(contract.symbol, 1)
             
-            avg_price = round(avgCost / multiplier, 5)  # Convert avgCost to avgPrice
+            avg_price = round(avgCost / int(contract.multiplier), 5)  # Convert avgCost to avgPrice
             avg_price = convert_price_to_handle(avg_price ,contract.symbol ,position )
 
             # Check if the symbol is already in the list, if so update it, else add a new entry
