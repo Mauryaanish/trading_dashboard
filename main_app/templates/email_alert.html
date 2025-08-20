@@ -13,18 +13,15 @@
         <form action="{{ url_for('set_alert_form') }}" method="POST">
             <h2>Set Price Alert</h2>
 
-            <!-- <label for="order_time">Select Time</label>
-            <input type="datetime-local" id="order_time" name="order_time" required>
-
-            <label for="time_in_force">Time in Force</label>
-            <select id="time_in_force" name="time_in_force" required>
-                <option value="">--Select--</option>
-                <option value="GTC">GTC</option>
-                <option value="GTD">GTD</option>
-            </select> -->
-
             <label for="symbol">Symbol:</label>
-            <input type="text" name="symbol" value="{{ symbol }}" readonly>
+            <select name="symbol" id="symbol" required>
+                <option value="">--Select--</option>
+                {% for sym, price in default_prices.items() %}
+                  <option value="{{ sym }}" {% if sym == symbol %}selected{% endif %}>
+                    {{ sym }}
+                  </option>
+                {% endfor %}
+            </select>
 
             <label for="price_condition">Condition</label>
             <select id="price_condition" name="price_condition" required>
@@ -35,8 +32,9 @@
 
             <label for="alert-price">Price</label>
             <div style="display: flex; align-items: center; gap: 5px;">
-                <input type="text" id="alert-price" name="price" value="{{ price }}" required 
-                    style="flex: 1; text-align: left; padding-left: 8px; font-size: 16px;">
+                <input type="text" id="alert-price" name="price"
+                       value="{{ price or (default_prices.get(symbol) if symbol else '') }}" required
+                       style="flex: 1; text-align: left; padding-left: 8px; font-size: 16px;">
                 
                 <div style="display: flex; flex-direction: row; gap: 3px;">
                     <button type="button" id="price-up" 
@@ -45,9 +43,6 @@
                             style="padding: 10px 12px; font-size: 24px; color: red;">▼</button>
                 </div>
             </div>
-
-
-
 
             <div class="button-group">
                 <button type="submit">Submit</button>
@@ -85,7 +80,6 @@
                                 <input type="hidden" name="alert_id" value="{{ alert.id }}">
                                 <button type="submit">Stop</button>
                             </form>
-
                         </td>
                     </tr>
                     {% endif %}
@@ -110,8 +104,8 @@
   {% endif %}
 {% endwith %}
 
-
 <script>
+    const DEFAULT_PRICES = {{ default_prices | tojson }};
     const SYMBOL_STEP_MAP = {
         ZB: 8,   // 1/32
         ZN: 4,   // 0.5/32
@@ -167,14 +161,14 @@
         const input = document.getElementById("alert-price");
         if (!input) return;
 
-        const symbolInput = document.querySelector('input[name="symbol"]');
-        if (!symbolInput || !symbolInput.value) return;
+        const symbolSelect = document.getElementById("symbol");
+        const symbol = symbolSelect.value.trim().toUpperCase();
+        if (!symbol) return;
 
-        const symbol = symbolInput.value.trim().toUpperCase();
         const step = SYMBOL_STEP_MAP[symbol] || 4;
 
         const currentValue = input.value.trim();
-        if (!currentValue.includes("-")) return;  // Do nothing until price is manually set
+        if (!currentValue.includes("-")) return;
 
         let qTicks = parsePrice(currentValue);
         qTicks += direction * step;
@@ -184,18 +178,30 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+        // Auto-fill price when symbol changes
+        const symbolSelect = document.getElementById("symbol");
+        const priceInput = document.getElementById("alert-price");
+
+        symbolSelect.addEventListener("change", () => {
+            const sym = symbolSelect.value;
+            if (sym && DEFAULT_PRICES[sym]) {
+                priceInput.value = DEFAULT_PRICES[sym];
+            } else {
+                priceInput.value = "";
+            }
+        });
+
         document.getElementById("price-up").addEventListener("click", () => stepAlertPriceInput(1));
         document.getElementById("price-down").addEventListener("click", () => stepAlertPriceInput(-1));
     });
 </script>
- <!-- Footer -->
+
+<!-- Footer -->
 <footer class="footer">
     <div class="footer-container">
         <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
     </div>
 </footer>
-
-
 
 </body>
 </html>

@@ -137,10 +137,10 @@ def convert_price_to_handle(price , symbol , position):
 
             
             if int(position) < 0:
-                small_handle = math.ceil(small_handle * tick_value) / tick_value
+                small_handle = math.ceil(small_handle * tick_value) / tick_value   ## Round Up 
             
             elif int(position) > 0:
-                small_handle = math.floor(small_handle * tick_value) / tick_value
+                small_handle = math.floor(small_handle * tick_value) / tick_value  ## Round Down   
                 
 
             small_handle = small_handle*32

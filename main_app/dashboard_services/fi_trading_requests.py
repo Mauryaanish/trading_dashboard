@@ -526,7 +526,7 @@ class IBApp(EWrapper, EClient):
 
         return order_id_stop_loss
 
-    def order_modify(self  ,order_id = '' ,symbol='', action ='',qty = 0, new_price = 0, orderref = '' ,session = session  ):
+    def order_modify(self  ,order_id = '' ,symbol='', action ='',qty = 0, new_price = 0, orderref = '' ,session = session ,user_name ='' ):
 
         expiry_day = os.getenv('expiry_day')
         price = handle_to_decimal(price = new_price)
@@ -551,12 +551,28 @@ class IBApp(EWrapper, EClient):
 
         try:
             order = session.query(orderDetails).filter_by(order_id=order_id).first()
+            last_price = order.limitprice
             if order:
                 order.limitprice = new_price
         
+            record_dump = PriceModificationLog(
+                            user_name= user_name,
+                            order_id =int(order_id),
+                            symbol = symbol,
+                            action = action,
+                            qty = int(qty),
+                            order_ref = orderref,
+                            last_price = last_price,
+                            new_update_price = new_price
+
+
+            )
+
+            session.add(record_dump)
         # session.flush()
             session.commit()
         except Exception  as e:
+            print('error in modife code -------' , e)
             session.rollback()
         finally:
             session.close()
@@ -1052,6 +1068,8 @@ class IBApp(EWrapper, EClient):
             session.rollback()
         finally:
             session.close()
+
+
 
 
     def updateMktDepth(self, reqId: TickerId, position: int, operation: int, side: int, price: float, size: Decimal):

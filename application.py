@@ -954,8 +954,9 @@ def update_limit_price():
     
     else:
         try:
+            user_name = current_user.username 
             #print(f'Order id : {order_id} | new_limit_price : {new_limit_price} | symbol : {symbol} | qty : {qty} | action : {action} order_ref : {order_ref}')
-            ib_app.order_modify(order_id = order_id ,symbol=symbol, action =action,qty = qty, new_price = new_limit_price, orderref = order_ref ,session = session)
+            ib_app.order_modify(order_id = order_id ,symbol=symbol, action =action,qty = qty, new_price = new_limit_price, orderref = order_ref ,session = session , user_name =user_name )
             print("Order ref is from Macro now proceeding to Macro")
             #action = data.get('action')
             return jsonify({'success': True})
@@ -966,19 +967,25 @@ def update_limit_price():
 #  or Alert Funcation
 @app.route('/set_alert_form', methods=['GET', 'POST'])
 def set_alert_form():
+    with engine.connect() as conn:
+        result = conn.execute(text("""
+            SELECT symbol, midpoint_price
+            FROM live_market_data
+            WHERE symbol IN ('ZB', 'ZN', 'ZF', 'ZT')
+        """)).fetchall()
+
+
+    # Convert to dict with bond-style prices
+    default_prices = {row.symbol: decimal_to_handle(float(row.midpoint_price))
+                      for row in result}
+
     if request.method == 'POST':
         try:
             price = request.form.get('price')
-            symbol = request.form.get('symbol')
-            # time_in_force = request.form.get('time_in_force')
-            # alert_time = request.form.get('order_time')
+            symbol = request.form.get('symbol' , 'ZN')
             price_condition = request.form.get('price_condition')
 
-            # alert_time = datetime.strptime(alert_time, "%Y-%m-%dT%H:%M")
-            # current_seconds = datetime.now().second
-            # final_alert_time = alert_time.replace(second=current_seconds)
-
-            user_name = current_user.username  # Or use: current_user.username
+            user_name = current_user.username  
 
             new_alert = OrderAlert(
                 user_name=user_name,
@@ -1004,12 +1011,20 @@ def set_alert_form():
             db.session.close()
 
         return redirect(url_for('set_alert_form'))
-    # 🛠️ GET request — FIXED: fetch symbol and price from query
-    symbol = request.args.get('symbol', '')
+
+    # 🛠️ GET request
+    symbol = request.args.get('symbol', 'ZN')
     price = request.args.get('price', '')
 
     alerts = OrderAlert.query.filter_by(status='Active').order_by(OrderAlert.id.desc()).all()
-    return render_template('email_alert.html', alerts=alerts, symbol=symbol, price=price)
+    return render_template(
+        'email_alert.html',
+        alerts=alerts,
+        symbol=symbol,
+        price=price,
+        default_prices=default_prices   # ✅ send ZB, ZN, ZF, ZT prices
+    )
+
 
 
 @app.route('/deactivate_alert', methods=['POST'])
@@ -1073,7 +1088,7 @@ def run_ib_api():
     # loadenv()
     ib_app.connect(ip, port, client_id)
    
-    # ib_app.connect('127.0.0.1', 4002, 365)
+    #ib_app.connect('127.0.0.1', 4002, 365)
     #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 4002 , 15)
     time.sleep(10)

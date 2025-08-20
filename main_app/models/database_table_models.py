@@ -489,3 +489,18 @@ class StrategyActionLog(db.Model):
     strategy_name = Column(String, nullable=False)
     action = Column(String, nullable=False)  # 'start' or 'stop'
     timestamp_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
+class PriceModificationLog(db.Model):
+    __tablename__ = "price_modification_log"
+
+    id = Column(Integer, primary_key=True)
+    user_name = db.Column(db.String(100), nullable=False)
+    order_id = db.Column(db.Numeric, nullable=True)
+    symbol = Column(String, nullable=False)
+    action = Column(String, nullable=False)
+    qty = db.Column(db.Numeric, nullable=True)
+    order_ref = Column(String, nullable=False)
+    last_price = Column(String, nullable=False) 
+    modification_time_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    new_update_price = Column(String, nullable=False) 
