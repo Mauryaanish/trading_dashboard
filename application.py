@@ -1090,7 +1090,7 @@ def run_ib_api():
    
     #ib_app.connect('127.0.0.1', 4002, 365)
     #ib_app.connect(ip, port, client_id)
-    #ib_app.connect('192.168.52.139' , 4002 , 15)
+    #ib_app.connect('192.168.52.139' , 5002 , 15)
     time.sleep(10)
     threading.Thread(target=ib_app.run).start()
     print(f"Current Date Time:{current_datetime} | Starting IB API... Ip : {ip} | Port: {port} | Client ID: {client_id}")

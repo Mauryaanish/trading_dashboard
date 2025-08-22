@@ -83,6 +83,7 @@ class orderDetails(Base):
     executed_order_time = Column(String(50), nullable=True)  # This is the column you're inserting into
     executed_order_reference = Column(String(50), nullable=True)
     executed_order_status = Column(String(50), nullable=False)
+    commission = Column(Numeric, nullable=True)
 
 Base.metadata.create_all(engine)
 
@@ -215,7 +216,8 @@ class IBApp(EWrapper, EClient):
                 executed_price=None,
                 executed_order_time=None,  # This corresponds to the new column
                 executed_order_reference=None,
-                executed_order_status= 'Submitted Order'
+                executed_order_status= 'Submitted Order',
+                commission = 0
             )
         
             session.add(order_data)
@@ -345,7 +347,8 @@ class IBApp(EWrapper, EClient):
                 executed_price=None,
                 executed_order_time=None,
                 executed_order_reference=None,
-                executed_order_status= 'Submitted Order'
+                executed_order_status= 'Submitted Order',
+                commission = 0
             )
             session.add(primary_order_data)
 
@@ -366,7 +369,8 @@ class IBApp(EWrapper, EClient):
                 executed_price=None,
                 executed_order_time=None,
                 executed_order_reference=None,
-                executed_order_status= 'Submitted Order'
+                executed_order_status= 'Submitted Order',
+                commission = 0
                 
             )
             session.add(take_profit_order_data)
@@ -388,7 +392,8 @@ class IBApp(EWrapper, EClient):
                 executed_price=None,
                 executed_order_time=None,
                 executed_order_reference=None,
-                executed_order_status= 'Submitted Order'
+                executed_order_status= 'Submitted Order',
+                commission = 0
                 
             )
             session.add(stop_loss_order_data)
@@ -512,7 +517,8 @@ class IBApp(EWrapper, EClient):
                 gtddatetime=gtd_datetime,
                 orderref='Macro_Order',
                 order_time=import_utc_time(),
-                executed_order_status='Submitted Order'
+                executed_order_status='Submitted Order',
+                commission = 0
             )
             session.add(stop_loss_order_data)
 
@@ -889,7 +895,8 @@ class IBApp(EWrapper, EClient):
                     executed_price='-',
                     executed_order_time='-',
                     executed_order_reference = order.orderRef,
-                    executed_order_status='Open Order'
+                    executed_order_status='Open Order',
+                    commission = 0
                 )
                 session.add(open_order_data)
             # elif current_time.hour == 1 and current_time.minute == 30:
@@ -924,7 +931,7 @@ class IBApp(EWrapper, EClient):
         """Called when a trade (execution) occurs."""
         if not execution.orderRef or not execution.orderRef.strip():
             execution.orderRef = "TWS ORDERS"
-        #print(f"Execution details: {execution.execId}, Symbol: {contract.symbol}, Action: {execution.side}, Quantity: {execution.shares}, Price: {execution.price}, Time: {execution.time} , orderRef : {execution.orderRef}")
+        print(f"Execution details: {execution.orderId}, Symbol: {contract.symbol}, Action: {execution.side}, Quantity: {execution.shares}, Price: {execution.price}, Time: {execution.time} , orderRef : {execution.orderRef}")
         self.executions.append({
             "execId": execution.execId,
             'order_id' : execution.orderId,
@@ -945,16 +952,14 @@ class IBApp(EWrapper, EClient):
             if completed_data_id:
                 if not completed_data_id.executed_order_time:
                     completed_data_id.executed_order_time = import_utc_time()  # Set time only once
-                
                 completed_data_id.executed_order_status = 'Completed Order'
                 completed_data_id.executed_id = execution.execId
                 completed_data_id.executed_order_time = datetime.strptime(execution.time , "%Y%m%d-%H:%M:%S").strftime("%Y-%m-%d %H:%M:%S")
                 completed_data_id.executed_price= decimal_to_handle(execution.price)
                 completed_data_id.executed_order_reference = execution.orderRef
 
-
             elif not completed_data_id:
-                print('not get the order is and append the new record')
+               
                 executed_order_data = orderDetails(
                 order_id=execution.orderId,
                 symbol=contract.symbol,
@@ -972,12 +977,14 @@ class IBApp(EWrapper, EClient):
                 executed_price= decimal_to_handle(execution.price),
                 executed_order_time= datetime.strptime(execution.time , "%Y%m%d-%H:%M:%S").strftime("%Y-%m-%d %H:%M:%S"),  # This corresponds to the new column
                 executed_order_reference=execution.orderRef,
-                executed_order_status='Completed Order'
+                executed_order_status='Completed Order',
+                commission = 0
                 )
                 
                 session.add(executed_order_data)
             session.commit()
         except Exception  as e:
+            print('error in code ' , e)
             session.rollback()
         finally:
             session.close()
@@ -994,7 +1001,7 @@ class IBApp(EWrapper, EClient):
             # ✅ Check if this execution has already been processed
             #print(f"Execution details: {execution.execId}, Symbol: {contract.symbol}, Action: {execution.side}, Quantity: {execution.shares}, Price: {execution.price}, Time: {execution.time} , orderRef : {execution.orderRef}")
             already_done = session.query(ProcessedExecution).filter_by(exec_id=execution.execId).first()
-            print('already_done excu id ' ,already_done )
+            #print('already_done excu id ' ,already_done )
             if already_done:
                 #print(f"Execution {execution.execId} already processed. Skipping.")
                 return  # or continue if in a loop
@@ -1020,14 +1027,16 @@ class IBApp(EWrapper, EClient):
                     f"🔹 Order Ref  : {order_ref}\n\n"
                     f"⏰ Please review this trade for confirmation or investigation."
                 )
-
-                send_email_alert(
-                    to_email=[
+                current_environment = os.getenv('current_environment')
+                if current_environment != 'local':
+                    to_email = [
                         'anishmaurya709@gmail.com',
                         'abhisar@ksonsglobal.com',
                         'e.anand@kunvarji.com',
                         'anish.maurya@techaxion.com'
-                    ],
+                    ]
+                send_email_alert(
+                    to_email=to_email,
                     subject=subject,
                     body=body
                 )
@@ -1069,7 +1078,22 @@ class IBApp(EWrapper, EClient):
         finally:
             session.close()
 
+    def commissionReport(self, commissionReport):
+        # print(f"Commission Report -> ExecId: {commissionReport.execId}, "
+        #       f"Commission: {commissionReport.commission}, "
+        #       f"Currency: {commissionReport.currency}, "
+        #       f"RealizedPnL: {commissionReport.realizedPNL}")
+        try:
+            completed_data_id = session.query(orderDetails).filter_by(executed_id= commissionReport.execId).first()
+            if completed_data_id:
+               if not completed_data_id.commission:  # only update if empty
+                completed_data_id.commission =  float(commissionReport.commission)
+                session.commit()
 
+        except Exception as e:
+            session.rollback()
+        finally:
+            session.close()
 
 
     def updateMktDepth(self, reqId: TickerId, position: int, operation: int, side: int, price: float, size: Decimal):

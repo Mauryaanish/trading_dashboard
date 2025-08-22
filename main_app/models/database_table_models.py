@@ -158,6 +158,7 @@ class orderDetails(db.Model):
     executed_order_time = db.Column(db.String(50), nullable=True)  # This is the column you're inserting into
     executed_order_reference = db.Column(db.String(50), nullable=True)
     executed_order_status = db.Column(db.String(50), nullable=False)
+    commission =  db.Column(db.Numeric, nullable=True)
 
 
 
