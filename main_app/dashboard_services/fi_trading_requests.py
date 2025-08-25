@@ -1104,11 +1104,11 @@ class IBApp(EWrapper, EClient):
         symbol = self.get_symbol_from_req_id(reqId)
         if not symbol or side_str == 'Unknown':
             return
-
+        # print(f'symbol name : {symbol} | price : {price}')
         # Convert float price to handle format
         big_handle = int(price)
         small_handle = (price - big_handle) / 0.03125
-        price_str = f"{big_handle}-{small_handle:.1f}"
+        price_str = f"{big_handle}-{small_handle}"
 
         if symbol == 'ZT' and len(price_str) < 10:
             price_str = price_str.ljust(10, '0')
@@ -1128,6 +1128,7 @@ class IBApp(EWrapper, EClient):
                 self.symbols_data[symbol]['bid_levels'][position] = level_data
 
         # Save to DB with try-except-finally
+        # print('market depth data --------------',self.symbols_data)
         try:
             stmt = insert(MarketDepthLevel).values(
                 symbol=symbol,
