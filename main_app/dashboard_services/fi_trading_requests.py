@@ -84,6 +84,7 @@ class orderDetails(Base):
     executed_order_reference = Column(String(50), nullable=True)
     executed_order_status = Column(String(50), nullable=False)
     commission = Column(Numeric, nullable=True)
+    
 
 Base.metadata.create_all(engine)
 
@@ -683,7 +684,7 @@ class IBApp(EWrapper, EClient):
             #     "ZN": 1000,
             #     "ZF": 1000,
             #     "ZT": 2000,
-            #     "SOFR1": 2500
+            #     "SOFR1": 4187
             # }
 
 
@@ -979,6 +980,7 @@ class IBApp(EWrapper, EClient):
                 executed_order_reference=execution.orderRef,
                 executed_order_status='Completed Order',
                 commission = 0
+              
                 )
                 
                 session.add(executed_order_data)

@@ -386,6 +386,7 @@ class ContractDetails(db.Model):
     expiry = db.Column(db.String(50), nullable=False)
     expiry_day_historical_ltp = db.Column(db.String(50), nullable=True)  # Optional field for expiry day for historical LTP
     ContractDetails = db.Column(db.String(5000), nullable=True)  # Optional field for additional contract details
+    contract_multiplier = db.Column(db.Numeric, nullable=True)
 
 
 # Gunicorn Log Model

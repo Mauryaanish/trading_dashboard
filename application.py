@@ -1858,6 +1858,8 @@ def contract_details():
         expiry = request.form['expiry']
         expiry_day_historical_ltp = request.form.get('expiry_day_historical_ltp')
         contract_details = request.form.get('ContractDetails')
+        contract_multiplier = request.form['ContractMultiplier']
+
 
         # Validate form data (add any other necessary checks)
         if not symbol or not sec_type or not exchange or not currency or not notice_day or not expiry:
@@ -1874,7 +1876,8 @@ def contract_details():
             next_notice_day=next_notice_day,
             expiry=expiry,
             expiry_day_historical_ltp=expiry_day_historical_ltp,
-            ContractDetails=contract_details
+            ContractDetails=contract_details,
+            contract_multiplier = contract_multiplier
         )
 
         # Add to the database
