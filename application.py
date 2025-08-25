@@ -2375,6 +2375,32 @@ def pull_code():
 
 
 
+@app.route("/get-algo-signal-status")
+def get_algo_signal_status():
+    # Fetch all strategies from the table
+    records = AlgoSignalStatus.query.order_by(AlgoSignalStatus.id.desc()).all()
+
+    algo_status_list = []
+    for idx, record in enumerate(records, 1):
+        # Convert UTC to IST
+        if record.entry_time_utc:
+            ist_time = record.entry_time_utc.astimezone(timezone(timedelta(hours=5, minutes=30)))
+            entry_time_str = ist_time.strftime("%Y-%m-%d %H:%M:%S")
+        else:
+            entry_time_str = ""
+
+        direction = record.direction if record.direction else "Flat"
+        algo_status_list.append({
+            "sno": idx,
+            "strategy": record.strategy_name,
+            "direction": direction,
+            "entry_time": entry_time_str,
+            "entry_price": record.entry_price if record.entry_price else ""
+        })
+
+    return jsonify(algo_status_list)
+
+
 # code_run()
 # load_env()
 # create_dash_app(app)           # for live

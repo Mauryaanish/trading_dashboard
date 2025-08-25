@@ -5,7 +5,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import inspect
 from datetime import datetime
 from sqlalchemy import Numeric
-from sqlalchemy import Column, String, Integer, DateTime, UniqueConstraint
+from sqlalchemy import Column, String, Integer, DateTime, UniqueConstraint, Boolean, Float
 db = SQLAlchemy()
 from main_app.dashboard_services.instruement_price_converter import import_dubai_time
 
@@ -163,21 +163,6 @@ class orderDetails(db.Model):
 
 
 # Algo Order Log Book
-class AlgoOrderLogBook(db.Model):
-    __tablename__ = 'algo_order_log_book'
-    id = db.Column(db.Integer, primary_key=True)
-    order_id = db.Column(db.String)
-    strategy_name = db.Column(db.String)
-    instrument = db.Column(db.String)
-    order_quantity = db.Column(db.Integer)
-    order_price = db.Column(db.Float)
-    order_time = db.Column(db.DateTime)
-    value_updated = db.Column(db.Boolean, default=False)
-    ibkr_status = db.Column(db.String, nullable=True)
-    ibkr_order_quantity = db.Column(db.Integer, nullable=True)
-    ibkr_avg_price = db.Column(db.Float, nullable=True)
-    ibkr_exec_id = db.Column(db.String,  nullable=True)
-    ibkr_order_time = db.Column(db.String,  nullable=True)
 
 
 # 📊 Enhanced Abstract Table for 5s Real-Time Bars
@@ -506,3 +491,144 @@ class PriceModificationLog(db.Model):
     last_price = Column(String, nullable=False) 
     modification_time_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
     new_update_price = Column(String, nullable=False) 
+
+
+#-----------------------------ALGO PART
+
+
+class AlgoSignalStatus(db.Model):
+    __tablename__ = 'algo_signal_status'
+    
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    strategy_name = Column(String, nullable=False, unique=True)   # one row per strategy
+    direction = Column(String, nullable=False)                   # "BUY" / "SELL"
+    entry_time_utc = Column(DateTime(timezone=True), nullable=True, index=True)
+    entry_price = Column(String(50), nullable=True)  
+
+    __table_args__ = (
+        UniqueConstraint("strategy_name", name="uq_algo_signal_strategy"),
+    )
+
+
+class ZN_Momentum_Algo_Signal_Log(db.Model):
+    __tablename__ = 'algo_zn_momentum_5_signal'
+
+    id = Column(Integer, primary_key=True)
+    utc_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
+    ist_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
+    open_price = Column(Float, nullable=False)
+    high_price = Column(Float, nullable=False)
+    low_price = Column(Float, nullable=False)
+    close_price = Column(Float, nullable=False)
+    close_prev_5_bar = Column(Float, nullable=False)
+    close_lessthan_prev_5_bar = Column(Boolean, nullable=False)
+    below_count = Column(Integer, nullable=False)
+    prev_high = Column(Float, nullable=False)
+    close_greaterthan_prev_high = Column(Boolean, nullable=False)
+    signal = Column(String, nullable=False)
+    position_value = Column(Integer, nullable=False, default=0)
+    entry_time_utc = Column(DateTime(timezone=True), nullable=True)
+    entry_price = Column(Float, nullable=True)
+    
+
+
+class ZN_Chop_30_Algo_Signal_Log(db.Model):
+    __tablename__ = 'algo_zn_chop_30_signal'
+
+    id = Column(Integer, primary_key=True)
+    utc_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
+    ist_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
+    open_price = Column(Float, nullable=False)
+    high_price = Column(Float, nullable=False)
+    low_price = Column(Float, nullable=False)
+    close_price = Column(Float, nullable=False)
+    h1 = Column(Float, nullable=False)
+    l1 = Column(Float, nullable=False)
+    difference = Column(Float, nullable=False)
+    span = Column(Float, nullable=False)
+    ema34 = Column(Float, nullable=False)
+    ema34_prev = Column(Float, nullable=False)
+    hlc3 = Column(Float, nullable=False)
+    emaAngle = Column(Float, nullable=False)
+    countR = Column(Float, nullable=False)
+    countG = Column(Float, nullable=False)
+    bull_breakout = Column(Boolean, nullable=False)
+    bear_breakout = Column(Boolean, nullable=False)
+    atr = Column(Float, nullable=False)
+    atr_profit_target = Column(Float, nullable=False)
+    atr_loss_target = Column(Float, nullable=False)
+    signal = Column(String, nullable=False)
+    position_value = Column(Integer, nullable=False, default=0)
+    entry_time_utc = Column(DateTime(timezone=True), nullable=True)
+    entry_price = Column(Float, nullable=True)
+
+
+
+class ZN_Volume_Spike_60_Algo_Signal_log(db.Model):
+    __tablename__ = "algo_zn_volume_spike_60_signal"
+
+    id = Column(Integer, primary_key=True)
+    utc_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
+    ist_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
+
+    open_price = Column(Float, nullable=False)
+    high_price = Column(Float, nullable=False)
+    low_price = Column(Float, nullable=False)
+    close_price = Column(Float, nullable=False)
+
+    volume_MA = Column(Float, nullable=False)
+    spike = Column(Boolean, nullable=False)
+
+    reversalLong = Column(Boolean, nullable=False)
+    reversalShort = Column(Boolean, nullable=False)
+
+    inTime = Column(Boolean, nullable=False)
+
+    atr = Column(Float, nullable=True)
+    atr_profit_target = Column(Float, nullable=True)
+    atr_loss_target = Column(Float, nullable=True)
+
+    bull_breakout = Column(Boolean, nullable=False)
+    bear_breakout = Column(Boolean, nullable=False)
+
+    signal = Column(String, nullable=True)
+    position_value = Column(Integer, nullable=False, default=0)
+    entry_time_utc = Column(DateTime(timezone=True), nullable=True)
+    entry_price = Column(Float, nullable=True)
+
+
+
+class ZN_Trend_60_Algo_Signal_log(db.Model):
+    __tablename__ = "algo_zn_trend_60_signal"
+
+    id = Column(Integer, primary_key=True)
+    utc_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
+    ist_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
+
+    open_price = Column(Float, nullable=False)
+    high_price = Column(Float, nullable=False)
+    low_price = Column(Float, nullable=False)
+    close_price = Column(Float, nullable=False)
+    previous_close = Column(Float, nullable=False)
+
+    upCount = Column(Float, nullable=False)
+    downCount = Column(Float, nullable=False)
+    upProb = Column(Float, nullable=False)
+    downProb = Column(Float, nullable=False)
+
+    upScenario = Column(Boolean, nullable=False)
+    downScenario = Column(Boolean, nullable=False)
+    inTime = Column(Boolean, nullable=False)
+
+    atr = Column(Float, nullable=True)
+    atr_profit_target = Column(Float, nullable=True)
+    atr_loss_target = Column(Float, nullable=True)
+
+    bull_breakout = Column(Boolean, nullable=False)
+    bear_breakout = Column(Boolean, nullable=False)
+
+    signal = Column(String, nullable=True)
+
+    position_value = Column(Integer, nullable=False, default=0)
+    entry_time_utc = Column(DateTime(timezone=True), nullable=True)
+    entry_price = Column(Float, nullable=True)

@@ -98,7 +98,27 @@
         </table>
     </div>
 
-    
+
+
+<div class="mt-5">
+    <h4>Algo Signal Status</h4>
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>S No</th>
+                <th>Strategy</th>
+                <th>Direction</th>
+                <th>Entry Time IST</th>
+                <th>Entry Price</th>
+            </tr>
+        </thead>
+        <tbody id="algo-signal-body">
+            <!-- Rows will be dynamically inserted here -->
+        </tbody>
+    </table>
+</div>
+
+
 
     <!-- JavaScript for handling stop strategy actions -->
     <script>
@@ -372,6 +392,38 @@
                 reorderStrategies();
             }
         });
+
+
+        function fetchAlgoStatus() {
+            $.getJSON("/get-algo-signal-status", function(data) {
+                let tbody = $("#algo-signal-body");
+                tbody.empty(); // Clear previous rows
+                data.forEach(row => {
+                    tbody.append(`
+                        <tr>
+                            <td>${row.sno}</td>
+                            <td>${row.strategy}</td>
+                            <td>${row.direction}</td>
+                            <td>${row.entry_time}</td>
+                            <td>${row.entry_price}</td>
+                        </tr>
+                    `);
+                });
+            });
+        }
+
+        // Fetch every 1 second
+        setInterval(fetchAlgoStatus, 5000);
+
+        // Initial fetch
+        fetchAlgoStatus();
+
+
+
+
+
+
+
     </script>
 
      <!-- Footer -->

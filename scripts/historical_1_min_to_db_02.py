@@ -12,7 +12,7 @@ from ibapi.client import EClient
 from ibapi.wrapper import EWrapper
 from ibapi.contract import Contract
 from ibapi.utils import iswrapper
-
+main_app
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 from main_app.models.database_table_models import (
     MarketDataZB1m, MarketDataZN1m, MarketDataZF1m, MarketDataZT1m
