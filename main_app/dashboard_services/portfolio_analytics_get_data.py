@@ -11,13 +11,33 @@ from main_app.models.database_table_models import *
 
 
 
+
+
 engine, Session = get_engine_and_session()
-def fetch_summary_from_db():
+def fetch_summary_from_db(selected_filter):
     session = Session()
     summary = {}
     percent_summary = {}
+    
+    if selected_filter == 'All':
+        table_name = PortFolio_analytics_pnl
+    elif selected_filter == 'ZN_Volume_Spike_60':
+        table_name = PortfolioAnalyticsZNVolumeSpike
+
+    elif selected_filter == 'ZN_Trend_60':
+        table_name = PortfolioAnalyticsZNTrend60
+
+    elif selected_filter == 'ZN_Chop_30':
+        table_name = PortfolioAnalyticsZNChop30
+
+    elif selected_filter == 'ZN_Momentum_5':
+        table_name = PortfolioAnalyticsZNMomentum
+
+    elif selected_filter == 'Macro':
+        table_name = PortfolioAnalyticsMacro
+
     try:
-        results = session.query(PortFolio_analytics_pnl).all()
+        results = session.query(table_name).all()
         for row in results:
             try:
                 # Convert date object to string in 'YYYY-MM-DD' format
@@ -41,10 +61,22 @@ def fetch_summary_from_db():
 
 
 
-def fetch_data_frequency_wise(frequency, start_date=None, end_date=None, quarter=None):
+def fetch_data_frequency_wise(frequency, start_date=None, end_date=None, quarter=None , selected_filter='All'):
     session = Session()
     today = datetime.today().date()
-
+    if selected_filter == 'All':
+        table_name = PortFolio_analytics_pnl.__tablename__
+    elif selected_filter == 'ZN_Volume_Spike_60':
+        table_name = PortfolioAnalyticsZNVolumeSpike.__tablename__
+    elif selected_filter == 'ZN_Trend_60':
+        table_name = PortfolioAnalyticsZNTrend60.__tablename__
+    elif selected_filter == 'ZN_Chop_30':
+        table_name = PortfolioAnalyticsZNChop30.__tablename__
+    elif selected_filter == 'ZN_Momentum_5':
+        table_name = PortfolioAnalyticsZNMomentum.__tablename__
+    elif selected_filter == 'Macro':
+        table_name = PortfolioAnalyticsMacro.__tablename__
+    
     if frequency == "mtd":
         start_date = today.replace(day=1)
         end_date = today
@@ -83,10 +115,13 @@ def fetch_data_frequency_wise(frequency, start_date=None, end_date=None, quarter
     else:
         raise ValueError("Invalid frequency")
 
-    query = text("""
-        SELECT * FROM "PortFolio_analytics_pnl"
+    query = text(f"""
+        SELECT * FROM "{table_name}"
         WHERE date_utc BETWEEN :start AND :end
     """)
+
+    
+    
     result = session.execute(query, {"start": start_date, "end": end_date})
     rows = result.fetchall()
     session.close()
@@ -162,14 +197,25 @@ def calculate_pnl_metrics(row_data):
     }
 
 
-def fetch_monthly_data(year, month):
- 
-    session = Session()
+def fetch_monthly_data(year, month, selected_filter):
+    if selected_filter == 'All':
+        table_name = PortFolio_analytics_pnl.__tablename__
+    elif selected_filter == 'ZN_Volume_Spike_60':
+        table_name = PortfolioAnalyticsZNVolumeSpike.__tablename__
+    elif selected_filter == 'ZN_Trend_60':
+        table_name = PortfolioAnalyticsZNTrend60.__tablename__
+    elif selected_filter == 'ZN_Chop_30':
+        table_name = PortfolioAnalyticsZNChop30.__tablename__
+    elif selected_filter == 'ZN_Momentum_5':
+        table_name = PortfolioAnalyticsZNMomentum.__tablename__
+    elif selected_filter == 'Macro':
+        table_name = PortfolioAnalyticsMacro.__tablename__
 
+    session = Session()
     year_month = f"{year}-{month:02d}"
 
-    query = text("""
-        SELECT * FROM "PortFolio_analytics_pnl"
+    query = text(f"""
+        SELECT * FROM "{table_name}"
         WHERE TO_CHAR(date_utc, 'YYYY-MM') = :year_month
     """)
 
@@ -177,3 +223,4 @@ def fetch_monthly_data(year, month):
     session.close()
 
     return result
+

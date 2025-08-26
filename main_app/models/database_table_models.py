@@ -632,3 +632,58 @@ class ZN_Trend_60_Algo_Signal_log(db.Model):
     position_value = Column(Integer, nullable=False, default=0)
     entry_time_utc = Column(DateTime(timezone=True), nullable=True)
     entry_price = Column(Float, nullable=True)
+
+
+class OpenPositionDetails(db.Model):
+    __tablename__ = "open_position_details"
+
+    id = Column(Integer, primary_key=True)
+    symbol = db.Column(db.String(100), nullable=False)
+    action = db.Column(db.String(100), nullable=True)
+    ordertype = db.Column(db.String(100), nullable=False)
+    qty = db.Column(db.Numeric, nullable=True)
+    executed_price =db.Column(db.Numeric, nullable=True) 
+    order_ref = Column(String, nullable=False)
+    executed_order_time = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    commission = db.Column(db.Numeric, nullable=True) 
+
+
+
+
+class PortfolioAnalyticsBase(db.Model):
+    __abstract__ = True  # tells SQLAlchemy not to create a table for this class
+
+    id = db.Column(db.Integer, primary_key=True)
+    date_utc = db.Column(db.Date, nullable=False , unique=True)
+    daily_pnl = db.Column(db.Numeric, nullable=False)
+    commissions = db.Column(db.Numeric, nullable=True)
+    interest_accrued = db.Column(db.Numeric, nullable=True)
+    other_fees_data_charge = db.Column(db.Numeric, nullable=True)
+    net_pnl = db.Column(db.Numeric, nullable=True)
+    starting_cash = db.Column(db.Numeric, nullable=True)
+
+   
+
+
+# Subclasses (only need to specify table name if you want custom names)
+class PortfolioAnalyticsZNVolumeSpike(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_ZN_Volume_Spike_60'
+
+
+class PortfolioAnalyticsZNMomentum(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_ZN_Momentum_5'
+
+
+class PortfolioAnalyticsMacro(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_macro'
+
+
+class PortfolioAnalyticsZNTrend60(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_ZN_Trend_60'
+
+
+class PortfolioAnalyticsZNChop30(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_ZN_Chop_30'
+
+
+

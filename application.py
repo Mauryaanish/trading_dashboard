@@ -1436,7 +1436,7 @@ def index_new():
     # year = None
     # month = None
     selected_filter = request.args.get("algo_filter", "All")
-    print('selected filter-----------' , selected_filter)
+   
     year = request.args.get('year', type=int)
     month = request.args.get('month', type=int)
     today = datetime.today()
@@ -1461,7 +1461,7 @@ def index_new():
                 week_dates.append(datetime(year, month, day))
         calendar_matrix.append(week_dates)
 
-    summary,percent_summary = fetch_summary_from_db()
+    summary,percent_summary = fetch_summary_from_db(selected_filter = selected_filter)
     
 
     # Previous and next month
@@ -1490,7 +1490,9 @@ def index_new():
 
 
     ## fetch the metrix
-    row = fetch_monthly_data(year = year, month = month)
+    row = fetch_monthly_data(year = year, month = month , selected_filter = selected_filter)
+
+    
     metric = calculate_pnl_metrics(row)
     ## for filter algo name 
     algo_list_name = [v['strategy_name'] for v in STRATEGY_MAPPING.values()]
@@ -1524,9 +1526,10 @@ def set_frequency():
     start_date = data.get("start_date")
     end_date = data.get("end_date")
     quarter = data.get("quarter")
-
+    selected_filter = data.get("algo_filter", "All")
+    print('selected filter' , selected_filter)
     # ✅ Return for other frequencies (Monthly, Quarterly, Yearly)
-    rows_data =fetch_data_frequency_wise(frequency = frequency, start_date=start_date, end_date=end_date , quarter = quarter)
+    rows_data =fetch_data_frequency_wise(frequency = frequency, start_date=start_date, end_date=end_date , quarter = quarter ,selected_filter = selected_filter )
     metric = calculate_pnl_metrics(rows_data)
     return jsonify({
             "total_net_pnl" : float(metric.get("Total_net_pnl", 0)),
