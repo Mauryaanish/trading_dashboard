@@ -234,8 +234,9 @@ if __name__ == "__main__":
 
     df["executed_price"] = df["executed_price"].apply(lambda p: int(p.split("-")[0]) + float(p.split("-")[1]) / 32)
     df_filter = df[["symbol", "action", "ordertype", "quantity", "orderref", "executed_price", "executed_order_time", "commission"]]
-
+    df_filter['executed_order_time'] = pd.to_datetime(df_filter['executed_order_time'])
     open_positions_df = fetch_open_positions()
+    # open_positions_df['executed_price'] = pd.to_datetime(df_filter['df_filter'])
     df_all = pd.concat([df_filter, open_positions_df], ignore_index=True).sort_values("executed_order_time")
 
     pnl_report, open_positions_df_new = generate_pnl_report(df_all)
