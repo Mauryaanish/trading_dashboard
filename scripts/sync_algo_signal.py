@@ -4,6 +4,7 @@ import sys
 import time
 from datetime import datetime
 from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.exc import ProgrammingError  # ✅ import this
 
 # Add parent directory to sys.path so imports work
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -17,8 +18,9 @@ from main_app.models.database_table_models import (
     ZN_Trend_60_Algo_Signal_log,
 )
 from main_app.dashboard_services.db_connection import get_db_session
-
 from main_app.dashboard_services.instruement_price_converter import decimal_to_handle
+
+
 # Mapping strategy_name in config → ORM model
 MODEL_MAPPING = {
     "ZN_Momentum_5": ZN_Momentum_Algo_Signal_Log,
@@ -50,9 +52,7 @@ def upsert_signal(session, strategy_name, direction, entry_time_utc, entry_price
 
 
 def get_valid_entry(session, model_cls):
-    """
-    Fetch the most recent row that has a non-null entry_time_utc_utc and entry_price.
-    """
+    """Fetch the most recent row that has a non-null entry_time_utc and entry_price."""
     return (
         session.query(model_cls)
         .filter(model_cls.entry_time_utc.isnot(None))
@@ -72,12 +72,18 @@ def sync_signals():
                 print(f"[{datetime.now()}] ⚠ No model mapping found for {strategy_name}")
                 continue
 
-            # Get the latest row for this strategy
-            latest_entry = (
-                session.query(model_cls)
-                .order_by(model_cls.utc_time.desc())
-                .first()
-            )
+            try:
+                # Get the latest row for this strategy
+                latest_entry = (
+                    session.query(model_cls)
+                    .order_by(model_cls.utc_time.desc())
+                    .first()
+                )
+            except ProgrammingError:
+                # Table does not exist
+                session.rollback()  # ✅ rollback the failed transaction
+                print(f"[{datetime.now()}] ⏭ Skipping {strategy_name} (table missing)")
+                continue
 
             if not latest_entry:
                 continue
@@ -107,6 +113,7 @@ def sync_signals():
                 if entry_price:
                     # Convert entry_price to ticks
                     entry_price = decimal_to_handle(entry_price)
+
             # ✅ Perform UPSERT
             upsert_signal(session, strategy_name, direction, entry_time_utc, entry_price)
 
@@ -115,4 +122,4 @@ if __name__ == "__main__":
     print("🚀 Starting algo signal sync service...")
     while True:
         sync_signals()
-        time.sleep(30)  # run every 5 minutes
+        time.sleep(30)  # run every 30 seconds
