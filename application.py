@@ -991,7 +991,7 @@ def set_alert_form():
                 user_name=user_name,
                 time=None,
                 symbol=symbol,
-                expiry='202509',
+                expiry='202511',
                 condition=price_condition,
                 alert_price=price,
                 current_price=None,
