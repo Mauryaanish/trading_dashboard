@@ -149,10 +149,10 @@ class IBDailyFetcher(EWrapper, EClient):
 
 def main():
     instruments = {
-        "ZB": "202509",
-        "ZN": "202509",
-        "ZF": "202509",
-        "ZT": "202509",
+        "ZB": "202511",
+        "ZN": "202511",
+        "ZF": "202511",
+        "ZT": "202511",
     }
 
     app = IBDailyFetcher()
