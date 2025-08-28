@@ -687,3 +687,16 @@ class PortfolioAnalyticsZNChop30(PortfolioAnalyticsBase):
 
 
 
+class AlgoZnChop30EventLog(db.Model):
+    __tablename__ = "algo_zn_chop_30_event_log"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
+    log_level = Column(String(20), nullable=False)
+    message = Column(String(2000), nullable=False)
+
+class AlgoZnMomentum5EventLog(db.Model):
+    __tablename__ = "algo_zn_momentum_5_event_log"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
+    log_level = Column(String(20), nullable=False)
+    message = Column(String(2000), nullable=False)

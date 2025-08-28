@@ -35,12 +35,18 @@
         <h1>Errors for Today</h1>
         
         <!-- Buttons to switch between error sources -->
+        <!-- Dropdown to switch between error sources -->
         <div style="margin-bottom: 20px; text-align: center;">
-            <button onclick="fetchErrorData('default')">Dashboard Errors</button>
-            <button onclick="fetchErrorData('ltp')">LTP Data Errors</button>
-            <button onclick="fetchErrorData('historical')">Historical Data Errors</button>
+            <label for="error-source"><strong>Select Error Source:</strong></label>
+            <select id="error-source" onchange="fetchErrorData(this.value)">
+                <option value="default">Dashboard Errors</option>
+                <option value="ltp">LTP Data Errors</option>
+                <option value="historical">Historical Data Errors</option>
+                <option value="algo_zn_chop_30_event_log">ZN Chop Log Errors</option>
+                <option value="algo_zn_momentum_5_event_log">ZN Momnetum  Log Errors</option>
+            </select>
         </div>
-    
+
         <div class="table-container">
             <table>
                 <thead>

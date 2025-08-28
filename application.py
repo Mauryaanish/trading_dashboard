@@ -1388,13 +1388,35 @@ def error_log():
     source = request.args.get('source', 'default')
     try:
         if source == 'ltp':
-            errors = errorLogLtp.query.order_by(errorLogLtp.current_datetime.desc()).all()
+            errors = errorLogLtp.query.order_by(errorLogLtp.current_datetime.desc()).limit(200).all()
         elif source == 'historical':
-            errors = errorLogHistorical.query.order_by(errorLogHistorical.current_datetime.desc()).all()
+            errors = errorLogHistorical.query.order_by(errorLogHistorical.current_datetime.desc()).limit(200).all()
+        elif source == 'default':
+            errors = session.query(errorLog).order_by(errorLog.current_datetime.desc()).limit(200).all()
+        elif source == 'algo_zn_chop_30_event_log':
+            errors = session.query(AlgoZnChop30EventLog).order_by(AlgoZnChop30EventLog.log_time.desc()).limit(200).all()
+
+        elif source == 'algo_zn_momentum_5_event_log':
+            errors = session.query(AlgoZnMomentum5EventLog).order_by(AlgoZnMomentum5EventLog.log_time.desc()).limit(200).all()
+
+
+        # Build error data based on source
+        if source in [ 'algo_zn_chop_30_event_log' , 'algo_zn_momentum_5_event_log']:
+            error_data = [
+                {
+                    "current_datetime": (
+                        error.log_time.strftime('%Y-%m-%d %H:%M:%S')
+                        if isinstance(error.log_time, datetime)
+                        else error.log_time
+                    ),
+                    "error_code": error.log_level,
+                    "massage": error.message,
+                }
+                for error in errors
+            ]
+
         else:
-            errors = session.query(errorLog).order_by(errorLog.current_datetime.desc()).all()
-        
-        error_data = [
+            error_data = [
                 {
                     "current_datetime": (
                         error.current_datetime.strftime('%Y-%m-%d %H:%M:%S')
@@ -1404,19 +1426,20 @@ def error_log():
                     "error_code": error.error_code,
                     "massage": error.massage,
                 }
-            for error in errors
-        ]
+                for error in errors
+            ]
 
         # Return JSON if this is an AJAX request
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return jsonify(error_data)
+
     except Exception as e:
         session.rollback()
         return jsonify({"error": str(e)}), 500
     finally:
         session.close()
-    
     return render_template('errorlog.html', today_errors=error_data)
+
 
 
 

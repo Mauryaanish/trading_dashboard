@@ -1197,7 +1197,6 @@ class IBApp(EWrapper, EClient):
             contract.lastTradeDateOrContractMonth = contract_info['lastTradeDateOrContractMonth']
             
             self.reqMktDepth(req_ids[i], contract, 10, False, [])
-            
 
     def continuous_requests(self):
         print("Running inside continuous requests")
