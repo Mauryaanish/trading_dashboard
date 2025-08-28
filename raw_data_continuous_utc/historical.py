@@ -205,7 +205,7 @@ if __name__ == "__main__":
         mycontract.secType = "FUT"
         mycontract.exchange = "CBOT"
         mycontract.currency = "USD"
-        mycontract.lastTradeDateOrContractMonth = "202511"
+        mycontract.lastTradeDateOrContractMonth = "202512"
 
         print(f"📥 Requesting historical data with end_time='{end_time_str}' and duration='{duration_str}'")
         # app.reqHistoricalData(app.nextId(), mycontract, end_time_str, duration_str, "1 day", "TRADES", 0, 1, False, []) # for 1 day and rth false

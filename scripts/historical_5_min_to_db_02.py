@@ -56,7 +56,7 @@ class IBHistoricalApp(EWrapper, EClient):
         c.secType = "FUT"
         c.exchange = "CBOT"
         c.currency = "USD"
-        c.lastTradeDateOrContractMonth = "202511"
+        c.lastTradeDateOrContractMonth = "202512"
         return c
     
     def error(self, reqId, errorCode, errorString, advancedOrderRejectJson=''):
@@ -251,10 +251,10 @@ def start_thread(symbol, expiry):
 
 def main():
     instruments = {
-        "ZB": "202511",
-        "ZN": "202511",
-        "ZF": "202511",
-        "ZT": "202511",
+        "ZB": "202512",
+        "ZN": "202512",
+        "ZF": "202512",
+        "ZT": "202512",
     }
 
     threads = []
