@@ -95,7 +95,7 @@ class TestApp(EClient, EWrapper):
         volume = bar.volume
 
         # File path to the CSV file
-        file_path = os.path.join(script_dir, "historical_data_zt.csv")
+        file_path = os.path.join(script_dir, "historical_data_zn.csv")
         print("file_path is ",file_path)
         # file_path = '/home/eanand/ean/fi_trading/ZN_Momentum_5/historical_data.csv' # for local
         # file_path = '/home/ubuntu/ZN_Momentum_5/historical_data.csv' # for live
@@ -141,7 +141,7 @@ class TestApp(EClient, EWrapper):
 
 
 def get_last_datetime_from_csv():
-    file_path = os.path.join(script_dir, "historical_data_zt.csv")
+    file_path = os.path.join(script_dir, "historical_data_zn.csv")
     if not os.path.exists(file_path):
         return None
     with open(file_path, 'r') as f:
@@ -196,20 +196,20 @@ if __name__ == "__main__":
 
 
         else:
-            duration_str = "10 D"
+            duration_str = "3 M"
             end_time_str = ""
 
         # Create contract
         mycontract = Contract()
-        mycontract.symbol = "ZT"
+        mycontract.symbol = "ZN"
         mycontract.secType = "FUT"
         mycontract.exchange = "CBOT"
         mycontract.currency = "USD"
-        mycontract.lastTradeDateOrContractMonth = "202512"
+        mycontract.lastTradeDateOrContractMonth = "202509"
 
         print(f"📥 Requesting historical data with end_time='{end_time_str}' and duration='{duration_str}'")
         # app.reqHistoricalData(app.nextId(), mycontract, end_time_str, duration_str, "1 day", "TRADES", 0, 1, False, []) # for 1 day and rth false
-        app.reqHistoricalData(app.nextId(), mycontract, end_time_str, duration_str, "1 min", "TRADES", 0, 1, False, []) # for 1 day and rth false
+        app.reqHistoricalData(app.nextId(), mycontract, end_time_str, duration_str, "1 hour", "TRADES", 0, 1, False, []) # for 1 day and rth false
 
         time.sleep(2)
         break
