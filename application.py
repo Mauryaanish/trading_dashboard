@@ -873,21 +873,29 @@ def activity_orders():
 @app.route('/update_limit_price', methods=['POST'])
 def update_limit_price():
     data = request.get_json()
-
-    #print('data ----------------' , data)
     order_id = data.get('orderId')
     new_limit_price = data.get('newLimitPrice')
     symbol = data.get('symbol')
     qty = data.get('qty')
     order_ref = data.get('orderRef')
     action = data.get('action')
+
+    # Mapping between order_ref and modify_order service port
+    service_ports = {
+        "ZN_Momentum_5": 5055,
+        "ZN_Chop_30": 5056,
+        "ZN_Trend_60": 5057,
+        "ZN_Volume_Spike_60": 5058
+    }
+
     if order_ref != "Macro_Order":
-        print("It is not macro order")
         db_session = Session()
         order = db_session.query(orderDetails).filter_by(order_id=order_id).first()
-        if order_ref == "ZN_Momentum_5":
-            print("Order ref is from ZN_Momentum now proceeding to ZN Momentum 5", order_id)
-            # Just update the order similar to previous one and then call below one to update in db
+
+        if order_ref in service_ports:
+            port = service_ports[order_ref]
+            modify_order_url = f"http://localhost:{port}/modify_order"
+
             payload = {
                 "orderId": order_id,
                 "newLimitPrice": new_limit_price,
@@ -897,15 +905,11 @@ def update_limit_price():
                 "action": action
             }
 
-            # URL of the endpoint you want to POST to
-            modify_order_url = "http://localhost:5055/modify_order"
             try:
-                # Sending a POST request to the modify order endpoint
                 response = requests.post(modify_order_url, json=payload)
-            # Check if the request was successful
+
                 if response.status_code == 200:
                     print(f"Order modification sent successfully: {response.json()}")
-                    # Update the order in DB if needed
                     if order:
                         order.limitprice = new_limit_price
                         db_session.commit()
@@ -913,57 +917,36 @@ def update_limit_price():
                 else:
                     print(f"Failed to modify order. Response: {response.status_code} - {response.text}")
                     return jsonify({'success': False, 'message': 'Failed to modify order'})
-                
-            except requests.exceptions.RequestException as e:
-                print(f"Error while sending request: {e}")
-                return jsonify({'success': False, 'message': 'Error while sending request'})
-        
-        elif order_ref == "ZN_Chop_30":
-            print("Order ref is from ZN_Chop_30", order_id)
-            # Just update the order similar to previous one and then call below one to update in db
-            payload = {
-                "orderId": order_id,
-                "newLimitPrice": new_limit_price,
-                "symbol": symbol,
-                "qty": qty,
-                "orderRef": order_ref,
-                "action": action
-            }
 
-            # URL of the endpoint you want to POST to
-            modify_order_url = "http://localhost:5056/modify_order"
-            try:
-                # Sending a POST request to the modify order endpoint
-                response = requests.post(modify_order_url, json=payload)
-            # Check if the request was successful
-                if response.status_code == 200:
-                    print(f"Order modification sent successfully: {response.json()}")
-                    # Update the order in DB if needed
-                    if order:
-                        order.limitprice = new_limit_price
-                        db_session.commit()
-                    return jsonify({'success': True})
-                else:
-                    print(f"Failed to modify order. Response: {response.status_code} - {response.text}")
-                    return jsonify({'success': False, 'message': 'Failed to modify order'})
-                
             except requests.exceptions.RequestException as e:
                 print(f"Error while sending request: {e}")
                 return jsonify({'success': False, 'message': 'Error while sending request'})
 
+        else:
+            return jsonify({'success': False, 'message': 'Invalid orderRef'})
     
     else:
+        # Handle Macro Orders
         try:
-            user_name = current_user.username 
-            #print(f'Order id : {order_id} | new_limit_price : {new_limit_price} | symbol : {symbol} | qty : {qty} | action : {action} order_ref : {order_ref}')
-            ib_app.order_modify(order_id = order_id ,symbol=symbol, action =action,qty = qty, new_price = new_limit_price, orderref = order_ref ,session = session , user_name =user_name )
+            user_name = current_user.username
+            ib_app.order_modify(
+                order_id=order_id,
+                symbol=symbol,
+                action=action,
+                qty=qty,
+                new_price=new_limit_price,
+                orderref=order_ref,
+                session=session,
+                user_name=user_name
+            )
             print("Order ref is from Macro now proceeding to Macro")
-            #action = data.get('action')
             return jsonify({'success': True})
         except Exception as e:
             print(f"Error updating limit price: {e}")
             return jsonify({'success': False})
-       
+
+
+
 #  or Alert Funcation
 @app.route('/set_alert_form', methods=['GET', 'POST'])
 def set_alert_form():
@@ -1100,184 +1083,65 @@ def run_ib_api():
 
     ib_app.continuous_requests()  # Request market data
     
-
-
-## cancel open order route 
+# Cancel order request
 @app.route('/cancel_order', methods=['POST'])
 def cancel_order_endpoint():
-    
     data = request.get_json()
-    order_id = data.get('orderId')
-    order_id = int(order_id)
+    order_id = int(data.get('orderId'))
     order_ref = data.get('order_ref')
-    print('orderref : ------------------ ' , order_ref)
-    if order_id:
-        
-        
-        if order_ref == 'ZN_Momentum_5':
-            db_session = Session()
-            completed_data_id = db_session.query(orderDetails).filter_by(order_id=order_id).first()
-            print("####################3",completed_data_id)
-            
-            print("ALgo Order Cancel order id is :",order_id)
-           
-            # Prepare the payload to send to the cancel order endpoint
-            payload = {
-                "orderId": order_id,
-            }
+    print('orderref : ------------------', order_ref)
 
-            # URL of the cancel order endpoint you want to POST to
-            cancel_order_url = "http://localhost:5055/cancel_order"
-            
-            try:
-                # Sending a POST request to the cancel order endpoint
-                response = requests.post(cancel_order_url, json=payload)
+    if not order_id:
+        return jsonify({'success': False, 'message': 'Invalid order ID'})
 
-                # Check if the request was successful
-                if response.status_code == 200:
-                    print(f"Order cancellation sent successfully: {response.json()}")
-                    "Add here update in db"
-                    time.sleep(6)
+    # Mapping order_ref to ports
+    service_ports = {
+        'ZN_Momentum_5': 5055,
+        'ZN_Chop_30': 5056,
+        'ZN_Trend_60': 5057,
+        'ZN_Volume_Spike_60': 5058
+    }
+
+    db_session = Session()
+    completed_data_id = db_session.query(orderDetails).filter_by(order_id=order_id).first()
+
+    # If strategy is in mapping → send cancel request to respective service
+    if order_ref in service_ports:
+        port = service_ports[order_ref]
+        cancel_order_url = f"http://localhost:{port}/cancel_order"
+        payload = {"orderId": order_id}
+
+        try:
+            response = requests.post(cancel_order_url, json=payload)
+
+            if response.status_code == 200:
+                print(f"Order cancellation sent successfully: {response.json()}")
+                time.sleep(6)  # give service time to update
+                if completed_data_id:
                     completed_data_id.executed_order_status = 'Cancelled Order'
-                    
                     db_session.commit()
-
                     print("updated in db")
-                    return "Cancel Order Complete "
-                else:
-                    print(f"Failed to cancel order. Response: {response.status_code} - {response.text}")
-                    return jsonify({'success': False, 'message': 'Failed to cancel order'})
-            except requests.exceptions.RequestException as e:
-                print(f"Error while sending request: {e}")
-                return jsonify({'success': False, 'message': 'Error while sending request'})
-        
-        elif order_ref == 'ZN_Chop_30':
-            db_session = Session()
-            completed_data_id = db_session.query(orderDetails).filter_by(order_id=order_id).first()
-            print("####################3",completed_data_id)
-            
-            print("ALgo Order Cancel order id is :",order_id)
-           
-            # Prepare the payload to send to the cancel order endpoint
-            payload = {
-                "orderId": order_id,
-            }
+                return "Cancel Order Complete"
+            else:
+                print(f"Failed to cancel order. Response: {response.status_code} - {response.text}")
+                return jsonify({'success': False, 'message': 'Failed to cancel order'})
 
-            # URL of the cancel order endpoint you want to POST to
-            cancel_order_url = "http://localhost:5056/cancel_order"
-            
-            try:
-                # Sending a POST request to the cancel order endpoint
-                response = requests.post(cancel_order_url, json=payload)
+        except requests.exceptions.RequestException as e:
+            print(f"Error while sending request: {e}")
+            return jsonify({'success': False, 'message': 'Error while sending request'})
 
-                # Check if the request was successful
-                if response.status_code == 200:
-                    print(f"Order cancellation sent successfully: {response.json()}")
-                    "Add here update in db"
-                    time.sleep(6)
-                    completed_data_id.executed_order_status = 'Cancelled Order'
-                    
-                    db_session.commit()
-
-                    print("updated in db")
-                    return "Cancel Order Complete "
-                else:
-                    print(f"Failed to cancel order. Response: {response.status_code} - {response.text}")
-                    return jsonify({'success': False, 'message': 'Failed to cancel order'})
-            except requests.exceptions.RequestException as e:
-                print(f"Error while sending request: {e}")
-                return jsonify({'success': False, 'message': 'Error while sending request'})
-
-
-
-        elif order_ref == 'ZN_Trend_60':
-            db_session = Session()
-            completed_data_id = db_session.query(orderDetails).filter_by(order_id=order_id).first()
-            print("####################3",completed_data_id)
-            
-            print("ALgo Order Cancel order id is :",order_id)
-           
-            # Prepare the payload to send to the cancel order endpoint
-            payload = {
-                "orderId": order_id,
-            }
-
-            # URL of the cancel order endpoint you want to POST to
-            cancel_order_url = "http://localhost:5057/cancel_order"
-            
-            try:
-                # Sending a POST request to the cancel order endpoint
-                response = requests.post(cancel_order_url, json=payload)
-
-                # Check if the request was successful
-                if response.status_code == 200:
-                    print(f"Order cancellation sent successfully: {response.json()}")
-                    "Add here update in db"
-                    time.sleep(6)
-                    completed_data_id.executed_order_status = 'Cancelled Order'
-                    
-                    db_session.commit()
-
-                    print("updated in db")
-                    return "Cancel Order Complete "
-                else:
-                    print(f"Failed to cancel order. Response: {response.status_code} - {response.text}")
-                    return jsonify({'success': False, 'message': 'Failed to cancel order'})
-            except requests.exceptions.RequestException as e:
-                print(f"Error while sending request: {e}")
-                return jsonify({'success': False, 'message': 'Error while sending request'})
-
-
-
-        elif order_ref == 'ZN_Volume_Spike_60':
-            db_session = Session()
-            completed_data_id = db_session.query(orderDetails).filter_by(order_id=order_id).first()
-            print("####################3",completed_data_id)
-            
-            print("ALgo Order Cancel order id is :",order_id)
-           
-            # Prepare the payload to send to the cancel order endpoint
-            payload = {
-                "orderId": order_id,
-            }
-
-            # URL of the cancel order endpoint you want to POST to
-            cancel_order_url = "http://localhost:5058/cancel_order"
-            
-            try:
-                # Sending a POST request to the cancel order endpoint
-                response = requests.post(cancel_order_url, json=payload)
-
-                # Check if the request was successful
-                if response.status_code == 200:
-                    print(f"Order cancellation sent successfully: {response.json()}")
-                    "Add here update in db"
-                    time.sleep(6)
-                    completed_data_id.executed_order_status = 'Cancelled Order'
-                    
-                    db_session.commit()
-
-                    print("updated in db")
-                    return "Cancel Order Complete "
-                else:
-                    print(f"Failed to cancel order. Response: {response.status_code} - {response.text}")
-                    return jsonify({'success': False, 'message': 'Failed to cancel order'})
-            except requests.exceptions.RequestException as e:
-                print(f"Error while sending request: {e}")
-                return jsonify({'success': False, 'message': 'Error while sending request'})
-
-
-
-        else:
+    else:
+        # Handle Macro/Other orders → directly cancel via IB API
+        try:
             print(f"Cancel order request for order id: {order_id}")
-            # Directly call the original cancelOrder method if not from ZN_Momentum_5
-            success = ib_app.cancelOrder(order_id)
-            return "Cancel Order Complete "
-
-
-
-
-    return jsonify({'success': False, 'message': 'Invalid order ID'})
+            ib_app.cancelOrder(order_id)
+            if completed_data_id:
+                completed_data_id.executed_order_status = 'Cancelled Order'
+                db_session.commit()
+            return "Cancel Order Complete"
+        except Exception as e:
+            print(f"Error cancelling order via IB: {e}")
+            return jsonify({'success': False, 'message': 'Error cancelling order'})
 
 
 
