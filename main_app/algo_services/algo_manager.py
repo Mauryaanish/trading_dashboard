@@ -172,7 +172,6 @@ class AlgoManager:
 
 
     @staticmethod
-
     def run_algo(strategy_id, quantity, long_slippage, short_slippage):
         """Runs the specific algo in a separate process and fetches its PID from runner.pid."""
         strategy_info = STRATEGY_MAPPING.get(str(strategy_id))
@@ -196,11 +195,8 @@ class AlgoManager:
         command = [str(file_path), str(quantity), str(long_slippage), str(short_slippage), ]
         print("Executing command:", " ".join(command))
 
-        # For manual start
-        user_id = getattr(current_user, "id", 0)
-        username = getattr(current_user, "username", "System")
-        AlgoManager.log_strategy_action(user_id, username, strategy_id, strategy_name, "start")
-        
+
+
         try:
             process = subprocess.Popen(command)
             time.sleep(5)
@@ -209,6 +205,11 @@ class AlgoManager:
                 with open(runner_pid_file, "r") as f:
                     pid = f.read().strip()
                     print("Fetched PID from runner.pid:", pid)
+                    if pid:
+                                # For manual start
+                                user_id = getattr(current_user, "id", 0)
+                                username = getattr(current_user, "username", "System")
+                                AlgoManager.log_strategy_action(user_id, username, strategy_id, strategy_name, "start")
                     return int(pid) if pid else None
             else:
                 print("Error: runner.pid file not found")
