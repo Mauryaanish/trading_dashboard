@@ -196,6 +196,11 @@ class AlgoManager:
         command = [str(file_path), str(quantity), str(long_slippage), str(short_slippage), ]
         print("Executing command:", " ".join(command))
 
+        # For manual start
+        user_id = getattr(current_user, "id", 0)
+        username = getattr(current_user, "username", "System")
+        AlgoManager.log_strategy_action(user_id, username, strategy_id, strategy_name, "start")
+        
         try:
             process = subprocess.Popen(command)
             time.sleep(5)
@@ -213,10 +218,7 @@ class AlgoManager:
             app.logger.error(f"Error running strategy: {e}")
             return None
         
-        # For manual start
-        user_id = getattr(current_user, "id", 0)
-        username = getattr(current_user, "username", "System")
-        AlgoManager.log_strategy_action(user_id, username, strategy_id, strategy_name, "start")
+
 
 
     
