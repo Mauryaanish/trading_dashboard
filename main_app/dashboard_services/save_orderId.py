@@ -1,31 +1,30 @@
+# /home/eanand/ean/fi_trading/fi_trading_dashboard/main_app/dashboard_services/save_orderId.py
 import os
-from sqlalchemy.exc import SQLAlchemyError
-from main_app.models.database_table_models import *
-from main_app.dashboard_services.instruement_price_converter import *
 import time
-def get_next_order_id():
-    from application import app
-    client_id = int(os.getenv('client_id'))  # Fetch client_id from env variable
-    try:
-        with app.app_context():  # Create an application context
-            # Query to find the client's order_id
-            order_entry = OrderId.query.filter_by(client_id=client_id).first()
-            if order_entry:
-                # Increment the order_id
-                new_order_id = order_entry.order_id + 1
-                order_entry.order_id = new_order_id  # Update in DB
-            else:
-                # If no entry exists, create a new one starting from 1
-                new_order_id = 1
-                order_entry = OrderId(client_id=client_id, order_id=new_order_id)
-                db.session.add(order_entry)
+from main_app.dashboard_services.redis_client import redis_client
 
-            # Commit the change to the database
-            db.session.commit()
-            order_id_str =  str(client_id) + str(new_order_id) 
-            new_order_id = int(order_id_str)
-    except SQLAlchemyError as e:
-        current_datetime = import_dubai_time()
-        print(f'{current_datetime} | Error get next order id : {e}')
-        db.session.rollback()
-    return new_order_id
+def get_next_order_id() -> int:
+    """
+    Fetch the next order ID for the client using Redis atomic increment.
+    Client ID is read from environment variable.
+    Measures and prints total time taken.
+    """
+    start_time = time.time()  # Start timer
+
+    client_id = int(os.getenv("client_id", 15))  # default to 15 if not set
+    redis_key = f"order_id:{client_id}"
+
+    # Atomic increment in Redis (safe for multiple concurrent algos)
+    next_id = redis_client.incr(redis_key)
+
+    # Combine with client ID if needed
+    order_id_str = f"{client_id}{next_id}"
+
+    end_time = time.time()  # End timer
+    total_time_ms = (end_time - start_time) * 1000  # convert to milliseconds
+
+    # Debug print
+    print(f"client_id: {client_id}, next_id: {next_id}, order_id: {order_id_str}")
+    print(f"get_next_order_id completed in {total_time_ms:.3f} ms")
+
+    return int(order_id_str)
