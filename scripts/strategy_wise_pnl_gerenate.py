@@ -429,10 +429,10 @@ if __name__ == "__main__":
     # Select useful columns and force a copy to avoid SettingWithCopyWarning
     df_filter = df[["symbol", "action", "ordertype", "quantity", "orderref", "executed_price", "executed_order_time", "commission"]].copy()
     df_filter.loc[:, "executed_order_time"] = pd.to_datetime(df_filter["executed_order_time"])
-
+    print(f'filter {yesterday} data in order details : {df_filter}')
     # Load previous open positions (already normalized in fetch_open_positions)
     open_positions_df = fetch_open_positions()
-
+    print('Get open positions' , open_positions_df)
     # Align columns and combine previous open + today's trades
     if not open_positions_df.empty:
         # ensure same column order and types
@@ -447,26 +447,34 @@ if __name__ == "__main__":
     # Ensure datetime and sort
     df_all.loc[:, "executed_order_time"] = pd.to_datetime(df_all["executed_order_time"])
     df_all = df_all.sort_values("executed_order_time").reset_index(drop=True)
-
+    print('after marge trades data and all open data' , df_all)
     # 1) Detailed FIFO realized PnL and detailed open lots
     pnl_report, open_lots_df = generate_realized_pnl_fifo(df_all)
 
+    print('pnl report data' , pnl_report)
+    print('-----------------------------------------------------')
+    print('open lot data in df' , open_lots_df) 
     # 2) Aggregated net open positions per orderref+symbol (this matches your expected 4 lots @ VWAP)
     agg_open = aggregate_open_positions_net(df_all)
 
+    print('after agg open data ' , agg_open)
     # Persist aggregated open positions (overwrite)
     dump_open_positions_aggregated(agg_open)
 
     # MTM (using aggregated open)
     df_mtm, mtm_date = calculate_mtm(agg_open)
 
+    print('------------------------------------------')
+    print('MTM data frame ' , df_mtm)
+
     # Summary
     summary = generate_summary(pnl_report, df_mtm)
-
+    print('------------------------')
+    print('summary of pnl report' , summary)
     # Dump orderref PnL into appropriate tables
-    last_pnl_report_data = session.query(PortFolio_analytics_pnl).filter_by(date_utc=mtm_date).first()
+    last_pnl_report_data = session.query(PortFolio_analytics_pnl).filter_by(date_utc=yesterday).first()
     starting_cash = last_pnl_report_data.starting_cash if last_pnl_report_data else 0
 
-    dump_orderref_pnl(session, summary, mtm_date, starting_cash)
+    dump_orderref_pnl(session, summary, yesterday, starting_cash)
 
     print("[INFO] Done.")
