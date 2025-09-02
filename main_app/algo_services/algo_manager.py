@@ -113,13 +113,14 @@ class AlgoManager:
             db.session.rollback()
             app.logger.error(f"Database error when starting Algo {strategy_id}: {e}")
 
+import subprocess
+
 service_ports = {
     "ZN_Momentum_5": 5055,
     "ZN_Chop_30": 5056,
     "ZN_Trend_60": 5057,
     "ZN_Volume_Spike_60": 5058
 }
-
 
 class AlgoManager:
     @staticmethod
@@ -138,13 +139,26 @@ class AlgoManager:
                 app.logger.error(f"No service port found for strategy: {strategy_name}")
                 return False
 
+            # 🔎 Step 1: Find PID(s) running on the port
             try:
+                pid_output = subprocess.check_output(
+                    ["fuser", f"{port}/tcp"], stderr=subprocess.STDOUT
+                ).decode().strip()
 
-               # Kill process running on that port
-                os.system(f"fuser -k {port}/tcp")
-            except Exception as e:
-                app.logger.error(f"Error killing process on port {port}: {e}")
-                return False
+                if not pid_output:
+                    app.logger.info(f"No process found on port {port}")
+                    return True  # Nothing to stop
+
+                pids = pid_output.split()
+                app.logger.info(f"Found PIDs on port {port}: {pids}")
+
+                # 🔪 Step 2: Kill the processes
+                subprocess.run(["fuser", "-k", f"{port}/tcp"], check=False)
+                app.logger.info(f"Killed PIDs {pids} on port {port}")
+
+            except subprocess.CalledProcessError:
+                app.logger.info(f"No process running on port {port}")
+                return True
 
             # Log stop action
             try:
@@ -156,7 +170,6 @@ class AlgoManager:
             except Exception as e:
                 app.logger.error(f"Failed to log strategy stop action: {e}")
 
-            app.logger.info(f"Stopped strategy {strategy_name} on port {port}")
             return True
 
         except Exception as e:
