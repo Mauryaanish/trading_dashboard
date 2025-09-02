@@ -146,15 +146,15 @@ def calculate_pnl_metrics(row_data):
     wins = [p for p in pnl_list if p > 0]
     
     losses = [p for p in pnl_list if p < 0]
+
     count_non_zero = len([x for x in pnl_list if x != 0])
-    try:
-        count_non_zero = len([x for x in pnl_list if x != 0])
-    except ZeroDivisionError:
-        count_non_zero = 1
+    if count_non_zero == 0:
+        win_rate = 0
+    else:
+        win_rate = (len(wins) / count_non_zero) * 100
 
-    win_rate = (len(wins) / count_non_zero) * 100 if pnl_list else 0
 
-    
+
     highest_profit = max(pnl_list) if pnl_list else 0
     highest_loss = min(pnl_list) if pnl_list else 0
 
