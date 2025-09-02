@@ -138,8 +138,13 @@ class AlgoManager:
                 app.logger.error(f"No service port found for strategy: {strategy_name}")
                 return False
 
-            # Kill process running on that port
-            os.system(f"fuser -k {port}/tcp")
+            try:
+
+               # Kill process running on that port
+                os.system(f"fuser -k {port}/tcp")
+            except Exception as e:
+                app.logger.error(f"Error killing process on port {port}: {e}")
+                return False
 
             # Log stop action
             try:
