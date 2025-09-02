@@ -54,20 +54,19 @@ def get_next_order_id_db() -> int:
     start_time = time.perf_counter()
 
     try:
-        with app.app_context():
-            order_entry = OrderId.query.filter_by(client_id=client_id).first()
-            if order_entry:
-                new_order_id = order_entry.order_id + 1
-                order_entry.order_id = new_order_id
-            else:
-                new_order_id = 1
-                order_entry = OrderId(client_id=client_id, order_id=new_order_id)
-                db.session.add(order_entry)
+        order_entry = OrderId.query.filter_by(client_id=client_id).first()
+        if order_entry:
+            new_order_id = order_entry.order_id + 1
+            order_entry.order_id = new_order_id
+        else:
+            new_order_id = 1
+            order_entry = OrderId(client_id=client_id, order_id=new_order_id)
+            db.session.add(order_entry)
 
-            db.session.commit()
+        db.session.commit()
 
-            order_id_str = str(new_order_id)
-            new_order_id = int(order_id_str)
+        order_id_str = str(new_order_id)
+        new_order_id = int(order_id_str)
 
     except SQLAlchemyError as e:
         print(f"[ERROR] Failed to get next order id: {e}")
