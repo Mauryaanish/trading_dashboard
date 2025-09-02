@@ -44,3 +44,4 @@ Werkzeug
 wsproto
 zipp
 matplotlib
+redis
