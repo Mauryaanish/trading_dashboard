@@ -20,7 +20,12 @@ from main_app.algo_services.strategy_config import STRATEGY_MAPPING
 
 class AlgoManager:
     processes = {}
-
+    service_ports = {
+        "ZN_Momentum_5": 5055,
+        "ZN_Chop_30": 5056,
+        "ZN_Trend_60": 5057,
+        "ZN_Volume_Spike_60": 5058
+    }
     @staticmethod
     def start_algo(strategy_id, strategy_name, instrument, execution_setting, quantity, long_slippage, short_slippage, from_restart = False):
 
@@ -115,12 +120,7 @@ class AlgoManager:
 
 
 
-    service_ports = {
-        "ZN_Momentum_5": 5055,
-        "ZN_Chop_30": 5056,
-        "ZN_Trend_60": 5057,
-        "ZN_Volume_Spike_60": 5058
-    }
+
 
 
     @staticmethod
