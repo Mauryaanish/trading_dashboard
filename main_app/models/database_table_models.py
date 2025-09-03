@@ -700,3 +700,10 @@ class AlgoZnMomentum5EventLog(db.Model):
     log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
     log_level = Column(String(20), nullable=False)
     message = Column(String(2000), nullable=False)
+
+class AlgoZnVolumeSpike60EventLog(db.Model):
+    __tablename__ = "algo_zn_volume_spike_60_event_log"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
+    log_level = Column(String(20), nullable=False)
+    message = Column(String(2000), nullable=False)
