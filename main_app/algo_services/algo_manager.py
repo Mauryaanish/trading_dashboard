@@ -113,16 +113,16 @@ class AlgoManager:
             db.session.rollback()
             app.logger.error(f"Database error when starting Algo {strategy_id}: {e}")
 
-import subprocess
 
-service_ports = {
-    "ZN_Momentum_5": 5055,
-    "ZN_Chop_30": 5056,
-    "ZN_Trend_60": 5057,
-    "ZN_Volume_Spike_60": 5058
-}
 
-class AlgoManager:
+    service_ports = {
+        "ZN_Momentum_5": 5055,
+        "ZN_Chop_30": 5056,
+        "ZN_Trend_60": 5057,
+        "ZN_Volume_Spike_60": 5058
+    }
+
+
     @staticmethod
     def stop_algo(strategy_id):
         """Stops the specific algo by strategy_id."""
