@@ -118,60 +118,45 @@ class AlgoManager:
             db.session.rollback()
             app.logger.error(f"Database error when starting Algo {strategy_id}: {e}")
 
-
     @staticmethod
     def stop_algo(strategy_id):
-        """Stops the specific algo by strategy_id."""
-        try:
-            strategy_info = STRATEGY_MAPPING.get(str(strategy_id))
-            if not strategy_info:
-                app.logger.error(f"Invalid strategy ID: {strategy_id}")
-                return False
+        """Stops the specific algo by PID and removes it from DB."""
+        strategy = Strategy.query.filter_by(strategy_id=strategy_id, status=True).first()
 
-            strategy_name = strategy_info["strategy_name"]
-            # ✅ Use class name to access class variable
-            port = AlgoManager.service_ports.get(strategy_name)
-
-            if not port:
-                app.logger.error(f"No service port found for strategy: {strategy_name}")
-                return False
-
-            # 🔎 Step 1: Find PID(s) running on the port
-            try:
-                pid_output = subprocess.check_output(
-                    ["fuser", f"{port}/tcp"], stderr=subprocess.STDOUT
-                ).decode().strip()
-
-                if not pid_output:
-                    app.logger.info(f"No process found on port {port}")
-                    return True  # Nothing to stop
-
-                pids = pid_output.split()
-                app.logger.info(f"Found PIDs on port {port}: {pids}")
-
-                # 🔪 Step 2: Kill the processes
-                subprocess.run(["fuser", "-k", f"{port}/tcp"], check=False)
-                app.logger.info(f"Killed PIDs {pids} on port {port}")
-
-            except subprocess.CalledProcessError:
-                app.logger.info(f"No process running on port {port}")
-                return True
-
-            # Log stop action
-            try:
-                user_id = getattr(current_user, "id", 0)
-                username = getattr(current_user, "username", "System")
-                AlgoManager.log_strategy_action(
-                    user_id, username, strategy_id, strategy_name, "stop"
-                )
-            except Exception as e:
-                app.logger.error(f"Failed to log strategy stop action: {e}")
-
-            return True
-
-        except Exception as e:
-            app.logger.error(f"Error stopping strategy {strategy_id}: {e}")
+        if not strategy:
+            app.logger.warning(f"⚠️ Strategy {strategy_id} not found or not running.")
             return False
+
+        pid = strategy.pid
+        if pid:
+            try:
+                os.kill(pid, signal.SIGTERM)
+                app.logger.info(f"🛑 Killed process {pid} for strategy {strategy_id}")
+            except ProcessLookupError:
+                app.logger.warning(f"Process {pid} not found. May have already exited.")
+
+        # Remove from active processes tracking
+        AlgoManager.processes.pop(strategy_id, None)
+
+        # Delete strategy from DB
+        try:
+            db.session.delete(strategy)
+            db.session.commit()
+            app.logger.info(f"🗑️ Deleted strategy {strategy_id} from database.")
+        except Exception as e:
+            db.session.rollback()
+            app.logger.error(f"❌ Database error deleting strategy {strategy_id}: {e}")
+
+        # Log action
+        try:
+            user_id = getattr(current_user, "id", 0)
+            username = getattr(current_user, "username", "System")
+            AlgoManager.log_strategy_action(user_id, username, strategy.strategy_id, strategy.strategy_name, "stop")
+        except Exception as e:
+            app.logger.error(f"Failed to log strategy stop action: {e}")
+
+        return True
+
 
 
     @staticmethod
