@@ -119,10 +119,6 @@ class AlgoManager:
             app.logger.error(f"Database error when starting Algo {strategy_id}: {e}")
 
 
-
-
-
-
     @staticmethod
     def stop_algo(strategy_id):
         """Stops the specific algo by strategy_id."""
@@ -133,7 +129,8 @@ class AlgoManager:
                 return False
 
             strategy_name = strategy_info["strategy_name"]
-            port = service_ports.get(strategy_name)
+            # ✅ Use class name to access class variable
+            port = AlgoManager.service_ports.get(strategy_name)
 
             if not port:
                 app.logger.error(f"No service port found for strategy: {strategy_name}")
