@@ -653,7 +653,7 @@ class OpenPositionDetails(db.Model):
 class PortfolioAnalyticsBase(db.Model):
     __abstract__ = True  # tells SQLAlchemy not to create a table for this class
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = Column(Integer, primary_key=True, autoincrement=True)
     date_utc = db.Column(db.Date, nullable=False , unique=True)
     daily_pnl = db.Column(db.Numeric, nullable=False)
     commissions = db.Column(db.Numeric, nullable=True)

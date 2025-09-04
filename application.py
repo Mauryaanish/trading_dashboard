@@ -1266,7 +1266,6 @@ def error_log():
         elif source == 'algo_zn_volume_spike_60_event_log':
             errors = session.query(AlgoZnVolumeSpike60EventLog).order_by(AlgoZnVolumeSpike60EventLog.log_time.desc()).limit(200).all()
         
-        
         # Build error data based on source
         if source in [ 'algo_zn_chop_30_event_log' , 'algo_zn_momentum_5_event_log' , 'algo_zn_volume_spike_60_event_log']:
             error_data = [
