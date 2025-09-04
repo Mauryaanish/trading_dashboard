@@ -81,6 +81,9 @@ app = Flask(__name__,
             template_folder='main_app/templates')
 app.config['SECRET_KEY'] = 'mysecretkey'  # Change this to a secret key
 app.secret_key = 'your_secret_key'
+
+
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(hours=24)
 print("✅ App type:", type(app))
 
 
@@ -248,6 +251,8 @@ def login():
         if user and user.check_password(password):
             if user.is_approved:
                 login_user(user)
+                # Make session permanent (24h timeout)
+                session.permanent = True
                 print("User Logged In successfully")
                 flash('Logged in successfully!', 'success')
 
