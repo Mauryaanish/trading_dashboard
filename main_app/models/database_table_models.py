@@ -652,7 +652,7 @@ class OpenPositionDetails(db.Model):
 class PortfolioAnalyticsBase(db.Model):
     __abstract__ = True  # tells SQLAlchemy not to create a table for this class
 
-    id = db.Column(db.Integer, primary_key=True)
+    id = Column(Integer, primary_key=True, autoincrement=True)
     date_utc = db.Column(db.Date, nullable=False , unique=True)
     daily_pnl = db.Column(db.Numeric, nullable=False)
     commissions = db.Column(db.Numeric, nullable=True)
@@ -695,6 +695,13 @@ class AlgoZnChop30EventLog(db.Model):
 
 class AlgoZnMomentum5EventLog(db.Model):
     __tablename__ = "algo_zn_momentum_5_event_log"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
+    log_level = Column(String(20), nullable=False)
+    message = Column(String(2000), nullable=False)
+
+class AlgoZnVolumeSpike60EventLog(db.Model):
+    __tablename__ = "algo_zn_volume_spike_60_event_log"
     id = Column(Integer, primary_key=True, autoincrement=True)
     log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
     log_level = Column(String(20), nullable=False)
