@@ -254,7 +254,7 @@ def dump_open_positions_aggregated(agg_df):
 
         rec = OpenPositionDetails(symbol=row["symbol"], action=row["side"], ordertype="Limit",
                                   qty=row["qty"], executed_price=ltp, order_ref=row["orderref"],
-                                  executed_order_time=row["executed_order_time"], commission=row["commission"])
+                                  executed_order_time=datetime.now(), commission=row["commission"])
         session.add(rec)
     session.commit()
     print(f"[INFO] Dumped {len(agg_df)} aggregated open positions (reset to LTP entry)")
@@ -262,7 +262,7 @@ def dump_open_positions_aggregated(agg_df):
 # ========================
 # MTM Calculation
 # ========================
-def calculate_mtm(open_positions_df_new):
+def calculate_mtm(open_positions_df_new ):
     mtm_results = []
     if open_positions_df_new.empty:
         print("[INFO] No open positions to MTM")
