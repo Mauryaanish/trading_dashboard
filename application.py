@@ -1544,7 +1544,7 @@ def handle_strategy_form(form_data):
             return  # 🚨 Stop execution if already running
         print("This is sent inside    $$$$$$$$$$$$$$$",strategy_id, strategy_name, instrument, execution_setting, quantity, )
         # ✅ Start algo asynchronously and store PID
-        algo_started = AlgoManager.start_algo(strategy_id, strategy_name, instrument, execution_setting, quantity, long_slippage, short_slippage, from_restart=False)
+        algo_started = AlgoManager.start_algo(strategy_id, strategy_name, instrument, execution_setting, quantity, long_slippage, short_slippage)
 
         flash(f"Strategy '{strategy_name}' added successfully.", 'success')
     
