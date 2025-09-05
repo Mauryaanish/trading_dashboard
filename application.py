@@ -1230,17 +1230,12 @@ def error_log():
             errors = errorLogHistorical.query.order_by(errorLogHistorical.current_datetime.desc()).limit(200).all()
         elif source == 'default':
             errors = session.query(errorLog).order_by(errorLog.current_datetime.desc()).limit(200).all()
-        elif source == 'algo_zn_chop_30_event_log':
-            errors = session.query(AlgoZnChop30EventLog).order_by(AlgoZnChop30EventLog.log_time.desc()).limit(200).all()
-
-        elif source == 'algo_zn_momentum_5_event_log':
-            errors = session.query(AlgoZnMomentum5EventLog).order_by(AlgoZnMomentum5EventLog.log_time.desc()).limit(200).all()
-
-        elif source == 'algo_zn_volume_spike_60_event_log':
-            errors = session.query(AlgoZnVolumeSpike60EventLog).order_by(AlgoZnVolumeSpike60EventLog.log_time.desc()).limit(200).all()
+        elif source == 'algo_ibkr_connection_log':
+            errors = session.query(AlgoLog).order_by(AlgoLog.log_time.desc()).limit(200).all()
+        
         
         # Build error data based on source
-        if source in [ 'algo_zn_chop_30_event_log' , 'algo_zn_momentum_5_event_log' , 'algo_zn_volume_spike_60_event_log']:
+        if source in [ 'algo_ibkr_connection_log']:
             error_data = [
                 {
                     "current_datetime": (

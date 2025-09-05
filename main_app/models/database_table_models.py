@@ -726,9 +726,13 @@ class ZN_Trend_60_Algo_Signal_log(db.Model):
     entry_price = Column(Float, nullable=True)
 
 
-class AlgoLog(Base):
+class AlgoLog(db.Model):
     __tablename__ = "algo_ibkr_connection_log"
     id = Column(Integer, primary_key=True, autoincrement=True)
-    log_time = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
     log_level = Column(String(20), nullable=False)
-    message = Column(Text, nullable=False)
+    message = Column(String, nullable=False) 
+
+
+
+
