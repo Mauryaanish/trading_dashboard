@@ -9,6 +9,7 @@ from sqlalchemy import Column, String, Integer, DateTime, UniqueConstraint, Bool
 db = SQLAlchemy()
 from main_app.dashboard_services.instruement_price_converter import import_dubai_time
 
+# DASHBOARD PART
 
 # User Model
 class User(db.Model, UserMixin):
@@ -27,23 +28,7 @@ class User(db.Model, UserMixin):
         return check_password_hash(self.password_hash, password)
 
 
-# Strategy Model
-class Strategy(db.Model):
-    __tablename__ = 'algo_sessions'
-    __table_args__ = {'extend_existing': True}
-    id = Column(Integer, primary_key=True)
-    strategy_id = Column(Integer, nullable=True)
-    strategy_name = Column(String(50), nullable=False)
-    instrument = Column(String(50), nullable=False)
-    execution_setting = Column(String(50), nullable=False)
-    quantity = Column(Integer, nullable=False)  # New Quantity Column
-    long_slippage = Column(Integer, nullable=False)
-    short_slippage = Column(Integer, nullable=False)
-    status = Column(Boolean, default=False)  # This flag marks the strategy as deleted
-    start_time_utc = Column(String(50))
-    end_time_utc = Column(String(50))
-    user = Column(String(50), nullable=True)
-    backend_status = Column(Boolean, default=False)
+
 
 # MacroController Model
 class MacroController(db.Model):
@@ -161,7 +146,236 @@ class orderDetails(db.Model):
 
 
 
-# Algo Order Log Book
+## Client wise position table
+class clientWisePosition(db.Model):
+    __tablename__ = 'client_wise_position'
+    id = db.Column(db.Integer, primary_key=True)
+    last_trade_time = db.Column(db.String(50) , nullable = False)
+    symbol = db.Column(db.String(50), nullable=False)
+    action = db.Column(db.String(50), nullable=False)
+    qty = db.Column(db.Integer , nullable = False)
+    order_ref = db.Column(db.String(50), nullable=False)
+    # __table_args__ = (
+    # UniqueConstraint('symbol', 'order_ref', 'last_trade_time', name='uix_symbol_order_time'),)
+
+class ProcessedExecution(db.Model):
+    __tablename__ = 'processed_executions'
+    id = db.Column(db.Integer, primary_key=True)
+    exec_id = db.Column(db.String(100), unique=True)
+
+
+
+## Error table for historical and ltp code
+class errorLogHistorical(db.Model):
+    # __tablename__ = 'error_log'
+    id = db.Column(db.Integer, primary_key=True)
+    current_datetime = db.Column(db.String(50), nullable=False)
+    error_code = db.Column(db.String(50), nullable=False)
+    massage = db.Column(db.String(500), nullable=False)
+
+class errorLogLtp(db.Model):
+    # __tablename__ = 'error_log'
+    id = db.Column(db.Integer, primary_key=True)
+    current_datetime = db.Column(db.String(50), nullable=False)
+    error_code = db.Column(db.String(50), nullable=False)
+    massage = db.Column(db.String(500), nullable=False)
+
+
+# New Account Controller Model for new user registration
+class new_account_controller(db.Model):
+    __tablename__ = 'new_account_controller'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(50), nullable=False)
+    email = db.Column(db.String(100), nullable=False)
+    mobile = db.Column(db.String(15), nullable=True)
+    trading_account_name = db.Column(db.String(50), nullable=False)
+    username = db.Column(db.String(50), nullable=False) 
+    password = db.Column(db.String(1000), nullable=False)
+
+    def set_password(self, password):
+        """Hash the password before saving it."""
+        self.password = generate_password_hash(password)
+
+    def check_password(self, password):
+        """Check if the given password matches the stored hashed password."""
+        return check_password_hash(self.password, password)
+
+
+# Contract details table
+class ContractDetails(db.Model):
+    __tablename__ = 'contract_details'
+    id = db.Column(db.Integer, primary_key=True)
+    symbol = db.Column(db.String(50), nullable=False)
+    sec_type = db.Column(db.String(50), nullable=False)
+    exchange = db.Column(db.String(50), nullable=False)
+    currency = db.Column(db.String(50), nullable=False)
+    notice_day = db.Column(db.String(50), nullable=False)
+    next_notice_day = db.Column(db.String(50), nullable=True)  # Optional field for next notice day
+    expiry = db.Column(db.String(50), nullable=False)
+    expiry_day_historical_ltp = db.Column(db.String(50), nullable=True)  # Optional field for expiry day for historical LTP
+    ContractDetails = db.Column(db.String(5000), nullable=True)  # Optional field for additional contract details
+    contract_multiplier = db.Column(db.Numeric, nullable=True)
+
+
+# Gunicorn Log Model
+class GunicornLog(db.Model):
+    __tablename__ = 'gunicorn_logs'
+    id = db.Column(db.Integer, primary_key=True)
+    log_time = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    log_level = db.Column(db.Text, nullable=True)
+    message = db.Column(db.Text, nullable=True)
+
+
+
+# order alert details table
+class OrderAlert(db.Model):
+    __tablename__ = 'order_alert'
+    id = db.Column(db.Integer, primary_key=True)
+    user_name = db.Column(db.String(50), nullable=True)
+    time = db.Column(db.TIMESTAMP(timezone=True), nullable=True, unique=False)
+    symbol = db.Column(db.String(50), nullable=True)
+    expiry = db.Column(db.String(50), nullable=True)
+    condition = db.Column(db.String(50), nullable=True)
+    alert_price = db.Column(db.String(50), nullable=True)
+    current_price = db.Column(db.String(50), nullable=True)
+    Expiration = db.Column(db.String(50), nullable=True) 
+    cancel_alert = db.Column(db.String(50), nullable=True)
+    status = db.Column(db.String(50), nullable=True)  
+    cancel_alert = db.Column(db.Boolean, default=True)  
+
+
+
+
+# For Volume Distribution chart
+class UserSessionVolumeDistribution(db.Model):
+    __tablename__ = 'user_session_volume_distribution'
+    id = db.Column(db.Integer, primary_key=True)
+    user = db.Column(db.String(15), nullable=False)
+    date_utc = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    session_country = db.Column(db.String(15))
+
+
+
+
+class PortFolio_analytics_pnl(db.Model):
+    __tablename__ = 'PortFolio_analytics_pnl'
+    id = db.Column(db.Integer, primary_key=True)
+    date_utc = db.Column(db.Date, nullable=False , unique=True)
+    daily_pnl = db.Column(db.Numeric, nullable=False)
+    commissions = db.Column(db.Numeric, nullable=True)
+    interest_accrued = db.Column(db.Numeric, nullable=True)
+    other_fees_data_charge = db.Column(db.Numeric, nullable=True)
+    net_pnl = db.Column(db.Numeric, nullable=True)
+    starting_cash = db.Column(db.Numeric, nullable=True)
+    
+
+
+class LoginLog(db.Model):
+    __tablename__ = "user_mgmt_login_log"
+
+    id = db.Column(db.Integer, primary_key=True)
+    ip_address = db.Column(db.String(50), nullable=False)
+    user_name = db.Column(db.String(100), nullable=False)
+    login_type = db.Column(db.String(50), nullable=False, default='User Login')
+    timestamp_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+
+
+
+
+class PriceModificationLog(db.Model):
+    __tablename__ = "price_modification_log"
+
+    id = Column(Integer, primary_key=True)
+    user_name = db.Column(db.String(100), nullable=False)
+    order_id = db.Column(db.Numeric, nullable=True)
+    symbol = Column(String, nullable=False)
+    action = Column(String, nullable=False)
+    qty = db.Column(db.Numeric, nullable=True)
+    order_ref = Column(String, nullable=False)
+    last_price = Column(String, nullable=False) 
+    modification_time_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    new_update_price = Column(String, nullable=False) 
+
+
+
+
+class OpenPositionDetails(db.Model):
+    __tablename__ = "open_position_details"
+
+    id = Column(Integer, primary_key=True)
+    symbol = db.Column(db.String(100), nullable=False)
+    action = db.Column(db.String(100), nullable=True)
+    ordertype = db.Column(db.String(100), nullable=False)
+    qty = db.Column(db.Numeric, nullable=True)
+    executed_price =db.Column(db.Numeric, nullable=True) 
+    order_ref = Column(String, nullable=False)
+    executed_order_time = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    commission = db.Column(db.Numeric, nullable=True) 
+
+
+# PORTFOLIO ANALYTICS TABLES--------------------------------------------
+
+class PortfolioAnalyticsBase(db.Model):
+    __abstract__ = True  # tells SQLAlchemy not to create a table for this class
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    date_utc = db.Column(db.Date, nullable=False , unique=True)
+    daily_pnl = db.Column(db.Numeric, nullable=False)
+    commissions = db.Column(db.Numeric, nullable=True)
+    interest_accrued = db.Column(db.Numeric, nullable=True)
+    other_fees_data_charge = db.Column(db.Numeric, nullable=True)
+    net_pnl = db.Column(db.Numeric, nullable=True)
+    starting_cash = db.Column(db.Numeric, nullable=True)
+
+   
+
+
+# Subclasses (only need to specify table name if you want custom names)
+class PortfolioAnalyticsZNVolumeSpike(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_ZN_Volume_Spike_60'
+
+
+class PortfolioAnalyticsZNMomentum(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_ZN_Momentum_5'
+
+
+class PortfolioAnalyticsMacro(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_macro'
+
+
+class PortfolioAnalyticsZNTrend60(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_ZN_Trend_60'
+
+
+class PortfolioAnalyticsZNChop30(PortfolioAnalyticsBase):
+    __tablename__ = 'portfolio_analytics_ZN_Chop_30'
+
+
+
+class AlgoZnChop30EventLog(db.Model):
+    __tablename__ = "algo_zn_chop_30_event_log"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
+    log_level = Column(String(20), nullable=False)
+    message = Column(String(2000), nullable=False)
+
+class AlgoZnMomentum5EventLog(db.Model):
+    __tablename__ = "algo_zn_momentum_5_event_log"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
+    log_level = Column(String(20), nullable=False)
+    message = Column(String(2000), nullable=False)
+
+class AlgoZnVolumeSpike60EventLog(db.Model):
+    __tablename__ = "algo_zn_volume_spike_60_event_log"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
+    log_level = Column(String(20), nullable=False)
+    message = Column(String(2000), nullable=False)
+
+# ----------------------------------------------------------------------
+
+# MARKET DATA TABLES---------------------------------------------------
 
 
 # 📊 Enhanced Abstract Table for 5s Real-Time Bars
@@ -293,111 +507,12 @@ class MarketDataZT60m(MarketData):
 class MarketDataZT1d(MarketData):
     __tablename__ = "market_data_zt_1day"
 
-
-
 # For live Ltp data
 class LiveMarketData(db.Model):
     __tablename__ = 'live_market_data'
     id = db.Column(db.Integer, primary_key=True)
     symbol = db.Column(db.String(10), nullable=False, unique=True)
     midpoint_price = db.Column(db.Float, nullable=False)  # Using same column name for compatibility
-
-## Client wise position table
-class clientWisePosition(db.Model):
-    __tablename__ = 'client_wise_position'
-    id = db.Column(db.Integer, primary_key=True)
-    last_trade_time = db.Column(db.String(50) , nullable = False)
-    symbol = db.Column(db.String(50), nullable=False)
-    action = db.Column(db.String(50), nullable=False)
-    qty = db.Column(db.Integer , nullable = False)
-    order_ref = db.Column(db.String(50), nullable=False)
-    # __table_args__ = (
-    # UniqueConstraint('symbol', 'order_ref', 'last_trade_time', name='uix_symbol_order_time'),)
-
-class ProcessedExecution(db.Model):
-    __tablename__ = 'processed_executions'
-    id = db.Column(db.Integer, primary_key=True)
-    exec_id = db.Column(db.String(100), unique=True)
-
-
-
-## Error table for historical and ltp code
-class errorLogHistorical(db.Model):
-    # __tablename__ = 'error_log'
-    id = db.Column(db.Integer, primary_key=True)
-    current_datetime = db.Column(db.String(50), nullable=False)
-    error_code = db.Column(db.String(50), nullable=False)
-    massage = db.Column(db.String(500), nullable=False)
-
-class errorLogLtp(db.Model):
-    # __tablename__ = 'error_log'
-    id = db.Column(db.Integer, primary_key=True)
-    current_datetime = db.Column(db.String(50), nullable=False)
-    error_code = db.Column(db.String(50), nullable=False)
-    massage = db.Column(db.String(500), nullable=False)
-
-
-# New Account Controller Model for new user registration
-class new_account_controller(db.Model):
-    __tablename__ = 'new_account_controller'
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(50), nullable=False)
-    email = db.Column(db.String(100), nullable=False)
-    mobile = db.Column(db.String(15), nullable=True)
-    trading_account_name = db.Column(db.String(50), nullable=False)
-    username = db.Column(db.String(50), nullable=False) 
-    password = db.Column(db.String(1000), nullable=False)
-
-    def set_password(self, password):
-        """Hash the password before saving it."""
-        self.password = generate_password_hash(password)
-
-    def check_password(self, password):
-        """Check if the given password matches the stored hashed password."""
-        return check_password_hash(self.password, password)
-
-
-# Contract details table
-class ContractDetails(db.Model):
-    __tablename__ = 'contract_details'
-    id = db.Column(db.Integer, primary_key=True)
-    symbol = db.Column(db.String(50), nullable=False)
-    sec_type = db.Column(db.String(50), nullable=False)
-    exchange = db.Column(db.String(50), nullable=False)
-    currency = db.Column(db.String(50), nullable=False)
-    notice_day = db.Column(db.String(50), nullable=False)
-    next_notice_day = db.Column(db.String(50), nullable=True)  # Optional field for next notice day
-    expiry = db.Column(db.String(50), nullable=False)
-    expiry_day_historical_ltp = db.Column(db.String(50), nullable=True)  # Optional field for expiry day for historical LTP
-    ContractDetails = db.Column(db.String(5000), nullable=True)  # Optional field for additional contract details
-    contract_multiplier = db.Column(db.Numeric, nullable=True)
-
-
-# Gunicorn Log Model
-class GunicornLog(db.Model):
-    __tablename__ = 'gunicorn_logs'
-    id = db.Column(db.Integer, primary_key=True)
-    log_time = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    log_level = db.Column(db.Text, nullable=True)
-    message = db.Column(db.Text, nullable=True)
-
-
-
-# order alert details table
-class OrderAlert(db.Model):
-    __tablename__ = 'order_alert'
-    id = db.Column(db.Integer, primary_key=True)
-    user_name = db.Column(db.String(50), nullable=True)
-    time = db.Column(db.TIMESTAMP(timezone=True), nullable=True, unique=False)
-    symbol = db.Column(db.String(50), nullable=True)
-    expiry = db.Column(db.String(50), nullable=True)
-    condition = db.Column(db.String(50), nullable=True)
-    alert_price = db.Column(db.String(50), nullable=True)
-    current_price = db.Column(db.String(50), nullable=True)
-    Expiration = db.Column(db.String(50), nullable=True) 
-    cancel_alert = db.Column(db.String(50), nullable=True)
-    status = db.Column(db.String(50), nullable=True)  
-    cancel_alert = db.Column(db.Boolean, default=True)  
 
 
 
@@ -428,41 +543,26 @@ class MarketDepthLevel(db.Model):
         db.UniqueConstraint('symbol', 'position', 'side', name='unique_depth_level'),
     )
 
+# ----------------------------------------------------------------------
 
+# ALGO TABLES-----------------------------------------------------------
 
-# For Volume Distribution chart
-class UserSessionVolumeDistribution(db.Model):
-    __tablename__ = 'user_session_volume_distribution'
-    id = db.Column(db.Integer, primary_key=True)
-    user = db.Column(db.String(15), nullable=False)
-    date_utc = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
-    session_country = db.Column(db.String(15))
-
-
-
-
-class PortFolio_analytics_pnl(db.Model):
-    __tablename__ = 'PortFolio_analytics_pnl'
-    id = db.Column(db.Integer, primary_key=True)
-    date_utc = db.Column(db.Date, nullable=False , unique=True)
-    daily_pnl = db.Column(db.Numeric, nullable=False)
-    commissions = db.Column(db.Numeric, nullable=True)
-    interest_accrued = db.Column(db.Numeric, nullable=True)
-    other_fees_data_charge = db.Column(db.Numeric, nullable=True)
-    net_pnl = db.Column(db.Numeric, nullable=True)
-    starting_cash = db.Column(db.Numeric, nullable=True)
-    
-
-
-class LoginLog(db.Model):
-    __tablename__ = "user_mgmt_login_log"
-
-    id = db.Column(db.Integer, primary_key=True)
-    ip_address = db.Column(db.String(50), nullable=False)
-    user_name = db.Column(db.String(100), nullable=False)
-    login_type = db.Column(db.String(50), nullable=False, default='User Login')
-    timestamp_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-
+#Algo Strategy Model
+class Strategy(db.Model):
+    __tablename__ = 'algo_sessions'
+    __table_args__ = {'extend_existing': True}
+    id = Column(Integer, primary_key=True)
+    strategy_id = Column(Integer, nullable=True)
+    strategy_name = Column(String(50), nullable=False)
+    instrument = Column(String(50), nullable=False)
+    execution_setting = Column(String(50), nullable=False)
+    quantity = Column(Integer, nullable=False)  # New Quantity Column
+    long_slippage = Column(Integer, nullable=False)
+    short_slippage = Column(Integer, nullable=False)
+    status = Column(Boolean, default=False)  # This flag marks the strategy as deleted
+    start_time_utc = Column(DateTime, nullable=False) 
+    user = Column(String(50), nullable=True)
+    backend_status = Column(Boolean, default=False)
 
 
 class StrategyActionLog(db.Model):
@@ -473,26 +573,14 @@ class StrategyActionLog(db.Model):
     username = Column(String, nullable=False)
     strategy_id = Column(Integer, nullable=False)
     strategy_name = Column(String, nullable=False)
+    instrument = Column(String(50), nullable=True)
+    execution_setting = Column(String(50), nullable=True)
+    quantity = Column(Integer, nullable=True)  # New Quantity Column
+    long_slippage = Column(Integer, nullable=True)
+    short_slippage = Column(Integer, nullable=True)
     action = Column(String, nullable=False)  # 'start' or 'stop'
     timestamp_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
 
-
-class PriceModificationLog(db.Model):
-    __tablename__ = "price_modification_log"
-
-    id = Column(Integer, primary_key=True)
-    user_name = db.Column(db.String(100), nullable=False)
-    order_id = db.Column(db.Numeric, nullable=True)
-    symbol = Column(String, nullable=False)
-    action = Column(String, nullable=False)
-    qty = db.Column(db.Numeric, nullable=True)
-    order_ref = Column(String, nullable=False)
-    last_price = Column(String, nullable=False) 
-    modification_time_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    new_update_price = Column(String, nullable=False) 
-
-
-#-----------------------------ALGO PART
 
 
 class AlgoSignalStatus(db.Model):
@@ -631,78 +719,3 @@ class ZN_Trend_60_Algo_Signal_log(db.Model):
     position_value = Column(Integer, nullable=False, default=0)
     entry_time_utc = Column(DateTime(timezone=True), nullable=True)
     entry_price = Column(Float, nullable=True)
-
-
-class OpenPositionDetails(db.Model):
-    __tablename__ = "open_position_details"
-
-    id = Column(Integer, primary_key=True)
-    symbol = db.Column(db.String(100), nullable=False)
-    action = db.Column(db.String(100), nullable=True)
-    ordertype = db.Column(db.String(100), nullable=False)
-    qty = db.Column(db.Numeric, nullable=True)
-    executed_price =db.Column(db.Numeric, nullable=True) 
-    order_ref = Column(String, nullable=False)
-    executed_order_time = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
-    commission = db.Column(db.Numeric, nullable=True) 
-
-
-
-
-class PortfolioAnalyticsBase(db.Model):
-    __abstract__ = True  # tells SQLAlchemy not to create a table for this class
-
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    date_utc = db.Column(db.Date, nullable=False , unique=True)
-    daily_pnl = db.Column(db.Numeric, nullable=False)
-    commissions = db.Column(db.Numeric, nullable=True)
-    interest_accrued = db.Column(db.Numeric, nullable=True)
-    other_fees_data_charge = db.Column(db.Numeric, nullable=True)
-    net_pnl = db.Column(db.Numeric, nullable=True)
-    starting_cash = db.Column(db.Numeric, nullable=True)
-
-   
-
-
-# Subclasses (only need to specify table name if you want custom names)
-class PortfolioAnalyticsZNVolumeSpike(PortfolioAnalyticsBase):
-    __tablename__ = 'portfolio_analytics_ZN_Volume_Spike_60'
-
-
-class PortfolioAnalyticsZNMomentum(PortfolioAnalyticsBase):
-    __tablename__ = 'portfolio_analytics_ZN_Momentum_5'
-
-
-class PortfolioAnalyticsMacro(PortfolioAnalyticsBase):
-    __tablename__ = 'portfolio_analytics_macro'
-
-
-class PortfolioAnalyticsZNTrend60(PortfolioAnalyticsBase):
-    __tablename__ = 'portfolio_analytics_ZN_Trend_60'
-
-
-class PortfolioAnalyticsZNChop30(PortfolioAnalyticsBase):
-    __tablename__ = 'portfolio_analytics_ZN_Chop_30'
-
-
-
-class AlgoZnChop30EventLog(db.Model):
-    __tablename__ = "algo_zn_chop_30_event_log"
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
-    log_level = Column(String(20), nullable=False)
-    message = Column(String(2000), nullable=False)
-
-class AlgoZnMomentum5EventLog(db.Model):
-    __tablename__ = "algo_zn_momentum_5_event_log"
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
-    log_level = Column(String(20), nullable=False)
-    message = Column(String(2000), nullable=False)
-
-class AlgoZnVolumeSpike60EventLog(db.Model):
-    __tablename__ = "algo_zn_volume_spike_60_event_log"
-    id = Column(Integer, primary_key=True, autoincrement=True)
-    log_time = Column(DateTime, default=lambda: datetime.now(datetime.utcnow))
-    log_level = Column(String(20), nullable=False)
-    message = Column(String(2000), nullable=False)

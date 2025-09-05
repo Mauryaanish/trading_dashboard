@@ -35,9 +35,8 @@ class AlgoManager:
             short_slippage=short_slippage,
             status=True,
             start_time_utc=datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
-            end_time_utc=None,
             user=username,
-            backend_status=True
+            backend_status=False
         )
 
         try:
@@ -50,7 +49,18 @@ class AlgoManager:
             return
 
         # Log the action
-        AlgoManager.log_strategy_action(current_user.id, username, strategy_id, strategy_name, "start")
+        AlgoManager.log_strategy_action(
+            user_id=current_user.id,
+            username=username,
+            strategy_id=strategy_id,
+            strategy_name=strategy_name,
+            action="start",
+            instrument=instrument,
+            execution_setting=execution_setting,
+            quantity=quantity,
+            long_slippage=long_slippage,
+            short_slippage=short_slippage,
+        )
 
     @staticmethod
     def stop_algo(strategy_id):
@@ -70,18 +80,35 @@ class AlgoManager:
             app.logger.error(f"❌ DB error stopping Algo {strategy_id}: {e}")
             return False
 
-        # Log the action
+        # Log the action (with minimal info)
         try:
             user_id = getattr(current_user, "id", 0)
             username = getattr(current_user, "username", "System")
-            AlgoManager.log_strategy_action(user_id, username, strategy.strategy_id, strategy.strategy_name, "stop")
+            AlgoManager.log_strategy_action(
+                user_id=user_id,
+                username=username,
+                strategy_id=strategy.strategy_id,
+                strategy_name=strategy.strategy_name,
+                action="stop"
+            )
         except Exception as e:
             app.logger.error(f"⚠️ Failed to log strategy stop action: {e}")
 
         return True
 
     @staticmethod
-    def log_strategy_action(user_id, username, strategy_id, strategy_name, action):
+    def log_strategy_action(
+        user_id,
+        username,
+        strategy_id,
+        strategy_name,
+        action,
+        instrument=None,
+        execution_setting=None,
+        quantity=None,
+        long_slippage=None,
+        short_slippage=None,
+    ):
         """Logs start/stop actions of strategies to StrategyActionLog table."""
         try:
             action_log = StrategyActionLog(
@@ -89,7 +116,13 @@ class AlgoManager:
                 username=username,
                 strategy_id=strategy_id,
                 strategy_name=strategy_name,
-                action=action
+                instrument=instrument,
+                execution_setting=execution_setting,
+                quantity=quantity,
+                long_slippage=long_slippage,
+                short_slippage=short_slippage,
+                action=action,
+                timestamp_utc=datetime.utcnow(),
             )
             db.session.add(action_log)
             db.session.commit()
