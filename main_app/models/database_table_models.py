@@ -9,7 +9,7 @@ from sqlalchemy import Column, String, Integer, DateTime, UniqueConstraint, Bool
 db = SQLAlchemy()
 from main_app.dashboard_services.instruement_price_converter import import_dubai_time
 
-# DASHBOARD PART
+# DASHBOARD PART---------------------------------------------------------------------------------------------------------------------
 
 # User Model
 class User(db.Model, UserMixin):
@@ -313,7 +313,7 @@ class OpenPositionDetails(db.Model):
     commission = db.Column(db.Numeric, nullable=True) 
 
 
-# PORTFOLIO ANALYTICS TABLES--------------------------------------------
+# PORTFOLIO ANALYTICS TABLES------------------------------------------------------------------------------------
 
 class PortfolioAnalyticsBase(db.Model):
     __abstract__ = True  # tells SQLAlchemy not to create a table for this class
@@ -613,6 +613,7 @@ class ZN_Momentum_Algo_Signal_Log(db.Model):
     prev_high = Column(Float, nullable=False)
     close_greaterthan_prev_high = Column(Boolean, nullable=False)
     signal = Column(String, nullable=False)
+    signal_reason = Column(String, nullable=False)
     position_value = Column(Integer, nullable=False, default=0)
     entry_time_utc = Column(DateTime(timezone=True), nullable=True)
     entry_price = Column(Float, nullable=True)
@@ -645,6 +646,7 @@ class ZN_Chop_30_Algo_Signal_Log(db.Model):
     atr_profit_target = Column(Float, nullable=False)
     atr_loss_target = Column(Float, nullable=False)
     signal = Column(String, nullable=False)
+    signal_reason = Column(String, nullable=False)
     position_value = Column(Integer, nullable=False, default=0)
     entry_time_utc = Column(DateTime(timezone=True), nullable=True)
     entry_price = Column(Float, nullable=True)
@@ -679,6 +681,7 @@ class ZN_Volume_Spike_60_Algo_Signal_log(db.Model):
     bear_breakout = Column(Boolean, nullable=False)
 
     signal = Column(String, nullable=True)
+    signal_reason = Column(String, nullable=False)
     position_value = Column(Integer, nullable=False, default=0)
     entry_time_utc = Column(DateTime(timezone=True), nullable=True)
     entry_price = Column(Float, nullable=True)
@@ -715,6 +718,8 @@ class ZN_Trend_60_Algo_Signal_log(db.Model):
     bear_breakout = Column(Boolean, nullable=False)
 
     signal = Column(String, nullable=True)
+    signal_reason = Column(String, nullable=False)
+
 
     position_value = Column(Integer, nullable=False, default=0)
     entry_time_utc = Column(DateTime(timezone=True), nullable=True)
