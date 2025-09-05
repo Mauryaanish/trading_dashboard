@@ -143,21 +143,7 @@ login_manager.init_app(app)
 login_manager.login_view = 'login'  # Route for login page
 
 
-def delayed_restart_algos():
-    """Wait for Flask to fully start before running restart_algos()."""
-    time.sleep(5)  # ✅ Delay to ensure Flask starts completely
-    with app.app_context():  # ✅ Ensure it's inside Flask context
-        restarted_strategy_ids = AlgoManager.restart_algos()
-        print("AlgoManager.restart_algos() done")
 
-# Now mark the strategies as active in the controller
-        for strategy_id in restarted_strategy_ids:
-            strategy = Strategy.query.filter_by(strategy_id=strategy_id).first()
-            if strategy:
-                strategy.status = True  # Mark the strategy as active
-                db.session.commit()  # Commit the changes to the database
-
-        print("Strategies marked as active:", restarted_strategy_ids)
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -2305,7 +2291,7 @@ def start_background_process():
     current_datetime = import_dubai_time()
     print(f"Current Date Time : {current_datetime} | 🧵 Starting background threads...")
     threading.Thread(target=run_ib_api, daemon=True).start()
-    threading.Thread(target=delayed_restart_algos, daemon=True).start()
+
 
 
 def initialize_flask():
