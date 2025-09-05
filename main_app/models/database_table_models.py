@@ -29,22 +29,21 @@ class User(db.Model, UserMixin):
 
 # Strategy Model
 class Strategy(db.Model):
-    __tablename__ = 'strategy'
+    __tablename__ = 'algo_sessions'
     __table_args__ = {'extend_existing': True}
-    id = db.Column(db.Integer, primary_key=True)
-    strategy_id = db.Column(db.Integer, nullable=True)
-    strategy_name = db.Column(db.String(50), nullable=False)
-    instrument = db.Column(db.String(50), nullable=False)
-    execution_setting = db.Column(db.String(50), nullable=False)
-    quantity = db.Column(db.Integer, nullable=False)  # New Quantity Column
-    long_slippage = db.Column(db.Integer, nullable=False)
-    short_slippage = db.Column(db.Integer, nullable=False)
-    status = db.Column(db.Boolean, default=False)  # This flag marks the strategy as deleted
-    pid = db.Column(db.Integer, nullable=True)
-    start_time = db.Column(db.String(50), default=import_dubai_time())
-    end_time = db.Column(db.String(50))
-    user = db.Column(db.String(50), nullable=True)
-    backend_status = db.Column(db.Boolean, default=False)
+    id = Column(Integer, primary_key=True)
+    strategy_id = Column(Integer, nullable=True)
+    strategy_name = Column(String(50), nullable=False)
+    instrument = Column(String(50), nullable=False)
+    execution_setting = Column(String(50), nullable=False)
+    quantity = Column(Integer, nullable=False)  # New Quantity Column
+    long_slippage = Column(Integer, nullable=False)
+    short_slippage = Column(Integer, nullable=False)
+    status = Column(Boolean, default=False)  # This flag marks the strategy as deleted
+    start_time_utc = Column(String(50))
+    end_time_utc = Column(String(50))
+    user = Column(String(50), nullable=True)
+    backend_status = Column(Boolean, default=False)
 
 # MacroController Model
 class MacroController(db.Model):

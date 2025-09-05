@@ -1,244 +1,88 @@
 # /home/eanand/ean/fi_trading/fi_trading_anish/order_place_ib_dashboad/algo_manager.py
-import os
-import signal
-import subprocess
-import multiprocessing
 from datetime import datetime
-from flask import current_app as app
-from main_app.models.database_table_models import *
+from flask import current_app as app, flash
 from flask_login import current_user
-from main_app.dashboard_services.instruement_price_converter import *
-from flask import flash
-import time
-from pathlib import Path
-from main_app.algo_services.strategy_config import STRATEGY_MAPPING
-
-
-
-
+from main_app.models.database_table_models import db, Strategy, StrategyActionLog
 
 
 class AlgoManager:
-    processes = {}
-    service_ports = {
-        "ZN_Momentum_5": 5055,
-        "ZN_Chop_30": 5056,
-        "ZN_Trend_60": 5057,
-        "ZN_Volume_Spike_60": 5058
-    }
+
     @staticmethod
-    def start_algo(strategy_id, strategy_name, instrument, execution_setting, quantity, long_slippage, short_slippage, from_restart = False):
+    def start_algo(strategy_id, strategy_name, instrument, execution_setting, quantity, long_slippage, short_slippage):
+        """Start an algo session and save details in DB (active session only)."""
 
-        # ✅ Ensure a user is logged in
-        if not from_restart:
-            if not current_user.is_authenticated:
-                app.logger.error("❌ Unauthorized access: No user is logged in. Cannot start algo.")
-                flash("You must be logged in to start an algorithm.", "error")
-                return
-            
-            user_id = current_user.id  
-            username = current_user.username
+        if not current_user.is_authenticated:
+            app.logger.error("❌ Unauthorized: no user logged in.")
+            flash("You must be logged in to start an algorithm.", "error")
+            return
 
-            # ✅ Check if a strategy with this ID is already running
-            existing_strategy = db.session.query(Strategy).filter_by(strategy_id=strategy_id, status=True).first()
-            if existing_strategy:
-                app.logger.info(f"Algo {strategy_id} is already running. Cannot start another instance.")
-                return
-        
-        else:
-            username = "System"  # ✅ Set username as "System" for restarted strategies
+        username = current_user.username
 
-        # ✅ Start the subprocess and get the PID
-        pid = AlgoManager.run_algo(strategy_id, quantity, long_slippage, short_slippage)
-        if not pid:
-            app.logger.error(f"Failed to start Algo {strategy_id}")
-            return  # 🚨 Exit without creating a new strategy entry
-        
-        print("PID:", pid)  # Debugging
+        # Check if already running
+        existing_strategy = Strategy.query.filter_by(strategy_id=strategy_id).first()
+        if existing_strategy:
+            app.logger.info(f"⚠️ Algo {strategy_id} is already running.")
+            return
 
-
-    # ✅ If restarting, update the existing strategy
-        if from_restart:
-            # existing_strategy = db.session.query(Strategy).filter_by(strategy_id=strategy_id).first()
-            existing_strategy = Strategy.query.filter_by(strategy_id=strategy_id, status=True).first()
-
-            if existing_strategy:
-                previous_pid = existing_strategy.pid  # ✅ Get previous PID
-                print(f"🔄 Updating Strategy {strategy_id} in DB. Previous PID: {previous_pid}, New PID: {pid}")  # Debugging
-                # ✅ Stop the previous process if it's still running
-                if previous_pid:
-                    try:
-                        os.kill(previous_pid, signal.SIGTERM)  # 🚀 Kill the previous process
-                        print(f"🛑 Stopped previous process with PID: {previous_pid}")
-                        app.logger.info(f"🛑 Stopped previous process with PID: {previous_pid}")
-                    except ProcessLookupError:
-                        print(f"⚠️ Process {previous_pid} not found. It may have already exited.")
-                        app.logger.warning(f"⚠️ Process {previous_pid} not found. It may have already exited.")
-                # print(f"🔄 Updating Strategy {strategy_id} in DB with PID {pid}")  # Debugging
-                existing_strategy.pid = pid  # ✅ Update the PID
-                existing_strategy.status = True  # ✅ Mark status as active
-                existing_strategy.start_time = import_dubai_time()  # ✅ Reset start time
-                app.logger.info(f"🔄 Restarted Algo {strategy_id} with new PID {pid}")
-                try:
-                    db.session.commit()  # ✅ Explicitly commit changes for existing strategies
-                    AlgoManager.processes[strategy_id] = pid  # ✅ Track process in memory
-                    return  # ✅ Avoid duplicate entry creation
-                except Exception as e:
-                    db.session.rollback()
-                    app.logger.error(f"❌ Database error when updating Algo {strategy_id}: {e}")
-                    flash(f"❌ Failed to update strategy '{strategy_name}'. Please try again.", 'error')
-                    return
-            else:
-                app.logger.warning(f"⚠️ Strategy {strategy_id} not found in DB, creating a new one.")
-
-        # ✅ If not from restart, create a new strategy entry
-        if not from_restart or not existing_strategy:
-            new_strategy = Strategy(
-                strategy_id=strategy_id,
-                strategy_name=strategy_name,
-                instrument=instrument,
-                execution_setting=execution_setting,
-                quantity=quantity,
-                long_slippage = long_slippage,
-                short_slippage = short_slippage,
-                status=True,
-                pid=pid,
-                start_time=import_dubai_time(),
-                end_time=None,
-                user=username
-            )
-            db.session.add(new_strategy)
-            app.logger.info(f"✅ Started new Algo {strategy_id} with PID {pid}")
-
+        # Insert active strategy row
+        new_strategy = Strategy(
+            strategy_id=strategy_id,
+            strategy_name=strategy_name,
+            instrument=instrument,
+            execution_setting=execution_setting,
+            quantity=quantity,
+            long_slippage=long_slippage,
+            short_slippage=short_slippage,
+            status=True,
+            start_time_utc=datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S"),
+            end_time_utc=None,
+            user=username,
+            backend_status=True
+        )
 
         try:
+            db.session.add(new_strategy)
             db.session.commit()
-            AlgoManager.processes[strategy_id] = pid  # ✅ Track process in memory
+            app.logger.info(f"✅ Started Algo {strategy_id} ({strategy_name}) and saved in Strategy table.")
         except Exception as e:
             db.session.rollback()
-            app.logger.error(f"Database error when starting Algo {strategy_id}: {e}")
+            app.logger.error(f"❌ DB error starting Algo {strategy_id}: {e}")
+            return
+
+        # Log the action
+        AlgoManager.log_strategy_action(current_user.id, username, strategy_id, strategy_name, "start")
 
     @staticmethod
     def stop_algo(strategy_id):
-        """Stops the specific algo by PID and removes it from DB."""
-        strategy = Strategy.query.filter_by(strategy_id=strategy_id, status=True).first()
+        """Stops the algo session → removes it from Strategy table."""
 
+        strategy = Strategy.query.filter_by(strategy_id=strategy_id).first()
         if not strategy:
-            app.logger.warning(f"⚠️ Strategy {strategy_id} not found or not running.")
+            app.logger.warning(f"⚠️ Strategy {strategy_id} not found in Strategy table (already stopped).")
             return False
 
-        pid = strategy.pid
-        if pid:
-            try:
-                os.kill(pid, signal.SIGTERM)
-                app.logger.info(f"🛑 Killed process {pid} for strategy {strategy_id}")
-            except ProcessLookupError:
-                app.logger.warning(f"Process {pid} not found. May have already exited.")
-
-        # Remove from active processes tracking
-        AlgoManager.processes.pop(strategy_id, None)
-
-        # Delete strategy from DB
         try:
             db.session.delete(strategy)
             db.session.commit()
-            app.logger.info(f"🗑️ Deleted strategy {strategy_id} from database.")
+            app.logger.info(f"🛑 Stopped Algo {strategy_id} → removed from Strategy table.")
         except Exception as e:
             db.session.rollback()
-            app.logger.error(f"❌ Database error deleting strategy {strategy_id}: {e}")
+            app.logger.error(f"❌ DB error stopping Algo {strategy_id}: {e}")
+            return False
 
-        # Log action
+        # Log the action
         try:
             user_id = getattr(current_user, "id", 0)
             username = getattr(current_user, "username", "System")
             AlgoManager.log_strategy_action(user_id, username, strategy.strategy_id, strategy.strategy_name, "stop")
         except Exception as e:
-            app.logger.error(f"Failed to log strategy stop action: {e}")
+            app.logger.error(f"⚠️ Failed to log strategy stop action: {e}")
 
         return True
 
-
-
-    @staticmethod
-    def restart_algos():
-        """Restart all previously running algorithms after a system reboot or failure."""
-        restarted_strategy_ids = []
-        print("it is inside restart_algos")
-        with app.app_context():
-            print("Checking existing Strategy to run")
-            running_strategies = Strategy.query.filter_by(status=True).all()
-            print("Currently running strategies:", running_strategies)
-
-            for strategy in running_strategies:
-                AlgoManager.start_algo(strategy.strategy_id, strategy.strategy_name,
-                                    strategy.instrument, strategy.execution_setting,
-                                    strategy.quantity, strategy.long_slippage, strategy.short_slippage, from_restart=True)  # ✅ Skip user/auth checks
-                restarted_strategy_ids.append(strategy.strategy_id)
-            print("")
-        return restarted_strategy_ids      
-
-
-    @staticmethod
-    def run_algo(strategy_id, quantity, long_slippage, short_slippage):
-        """Runs the specific algo in a separate process and fetches its PID from runner.pid."""
-        strategy_info = STRATEGY_MAPPING.get(str(strategy_id))
-        strategy_name = strategy_info['strategy_name'] if strategy_info else "Unknown Strategy"
-
-         # ✅ Determine strategy folder
-        if strategy_info:
-            strategy_folder = strategy_info['strategy_name']
-        else:
-            # handle case where strategy_id not found
-            strategy_folder = None
-            app.logger.error(f"Invalid strategy ID: {strategy_id}")
-            return
-
-        # 🔍 Navigate two levels up from this file to reach 'fi_trading' base dir
-        base_dir = Path(__file__).resolve().parents[3]  # Go from /.../order_place_ib_dashboad/ → fi_trading/
-        strategy_path = base_dir / "fi_trading_algo" / strategy_folder
-        print("strategy_path is ",strategy_path)
-
-        # ✅ Build paths
-        file_path = strategy_path / "run_runner.sh"
-        runner_pid_file = strategy_path / "runner.pid"
-
-        command = [str(file_path), str(quantity), str(long_slippage), str(short_slippage), ]
-        print("Executing command:", " ".join(command))
-
-
-
-        try:
-            process = subprocess.Popen(command)
-            time.sleep(5)
-
-            if runner_pid_file.exists():
-                with open(runner_pid_file, "r") as f:
-                    pid = f.read().strip()
-                    print("Fetched PID from runner.pid:", pid)
-                    try:
-                        if pid:
-                                    # For manual start
-                                    user_id = getattr(current_user, "id", 0)
-                                    username = getattr(current_user, "username", "System")
-                                    AlgoManager.log_strategy_action(user_id, username, strategy_id, strategy_name, "start")
-                    except Exception as e:
-                        app.logger.error(f"Error logging strategy action: {e}")
-                    return int(pid) if pid else None
-            else:
-                print("Error: runner.pid file not found")
-                return None
-
-        except Exception as e:
-            app.logger.error(f"Error running strategy: {e}")
-            return None
-        
-
-
-
-    
     @staticmethod
     def log_strategy_action(user_id, username, strategy_id, strategy_name, action):
-        """Logs start/stop actions of strategies to the database."""
+        """Logs start/stop actions of strategies to StrategyActionLog table."""
         try:
             action_log = StrategyActionLog(
                 user_id=user_id,
@@ -249,7 +93,7 @@ class AlgoManager:
             )
             db.session.add(action_log)
             db.session.commit()
-            app.logger.info(f"✅ Logged action '{action}' for strategy {strategy_name} by {username}")
+            app.logger.info(f"📒 Logged action '{action}' for {strategy_name} by {username}")
         except Exception as e:
             db.session.rollback()
-            app.logger.error(f"❌ Failed to log action '{action}' for strategy {strategy_name}: {e}")
+            app.logger.error(f"❌ Failed to log '{action}' for {strategy_name}: {e}")

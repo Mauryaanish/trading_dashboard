@@ -1489,7 +1489,7 @@ def get_strategy_mapping():
 
 
 
-
+# STRATEGY FORM HANDLER
 
 
 from sqlalchemy import inspect
@@ -1637,7 +1637,7 @@ def fetch_active_data(valid_instruments):
 
 
 
-
+# Macro and Strategy Controller
 @app.route('/controller', methods=['GET', 'POST'])
 @login_required
 def controller():
