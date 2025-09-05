@@ -2234,6 +2234,29 @@ def pull_code():
         return f"<h3>❌ Error during git pull:</h3><pre>{str(e)}</pre>", 500
 
 
+@app.route('/pull_code_algo', methods=['GET'])
+@login_required
+def pull_code_algo():
+    if current_user.username not in ['eanand', 'abhisar']:
+        return '❌ Unauthorized access', 403
+
+    repo_dir = '/home/ubuntu/fi_trading/fi_trading_algo'
+    log_file = os.path.join(repo_dir, 'logs', 'manual_git_pull.log')
+    os.makedirs(os.path.dirname(log_file), exist_ok=True)
+
+    try:
+        with open(log_file, "a", buffering=1) as f:
+            f.write(f"\n\n[{datetime.now()}] 🧑 {current_user.username} ▶️ Manual git pull triggered (ALGO repo).\n")
+            subprocess.call(['git', 'stash'], cwd=repo_dir, stdout=f, stderr=f)
+            subprocess.call(['git', 'pull', 'origin', 'main'], cwd=repo_dir, stdout=f, stderr=f)
+            f.write(f"[{datetime.now()}] ✅ Pull complete for ALGO repo.\n")
+
+        return f"<h3>✅ Git pull executed successfully by {current_user.username} (ALGO repo).</h3><pre>Check log: {log_file}</pre>", 200
+
+    except Exception as e:
+        return f"<h3>❌ Error during git pull (ALGO repo):</h3><pre>{str(e)}</pre>", 500
+
+
 
 @app.route("/get-algo-signal-status")
 def get_algo_signal_status():
