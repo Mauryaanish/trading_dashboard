@@ -871,50 +871,40 @@ def update_limit_price():
     order_ref = data.get('orderRef')
     action = data.get('action')
 
-    # Mapping between order_ref and modify_order service port
-    service_ports = {
-        "ZN_Momentum_5": 5055,
-        "ZN_Chop_30": 5056,
-        "ZN_Trend_60": 5057,
-        "ZN_Volume_Spike_60": 5058
-    }
 
     if order_ref != "Macro_Order":
         db_session = Session()
         order = db_session.query(orderDetails).filter_by(order_id=order_id).first()
 
-        if order_ref in service_ports:
-            port = service_ports[order_ref]
-            modify_order_url = f"http://localhost:{port}/modify_order"
 
-            payload = {
-                "orderId": order_id,
-                "newLimitPrice": new_limit_price,
-                "symbol": symbol,
-                "qty": qty,
-                "orderRef": order_ref,
-                "action": action
-            }
+        modify_order_url = f"http://localhost:{port}/modify_order"
 
-            try:
-                response = requests.post(modify_order_url, json=payload)
+        payload = {
+            "orderId": order_id,
+            "newLimitPrice": new_limit_price,
+            "symbol": symbol,
+            "qty": qty,
+            "orderRef": order_ref,
+            "action": action
+        }
 
-                if response.status_code == 200:
-                    print(f"Order modification sent successfully: {response.json()}")
-                    if order:
-                        order.limitprice = new_limit_price
-                        db_session.commit()
-                    return jsonify({'success': True})
-                else:
-                    print(f"Failed to modify order. Response: {response.status_code} - {response.text}")
-                    return jsonify({'success': False, 'message': 'Failed to modify order'})
+        try:
+            response = requests.post(modify_order_url, json=payload)
 
-            except requests.exceptions.RequestException as e:
-                print(f"Error while sending request: {e}")
-                return jsonify({'success': False, 'message': 'Error while sending request'})
+            if response.status_code == 200:
+                print(f"Order modification sent successfully: {response.json()}")
+                if order:
+                    order.limitprice = new_limit_price
+                    db_session.commit()
+                return jsonify({'success': True})
+            else:
+                print(f"Failed to modify order. Response: {response.status_code} - {response.text}")
+                return jsonify({'success': False, 'message': 'Failed to modify order'})
 
-        else:
-            return jsonify({'success': False, 'message': 'Invalid orderRef'})
+        except requests.exceptions.RequestException as e:
+            print(f"Error while sending request: {e}")
+            return jsonify({'success': False, 'message': 'Error while sending request'})
+
     
     else:
         # Handle Macro Orders
@@ -1085,21 +1075,13 @@ def cancel_order_endpoint():
     if not order_id:
         return jsonify({'success': False, 'message': 'Invalid order ID'})
 
-    # Mapping order_ref to ports
-    service_ports = {
-        'ZN_Momentum_5': 5055,
-        'ZN_Chop_30': 5056,
-        'ZN_Trend_60': 5057,
-        'ZN_Volume_Spike_60': 5058
-    }
-
     db_session = Session()
     completed_data_id = db_session.query(orderDetails).filter_by(order_id=order_id).first()
 
     # If strategy is in mapping → send cancel request to respective service
-    if order_ref in service_ports:
-        port = service_ports[order_ref]
-        cancel_order_url = f"http://localhost:{port}/cancel_order"
+    if order_ref != "Macro_Order":
+
+        cancel_order_url = f"http://localhost:6000/cancel_order"
         payload = {"orderId": order_id}
 
         try:
