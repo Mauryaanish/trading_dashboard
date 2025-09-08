@@ -165,6 +165,7 @@
 
 
         // Fetch and update live orders
+        // Fetch and update live orders
         let isEditingLimitPrice = false;  // Track if the user is editing limit price
 
         function fetchLiveOrders() {
@@ -191,10 +192,12 @@
                             'black';
 
                         const isOpenOrder = order.executed_order_status === 'Open Order';
-
                         const orderTime = order.order_time ? order.order_time.split(' ')[0] : '-';
                         const limitPrice = order.limitprice ?? '-';
                         const orderType = order.ordertype ?? '-';
+
+                        // ✅ check if this is a TWS order
+                        const isTwsOrder = order.order_ref && order.order_ref.trim() === 'TWS_Order';
 
                         const row = document.createElement('tr');
                         row.innerHTML = `
@@ -203,10 +206,10 @@
                             <td style="color: ${actionColor};">${actionText}</td>
                             <td>${order.quantity}</td>
                             <td class="limit-price-cell" data-order-id="${order.order_id}">
-                                ${isOpenOrder ? 
+                                ${isOpenOrder && !isTwsOrder ? 
                                     `<span class="limit-price" title="Update Limit Price">${limitPrice}</span>
-                                    <input type="text" class="limit-price-input" style="display:none;" value="${limitPrice}" />` : 
-                                    limitPrice}
+                                    <input type="text" class="limit-price-input" style="display:none;" value="${limitPrice}" />` 
+                                    : limitPrice}
                             </td>
                             <td>${orderType}</td>
                             <td>${order.order_time || '-'}</td>
@@ -215,50 +218,50 @@
                             <td>${order.executed_order_status}</td>
                             <td>${order.order_executed_time}</td>
                             <td>
-                                ${isOpenOrder ? `<button class="cancel-btn" data-order-id="${order.order_id}">Cancel</button>` : ''}
-                                ${isOpenOrder ? `<button class="update-btn" data-order-id="${order.order_id}" style="display:none; background-color: #e0f7fa; color: #333; border: 1px solid #00796b; padding: 5px 10px;">Price Update</button>` : ''}
-
-
+                                ${isOpenOrder && !isTwsOrder ? 
+                                    `<button class="cancel-btn" data-order-id="${order.order_id}">Cancel</button>
+                                    <button class="update-btn" data-order-id="${order.order_id}" style="display:none; background-color: #e0f7fa; color: #333; border: 1px solid #00796b; padding: 5px 10px;">Price Update</button>` 
+                                    : ''}
                             </td>
                         `;
                         tableBody.appendChild(row);
 
-                        // Handle limit price input change
-                        if (isOpenOrder) {
+                        // ✅ Only attach handlers if open and NOT TWS_Order
+                        if (isOpenOrder && !isTwsOrder) {
                             const limitPriceCell = row.querySelector('.limit-price-cell');
                             const limitPriceSpan = limitPriceCell.querySelector('.limit-price');
                             const limitPriceInput = limitPriceCell.querySelector('.limit-price-input');
                             const updateButton = row.querySelector('.update-btn');
 
-                            // Apply a light red background color to the whole limit price cell
-                            limitPriceCell.style.backgroundColor = '#e0f7fa'; // Light red background for open orders
+                            // Highlight editable cell
+                            limitPriceCell.style.backgroundColor = '#e0f7fa';
 
-                            // Event listener to toggle input field when clicking the limit price
+                            // Toggle input field
                             limitPriceSpan.addEventListener('click', () => {
                                 limitPriceSpan.style.display = 'none';
                                 limitPriceInput.style.display = 'inline';
                                 limitPriceInput.focus();
-                                isEditingLimitPrice = true; // User started editing
+                                isEditingLimitPrice = true;
                             });
 
-                            // Event listener to handle changes in the input field
+                            // Show update button on change
                             limitPriceInput.addEventListener('input', () => {
-                                updateButton.style.display = 'inline'; // Show Update button when the price changes
+                                updateButton.style.display = 'inline';
                             });
 
-                            // Handle input field blur (when user clicks outside)
+                            // Restore span on blur
                             limitPriceInput.addEventListener('blur', () => {
                                 limitPriceSpan.style.display = 'inline';
                                 limitPriceInput.style.display = 'none';
-                                isEditingLimitPrice = false; // User finished editing
+                                isEditingLimitPrice = false;
                             });
 
-                            // Handle "Cancel" button click
+                            // Cancel button
                             row.querySelector('.cancel-btn').addEventListener('click', function() {
-                                cancelOrder(order.order_id , order.order_ref);
+                                cancelOrder(order.order_id, order.order_ref);
                             });
 
-                            // Handle "Update" button click
+                            // Update button
                             updateButton.addEventListener('click', function() {
                                 const newLimitPrice = limitPriceInput.value.trim();
                                 if (newLimitPrice && newLimitPrice !== limitPrice) {
@@ -266,8 +269,8 @@
                                     limitPriceSpan.textContent = newLimitPrice;
                                     limitPriceInput.style.display = 'none';
                                     limitPriceSpan.style.display = 'inline';
-                                    updateButton.style.display = 'none'; // Hide Update button after updating
-                                    isEditingLimitPrice = false; // User finished editing after pressing Update
+                                    updateButton.style.display = 'none';
+                                    isEditingLimitPrice = false;
                                 }
                             });
                         }
@@ -278,6 +281,7 @@
                 })
                 .catch(error => console.error('Error fetching live orders:', error));
         }
+
 
 
 

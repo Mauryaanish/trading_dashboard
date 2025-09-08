@@ -1052,7 +1052,7 @@ def run_ib_api():
     # loadenv()
     ib_app.connect(ip, port, client_id)
    
-    #ib_app.connect('127.0.0.1', 4002, 365)
+    #ib_app.connect('127.0.0.1', 4002, 2)
     #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 5002 , 15)
     time.sleep(10)
