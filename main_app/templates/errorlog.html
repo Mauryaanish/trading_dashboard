@@ -106,6 +106,19 @@
         // Load default errors on page load
         fetchErrorData();
 
+        // ✅ Refresh every 30 seconds
+        // ✅ Refresh every 30 seconds with the current dropdown value
+        setInterval(() => {
+            const currentSource = document.getElementById('error-source').value;
+            fetchErrorData(currentSource);
+        }, 5000);
+
+        // Load default errors on page load
+        document.addEventListener("DOMContentLoaded", () => {
+            const currentSource = document.getElementById('error-source').value;
+            fetchErrorData(currentSource);
+        });
+
         // fetch the id connect and diconnect
         function fetchIDConnect() {
             fetch('/get_id_connect')  // Flask route to get the ID Connect value
