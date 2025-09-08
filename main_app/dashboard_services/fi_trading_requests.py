@@ -858,6 +858,11 @@ class IBApp(EWrapper, EClient):
             
 ## Check open order position
     def openOrder(self, orderId: int, contract: Contract, order: Order, orderState: OrderState):
+        if not order.orderRef or not order.orderRef.strip():
+            order.orderRef = "TWS_Order"
+
+        if orderId == 0:
+            orderId = order.permId
         """ This function is called for each open order. """
         #print(f"Open Order: OrderId: {orderId}, Symbol: {contract.symbol}, Action: {order.action}, Quantity: {order.totalQuantity}, Price: {order.lmtPrice}, Status: {orderState.status}")
         self.open_orders.append({
@@ -931,7 +936,7 @@ class IBApp(EWrapper, EClient):
     def execDetails(self, reqId: int, contract: Contract, execution: Execution):
         """Called when a trade (execution) occurs."""
         if not execution.orderRef or not execution.orderRef.strip():
-            execution.orderRef = "TWS ORDERS"
+            execution.orderRef = "Macro_Order"
         print(f"Execution details: {execution.orderId}, Symbol: {contract.symbol}, Action: {execution.side}, Quantity: {execution.shares}, Price: {execution.price}, Time: {execution.time} , orderRef : {execution.orderRef}")
         self.executions.append({
             "execId": execution.execId,
