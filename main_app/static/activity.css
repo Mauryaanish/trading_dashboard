@@ -327,3 +327,41 @@ tr:hover {
     margin: 0 auto;
     padding: 0 15px;
 }
+
+
+
+/* 🌟 Mobile Responsive - Show only selected columns on mobile */
+/* 🌟 Mobile Responsive - Show only selected columns on mobile */
+@media (max-width: 768px) {
+    /* Hide unwanted columns in the header */
+    #orders-table th:nth-child(1),  /* Order ID */
+    #orders-table th:nth-child(6),  /* Order Type */
+    #orders-table th:nth-child(7),  /* Order Time */
+    #orders-table th:nth-child(8),  /* Order Executed Price */
+    #orders-table th:nth-child(11) { /* Order Executed Time */
+        display: none;
+    }
+
+    /* Hide unwanted columns in the body */
+    #orders-table td:nth-child(1),
+    #orders-table td:nth-child(6),
+    #orders-table td:nth-child(7),
+    #orders-table td:nth-child(8),
+    #orders-table td:nth-child(11) {
+        display: none;
+    }
+
+    /* Reduce padding and font-size for mobile */
+    #orders-table th,
+    #orders-table td {
+        padding: 6px 8px;
+        font-size: 12px;
+    }
+
+    /* Allow horizontal scroll if table is wide */
+    #orders-table {
+        width: 100%;
+        overflow-x: auto;
+        display: block;
+    }
+}

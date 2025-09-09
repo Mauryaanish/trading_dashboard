@@ -937,6 +937,9 @@ class IBApp(EWrapper, EClient):
         """Called when a trade (execution) occurs."""
         if not execution.orderRef or not execution.orderRef.strip():
             execution.orderRef = "Macro_Order"
+
+        if execution.orderId == 0:
+            execution.orderId = execution.permId
         print(f"Execution details: {execution.orderId}, Symbol: {contract.symbol}, Action: {execution.side}, Quantity: {execution.shares}, Price: {execution.price}, Time: {execution.time} , orderRef : {execution.orderRef}")
         self.executions.append({
             "execId": execution.execId,

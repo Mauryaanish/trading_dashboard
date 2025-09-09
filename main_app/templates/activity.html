@@ -278,6 +278,8 @@
 
                     populateFilterDropdowns();
                     filterOrders();
+                    // ✅ Apply mobile abbreviation **after table is rendered**
+                    updateMobileOrderRef();
                 })
                 .catch(error => console.error('Error fetching live orders:', error));
         }
@@ -454,9 +456,69 @@
             });
         }
         
-        
+        // Rename "Quantity" to "Qty" on mobile
+        function updateMobileColumnNames() {
+            if (window.innerWidth <= 768) {
+                const ths = document.querySelectorAll('#orders-table th');
+                ths.forEach((th, index) => {
+                    if (th.textContent.trim() === 'Quantity') {
+                        th.textContent = 'Qty';
+                    }
+                });
+            } else {
+                // Reset back to original on larger screens if needed
+                const ths = document.querySelectorAll('#orders-table th');
+                ths.forEach((th, index) => {
+                    if (th.textContent.trim() === 'Qty') {
+                        th.textContent = 'Quantity';
+                    }
+                });
+            }
+        }
 
+        // Run on page load and window resize
+        window.addEventListener('load', updateMobileColumnNames);
+        window.addEventListener('resize', updateMobileColumnNames);
 
+        // Update OrderRef column for mobile view
+        function updateMobileOrderRef() {
+            if (window.innerWidth <= 768) {
+                const rows = document.querySelectorAll('#orders-table tbody tr');
+                rows.forEach(row => {
+                    const orderRefCell = row.cells[8]; // OrderRef is 9th column (index 8)
+                    if (orderRefCell) {
+                        const originalText = orderRefCell.getAttribute('data-original') || orderRefCell.textContent.trim();
+
+                        // Store the original text in a data attribute to reset later
+                        orderRefCell.setAttribute('data-original', originalText);
+
+                        // Modify the text for mobile
+                        if (originalText === 'Macro_Order') {
+                            orderRefCell.textContent = 'Macro';
+                        } else if (originalText === 'TWS_Order') {
+                            orderRefCell.textContent = 'TWS';
+                        } else {
+                            orderRefCell.textContent = 'Algo';
+                        }
+                    }
+                });
+            } else {
+                // Reset to original text on desktop
+                const rows = document.querySelectorAll('#orders-table tbody tr');
+                rows.forEach(row => {
+                    const orderRefCell = row.cells[8];
+                    if (orderRefCell && orderRefCell.getAttribute('data-original')) {
+                        orderRefCell.textContent = orderRefCell.getAttribute('data-original');
+                    }
+                });
+            }
+        }
+
+        // Run on page load and window resize
+        // window.addEventListener('load', updateMobileOrderRef);
+        window.addEventListener('resize', updateMobileOrderRef);
+
+    
     </script>
     <!-- Footer -->
     <footer class="footer">
