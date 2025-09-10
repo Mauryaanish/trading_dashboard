@@ -456,21 +456,26 @@
             });
         }
         
-        // Rename "Quantity" to "Qty" on mobile
+        // Rename "Quantity" -> "Qty" and "Symbol" -> "Sym" on mobile
         function updateMobileColumnNames() {
+            const ths = document.querySelectorAll('#orders-table th');
             if (window.innerWidth <= 768) {
-                const ths = document.querySelectorAll('#orders-table th');
-                ths.forEach((th, index) => {
-                    if (th.textContent.trim() === 'Quantity') {
+                ths.forEach(th => {
+                    const text = th.textContent.trim();
+                    if (text === 'Quantity') {
                         th.textContent = 'Qty';
+                    } else if (text === 'Symbol') {
+                        th.textContent = 'Sym';
                     }
                 });
             } else {
-                // Reset back to original on larger screens if needed
-                const ths = document.querySelectorAll('#orders-table th');
-                ths.forEach((th, index) => {
-                    if (th.textContent.trim() === 'Qty') {
+                // Reset back to original on larger screens
+                ths.forEach(th => {
+                    const text = th.textContent.trim();
+                    if (text === 'Qty') {
                         th.textContent = 'Quantity';
+                    } else if (text === 'Sym') {
+                        th.textContent = 'Symbol';
                     }
                 });
             }
@@ -479,6 +484,9 @@
         // Run on page load and window resize
         window.addEventListener('load', updateMobileColumnNames);
         window.addEventListener('resize', updateMobileColumnNames);
+
+
+        
 
         // Update OrderRef column for mobile view
         function updateMobileOrderRef() {

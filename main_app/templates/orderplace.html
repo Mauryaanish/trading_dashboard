@@ -405,6 +405,75 @@
 </div>
 
     <script>
+        // *******************************************************************************************************
+        // Rename "Timestamp" -> "Time" and "Symbol" -> "Sym" on mobile
+        function updateMobileColumnNames() {
+            const ths = document.querySelectorAll('#market-data-table thead th'); // ✅ fixed selector
+            if (window.innerWidth <= 768) {
+                ths.forEach(th => {
+                    const text = th.textContent.trim();
+                    if (text === 'Timestamp') {
+                        th.textContent = 'Time';
+                    } else if (text === 'Symbol') {
+                        th.textContent = 'Sym';
+                    }
+                });
+            } else {
+                // Reset back to original on larger screens
+                ths.forEach(th => {
+                    const text = th.textContent.trim();
+                    if (text === 'Time') {
+                        th.textContent = 'Timestamp';
+                    } else if (text === 'Sym') {
+                        th.textContent = 'Symbol';
+                    }
+                });
+            }
+        }
+
+        // Run on page load and window resize
+        window.addEventListener('load', updateMobileColumnNames);
+        window.addEventListener('resize', updateMobileColumnNames);
+
+        // Function to trim table column names on mobile
+        function updateMobileTableHeaders() {
+            const table = document.getElementById('orders-table');
+            if (!table) return;
+
+            const ths = table.querySelectorAll('thead th');
+
+            if (window.innerWidth <= 768) {
+                ths.forEach(th => {
+                    const text = th.textContent.trim();
+                    switch(text) {
+                        case 'Symbol': th.textContent = 'Sym'; break;
+                        case 'Action': th.textContent = 'Act'; break;
+                        case 'Quantity': th.textContent = 'Qty'; break;
+                        case 'Order Type': th.textContent = 'Order'; break;
+                        case 'Limit Price': th.textContent = 'Limit'; break;
+                        case 'Action Button': th.textContent = 'Btn'; break;
+                    }
+                });
+            } else {
+                // Reset back to original names on larger screens
+                ths.forEach(th => {
+                    const text = th.textContent.trim();
+                    switch(text) {
+                        case 'Sym': th.textContent = 'Symbol'; break;
+                        case 'Act': th.textContent = 'Action'; break;
+                        case 'Qty': th.textContent = 'Quantity'; break;
+                        case 'Order': th.textContent = 'Order Type'; break;
+                        case 'Limit': th.textContent = 'Limit Price'; break;
+                        case 'Btn': th.textContent = 'Action Button'; break;
+                    }
+                });
+            }
+        }
+
+        // Run on page load and window resize
+        window.addEventListener('load', updateMobileTableHeaders);
+        window.addEventListener('resize', updateMobileTableHeaders);
+    // ************************************************************************************************************
 // ---------------------------------------------------------------limit price plus and minus------------------------------------------------------------------------------------------------
         // Already defined earlier 
         const SYMBOL_STEP_MAP = {
@@ -1482,7 +1551,9 @@
         var messageBox = document.getElementById('messageBox');
         messageBox.style.display = 'none';
         }
-
+    
+   
+    
     
     </script>
      <!-- Footer -->

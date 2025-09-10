@@ -875,6 +875,7 @@
         align-items: center;
         background: #f0f0f0;
         border-left: 1px solid #ccc;
+        gap: 5px;
     }
 
     .arrow-buttons button {
@@ -1002,4 +1003,6 @@
         margin: 0 auto;
         padding: 0 15px;
     }
+
+
 

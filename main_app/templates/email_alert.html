@@ -194,6 +194,29 @@
         document.getElementById("price-up").addEventListener("click", () => stepAlertPriceInput(1));
         document.getElementById("price-down").addEventListener("click", () => stepAlertPriceInput(-1));
     });
+
+    //  Rename "Timestamp" -> "Time" and "Symbol" -> "Sym" on mobile
+    function updateMobileTableHeaders() {
+        const ths = document.querySelectorAll(".table-section table thead th");
+        if (!ths.length) return;
+
+        if (window.innerWidth <= 768) {
+            ths.forEach(th => {
+                const text = th.textContent.trim();
+                if (text === "Symbol") th.textContent = "Sym";
+                if (text === "Condition") th.textContent = "Trig";
+            });
+        } else {
+            // Reset to original when back to desktop
+            ths.forEach(th => {
+                if (th.textContent === "Sym") th.textContent = "Symbol";
+                if (th.textContent === "Trig") th.textContent = "Condition";
+            });
+        }
+    }
+
+    window.addEventListener("load", updateMobileTableHeaders);
+    window.addEventListener("resize", updateMobileTableHeaders);
 </script>
 
 <!-- Footer -->

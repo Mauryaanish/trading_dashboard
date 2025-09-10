@@ -114,11 +114,13 @@
         text-decoration: none;
         font-weight: bold;
         width: 100%;
+        box-sizing: border-box;  /* ✅ Keeps padding inside width */
     }
 
     /* Hover Effect for Dropdown Links */
     .dropdown-content a:hover {
-        background-color: #f1f1f1;
+        background-color: #e5afaf;
+        border-radius: 5px;  /* ✅ Optional: rounded hover effect */
     }
 
     /* Show Dropdown on Hover */
@@ -223,7 +225,7 @@
         flex-wrap: wrap; /* Allow wrapping */
         justify-content: space-between;
         gap: 0px;
-        padding: 20px;
+        /* padding: 20px; */
         box-sizing: border-box;
     }
 

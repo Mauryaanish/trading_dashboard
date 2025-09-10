@@ -150,3 +150,21 @@
             margin: 0 auto;
             padding: 0 15px;
         }
+
+        /* Mobile responsive: show only first 3 columns */
+        @media (max-width: 768px) {
+            table thead th:nth-child(4),
+            table tbody td:nth-child(4) {
+                display: none; /* hide the 4th column (Account) */
+            }
+
+            /* Optional: make table scrollable horizontally if needed */
+            .table-container {
+                overflow-x: auto;
+            }
+
+            /* Optional: smaller font size for mobile */
+            table {
+                font-size: 14px;
+            }
+        }

@@ -189,3 +189,19 @@
     }
 
 
+/* Default: show all columns */
+.table-section table th,
+.table-section table td {
+    display: table-cell;
+}
+
+/* Mobile view: hide specific columns */
+@media (max-width: 768px) {
+    /* Hide "User Name" (4th col) and "Status" (5th col) */
+    .table-section table th:nth-child(4),
+    .table-section table td:nth-child(4),
+    .table-section table th:nth-child(5),
+    .table-section table td:nth-child(5) {
+        display: none;
+    }
+}
