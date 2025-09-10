@@ -336,8 +336,8 @@
                     longSlippageInput.placeholder = 'Long';
                     longSlippageInput.value = strategy.long_slippage || 0.0;
                     longSlippageInput.step = "1";
-                    longSlippageInput.min = -30;
-                    longSlippageInput.max = 20;
+                    longSlippageInput.min = -500;
+                    longSlippageInput.max = 10;
                     longSlippageInput.style.width = '100%';
                     longSlippageInput.style.marginRight = '5%';
                     longSlippageCell.appendChild(longSlippageInput);
@@ -350,8 +350,8 @@
                     shortSlippageInput.placeholder = 'Short';
                     shortSlippageInput.value = strategy.short_slippage || 0.0;
                     shortSlippageInput.step = "1";
-                    shortSlippageInput.min = -30;
-                    shortSlippageInput.max = 20;
+                    shortSlippageInput.min = -500;
+                    shortSlippageInput.max = 10;
                     shortSlippageInput.style.width = '100%';
                     shortSlippageInput.style.marginRight = '5%';
                     shortSlippageCell.appendChild(shortSlippageInput);
