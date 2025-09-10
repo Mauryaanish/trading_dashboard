@@ -136,33 +136,46 @@
         // Apply filtering
         function filterOrders() {
             const orderRefFilter = currentFilterValues.orderRef.toLowerCase();
-            const statusFilter = currentFilterValues.executedStatus.toLowerCase();
+            const statusFilter = (currentFilterValues.executedStatus || 'all').toLowerCase();
             const orderTimeFromFilter = currentFilterValues.orderTimeFrom;
             const orderTimeToFilter = currentFilterValues.orderTimeTo;
 
             const rows = document.querySelectorAll('#orders-table tbody tr');
 
             rows.forEach(row => {
-                const orderRefText = row.cells[8]?.textContent.trim().toLowerCase() || ""; // OrderRef (9th column)
-                const executedStatusText = row.cells[9]?.textContent.trim().toLowerCase() || ""; // Executed Order Status (10th column)
-                const orderTimeText = row.cells[6]?.textContent.split(' ')[0] || ""; // Extract only date part
+                const orderRefText = (row.cells[8]?.textContent || '').trim().toLowerCase();
+                // Normalize executed status for reliable checks
+                const executedStatusText = (row.cells[9]?.textContent || '').trim().toLowerCase();
+                const orderTimeText = (row.cells[6]?.textContent || '').split(' ')[0] || '';
 
-                // Check if the order's date is within the selected range
-                const matchOrderTime = (orderTimeFromFilter === "" || orderTimeToFilter === "" ||
-                    (orderTimeText >= orderTimeFromFilter && orderTimeText <= orderTimeToFilter));
+                // OrderRef filter (simple contains match)
+                const matchOrderRef = (orderRefFilter === 'all' || orderRefText.includes(orderRefFilter));
 
-                const matchOrderRef = (orderRefFilter === "all" || orderRefText.includes(orderRefFilter));
-                const matchStatus = (statusFilter === "all" || executedStatusText.includes(statusFilter));
+                // Detect open orders robustly (matches "open", "open order", etc.)
+                const isOpenOrder = executedStatusText.indexOf('open') !== -1;
 
-                if (matchOrderRef && matchStatus && matchOrderTime) {
-                    row.style.display = '';  // Show matching rows
+                let showRow = false;
+
+                if (isOpenOrder) {
+                    // OPEN ORDERS: ignore date filter entirely.
+                    // Still respect the status filter: show only when user selected "all" or "open".
+                    const statusAllowsOpen = (statusFilter === 'all' || statusFilter === 'open' || statusFilter === 'open order');
+                    showRow = matchOrderRef && statusAllowsOpen;
                 } else {
-                    row.style.display = 'none';  // Hide non-matching rows
+                    // NON-OPEN ORDERS: apply strict status matching (if a status other than 'all' is chosen)
+                    const matchStatus = (statusFilter === 'all' || executedStatusText === statusFilter);
+                    // Apply date-range filtering for non-open orders (only if user supplied dates)
+                    const matchOrderTime = (
+                        orderTimeFromFilter === "" ||
+                        orderTimeToFilter === "" ||
+                        (orderTimeText >= orderTimeFromFilter && orderTimeText <= orderTimeToFilter)
+                    );
+                    showRow = matchOrderRef && matchStatus && matchOrderTime;
                 }
+
+                row.style.display = showRow ? '' : 'none';
             });
         }
-
-
 
         // Fetch and update live orders
         // Fetch and update live orders
