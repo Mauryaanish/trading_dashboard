@@ -750,32 +750,32 @@ def serve_pdf(filename):
 # 2. Live PnL from IBKR
 @app.route('/live_pnl', methods=['GET', 'HEAD'])
 def live_pnl():
-    current_datetime = import_dubai_time()
-    if not ib_app.live_pnl_data:
-        pass
-        print("No live PnL data available. due to not ib_app.live_pnl_data",current_datetime)
-    else:
-        print(f"Current Date Time: {current_datetime} | Live PnL data: {ib_app.live_pnl_data}")
-    return jsonify(ib_app.live_pnl_data)
+    try:
+        # Fetch latest PnL row
+        pnl_record = LivePnlData.query.order_by(LivePnlData.id.desc()).first()
 
-@app.route('/live_pnl_test', methods=['GET', 'HEAD'])
-def live_pnl_test():
-    current_datetime = import_dubai_time()
+        if pnl_record:
+            result = [{
+                "dailyPnL": float(pnl_record.dailyPnL or 0),
+                "realizedPnL": float(pnl_record.realizedPnL or 0),
+                "unrealizedPnL": float(pnl_record.unrealizedPnL or 0)
+            }]
+        else:
+            # If no data exists, return empty
+            result = []
 
-    if not ib_app.live_pnl_data:
-        print("No live PNL ")
-        return jsonify([])  # empty list when no data
+        return jsonify(result)
 
-    print(f"Current Date Time: {current_datetime} | Live PnL data: {ib_app.live_pnl_data}")
+    except Exception as e:
+        print(f"Error in /live_pnl route: {e}")
+        return jsonify([]), 500
 
-    # always return as a list
-    return jsonify([ib_app.live_pnl_data] if isinstance(ib_app.live_pnl_data, dict) else ib_app.live_pnl_data)
 
 
 
 @app.route('/live_positions', methods=['GET', 'HEAD'])
 def live_positions():
-    # print('live position ---------' , ib_app.live_position_data)
+    #print('live position ---------' , ib_app.live_position_data)
     
     return jsonify(ib_app.live_position_data)
 
@@ -1055,7 +1055,7 @@ def deactivate_alert():
 
 #     threading.Thread(target=request_loop, daemon=True).start()
 #     print("✅ Continuous request loop started.")
-
+ 
 def run_ib_api():
     load_dotenv()
     current_datetime = import_dubai_time()
