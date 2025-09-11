@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
-
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
 
     <style>
         :where([class^="ri-"])::before {
@@ -118,6 +118,18 @@
                     <a href="#" class="lg:hidden px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
                         <span id="id-connect-value-mobile">--</span>
                     </a>
+
+                    <!-- Desktop: Time Display -->
+                    <div class="hidden lg:flex items-center space-x-4 text-sm">
+                        <span id="local-time"
+                            class="font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">
+                            Dubai: --
+                        </span>
+                        <span id="time"
+                            class="font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                            IST: --
+                        </span>
+                    </div>                   
 
                 </nav>
 
@@ -245,7 +257,7 @@
                                                 Ask</th>
                                             <th
                                                 class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
-                                                Timestamp</th>
+                                                Dubai Timestamp</th>
                                             <th
                                                 class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
                                                 Notice Day</th>
