@@ -48,6 +48,39 @@
 
 <body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
 
+
+
+
+    <!-- Flash Message Box -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="fixed inset-0 flex items-center justify-center z-50 bg-black/30">
+            <div id="messageBox" 
+                class="max-w-lg w-full bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+                <ul class="space-y-2">
+                    {% for category, message in messages %}
+                        <li class="text-sm font-medium 
+                            {% if category == 'success' %}text-green-600 dark:text-green-400
+                            {% elif category == 'error' %}text-red-600 dark:text-red-400
+                            {% elif category == 'warning' %}text-yellow-600 dark:text-yellow-400
+                            {% else %}text-gray-700 dark:text-gray-300{% endif %}">
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <div class="flex justify-end mt-4">
+                    <button onclick="closeMessage()" 
+                            class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded-md transition">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% endwith %}
+
+
+
     <header
         class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-sm z-50 border-b border-gray-200 dark:border-gray-700">
         <div class="px-4 sm:px-6 lg:px-8">
@@ -443,7 +476,6 @@
 
 
 
-
 <!-- Market Data ID Connect Script -->
     <script>
     function fetchIDConnect() {
@@ -708,6 +740,27 @@
     // Run immediately + refresh every 5s
     fetchStrategyPositions();
     setInterval(fetchStrategyPositions, 5000);
+    </script>
+
+    <!-- Flash Message Close Script -->
+    <script>
+        // Function to close the flash message box
+        function closeMessage() {
+            const messageBox = document.getElementById('messageBox');
+            if (messageBox) {
+                messageBox.parentElement.remove();  // removes the whole flash container
+            }
+        }
+
+        // Optional: Auto-close after 5 seconds
+        document.addEventListener("DOMContentLoaded", () => {
+            const messageBox = document.getElementById('messageBox');
+            if (messageBox) {
+                setTimeout(() => {
+                    closeMessage();
+                }, 5000);
+            }
+        });
     </script>
 
 </body>
