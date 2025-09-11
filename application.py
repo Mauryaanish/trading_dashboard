@@ -883,7 +883,7 @@ def update_limit_price():
     qty = data.get('qty')
     order_ref = data.get('orderRef')
     action = data.get('action')
-
+    print(f"Received data: order_id={order_id}, new_limit_price={new_limit_price}, symbol={symbol}, qty={qty}, order_ref={order_ref}, action={action}")
 
     if order_ref != "Macro_Order":
         db_session = Session()
