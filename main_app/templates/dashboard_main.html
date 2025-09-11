@@ -386,7 +386,7 @@
         document.addEventListener('DOMContentLoaded', function () {
             const themeToggle = document.getElementById('theme-toggle');
             const html = document.documentElement;
-            const savedTheme = localStorage.getItem('theme') || 'light';
+            const savedTheme = localStorage.getItem('theme') || 'dark';
             html.classList.toggle('dark', savedTheme === 'dark');
             themeToggle.addEventListener('click', function () {
                 themeToggle.classList.add('scale-90');
