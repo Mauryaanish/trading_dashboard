@@ -1,472 +1,368 @@
-<!-- /home/eanand/ean/fi_trading/fi_trading_anish/order_place_ib_dashboad/templates/dashboard_main.html -->
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>FI Dashboard</title>
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-        <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"> -->
-        <!-- <link rel="stylesheet" href="static\style.css"> -->
-        <link rel="stylesheet" href="{{ url_for('static', filename='dashboard_main.css') }}">
 
-    </head>
-<body>
-
-        <!-- Flash Message Box -->
-        {% with messages = get_flashed_messages() %}
-        {% if messages %}
-            <div class="message-container" id="messageBox">
-                <ul>
-                    {% for message in messages %}
-                        <li>{{ message }}</li>
-                    {% endfor %}
-                </ul>
-                <div class="buttons">
-                    <button class="ok-button" onclick="closeMessage()">OK</button>
-                </div>
-            </div>
-        {% endif %}
-    {% endwith %}
+<head>
+    <script type="text/javascript" crossorigin="anonymous" async="" src="js/array.js"></script>
+    <script src="js/e.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quant FI Trading Dashboard</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
 
 
-    <!-- Main container for Logo, Navigation Buttons, ID & Time, and Account/Logout -->
-    <div class="id-time-button-container">
-        
-        <!-- Left Section: Logo & Navigation Buttons -->
-        <div class="logo-nav-container">
-            <img src="/static/logo.png" alt="Logo" class="logo">  <!-- Change path if needed -->
-            
-            <button class="trade-panel-button" onclick="window.location.href='/orderplace';">Trade Panel</button>
-            <button class="trade-log-button" onclick="window.location.href='/activity';">Activity</button>
-            <button class="controller-button" onclick="window.open('/controller', '_blank');">Controller</button>
-        </div>
-
-        <!-- Middle Section: ID Connect & Time Container -->
-        <div class="id-time-container">
-            <div class="id-connect-box">
-                <strong>Market Data:</strong> <span id="id-connect-value">Loading...</span>
-            </div>
-            <div class="time-box" id="local-time">Local Time: Loading...</div>
-            <div class="time-box" id="time"></div>
-        </div>
-
-        <!-- Right Section: Account Dropdown & Logout -->
-        <div class="button-container">
-            <!-- Account Button with Dropdown -->
-            <div class="account-dropdown">
-                <button class="account-button">Account ▼</button>
-                <div class="dropdown-content">
-                    <!-- Trigger Modal for Live Account Value -->
-                    <a href="/account_value" id="toggle-account-values">Live Account Value</a>
-                    <a href="/p&l">P&L Dashboard</a>
-                    <a href="/HeatMapPlot">Portfolio Analytics</a>
-
-                    {% if full_button_access %}
-                    <a href="/errorlog">Error Log</a>
-                    <a href="/restart" id="restart-dashboard" style="color: rgb(32, 230, 220);">Soft Restart</a>
-                    <a href="/restart_pc" id="hard-restart" style="color: red;">Hard Restart</a>
-                    <!-- <a href="/contract_details" target="_self" style="color: rgb(43, 0, 255);">Add Contract Details</a> -->
-                    <a onclick="window.open('/contract_details', '_blank');">Add Contract Details</a>
-                    {% endif %}
-
-                 
-
-                </div>
-            </div>
-            
-            <!-- Logout Button -->
-            <button class="logout-button" onclick="window.location.href='/logout';">Logout</button>
-        </div>
-
-    </div>
-
-    <!-- Live P&L Section (Standalone Container) -->
-    <div class="section" id="pnl-section">
-        <h2>Live P&L</h2>
-        <table class="data-table" id="pnl-data" style="display:none;">
-            <thead>
-                <tr>
-                    <th>Daily P&L</th>
-                    <th>Unrealized P&L</th>
-                    <th>Realized P&L</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td id="dailyPnL"></td>
-                    <td id="unrealizedPnL"></td>
-                    <td id="realizedPnL"></td>
-                </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <!-- Container for Live Market Data and Live Positions (Two-Part Section) -->
-    <div class="data-sections-container">
-
-    <!-- Live Market Data Section -->
-    <div id="market-data-section" class="data-section">
-        <h2>Live Market Data</h2>
-        <table id="market-data-table">
-        <thead>
-            <tr>
-            <th>Symbol</th>
-            <th>Bid</th>
-            <th>Ask</th>
-            <th>Timestamp</th>
-            <th>Notice Day</th>
-            </tr>
-        </thead>
-        <tbody id="market-data">
-            <!-- Market data rows will be dynamically inserted here -->
-        </tbody>
-        </table>
-    </div>
-
-    <!-- Live Positions Section -->
-    <div class="section" id="positions-section">
-        <h2>Live Positions</h2>
-        <table class="data-table" id="positions-data" style="display:none;">
-        <thead>
-            <tr>
-            <th>Symbol</th>
-            <th>Expiry</th>
-            <th>Position</th>
-            <th>Qty</th>
-            <th>Avg Price</th>
-            </tr>
-        </thead>
-        <tbody id="positions-tbody"></tbody>
-        </table>
-
-        <div class="data-sections-container">
-        <div class="data-section">
-            <h2 class="mb-4 text-center">Strategy Positions</h2>
-            <table id="positions-data">
-            <thead>
-                <tr>
-                <th>Client</th>
-                <th>Symbol</th>
-                <th>Net Position</th>
-                <!-- <th>Action</th> -->
-                </tr>
-            </thead>
-            <tbody id="data-body">
-                <!-- Data will be inserted here by JavaScript -->
-            </tbody>
-            </table>
-        </div>
-        </div>
-    </div>
-
-    </div>
-
-
-
-
+    <style>
+        :where([class^="ri-"])::before {
+            content: "\f3c2";
+        }
+    </style>
     <script>
-        async function fetchData() {
-            try {
-                const response = await fetch("/client_wise/data");
-                const data = await response.json();
-                const tbody = document.getElementById("data-body");
-                tbody.innerHTML = ""; // Clear old rows
-
-                data.forEach(row => {
-                    if (row.qty === 0) return; // Skip rows with qty = 0
-
-                    const tr = document.createElement("tr");
-
-                    // Apply color class based on net position
-                    const netPositionClass = row.qty > 0 ? 'positive' : (row.qty < 0 ? 'negative' : '');
-
-                    tr.innerHTML = `
-                        <td>${row.order_ref}</td>
-                        <td>${row.symbol}</td>
-                        <td class="${netPositionClass}">${row.qty}</td>
-                    `;
-
-                    tbody.appendChild(tr);
-                });
-            } catch (error) {
-                console.error("Failed to fetch data:", error);
-            }
-        }
-
-        fetchData();
-        setInterval(fetchData, 5000);
-
-
-
-        // Get references to the restart buttons
-
-        const restartDashboardButton = document.getElementById('restart-dashboard');
-        const hardRestartButton = document.getElementById('hard-restart');
-
-        // Function to show SweetAlert confirmation before performing a hard refresh
-        function showConfirmationAlert(e, message, restartUrl) {
-            e.preventDefault(); // Prevent default action (navigation)
-
-            Swal.fire({
-                text: message,
-                icon: 'warning',
-                showCancelButton: true,
-                confirmButtonText: 'Yes',
-                cancelButtonText: 'Cancel',
-                reverseButtons: true,
-                customClass: {
-                    popup: 'small-popup',          // Apply small-popup class to the alert
-                    title: 'swal2-title-no-bold'   // Apply custom title class to remove bold
-                }
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    // Send an AJAX request to the backend to trigger the restart
-                    fetch(restartUrl, {
-                        method: 'GET',
-                    }).then(response => {
-                        if (response.ok) {
-                            // Wait for 2 seconds before performing a hard refresh
-                            setTimeout(() => {
-                                location.reload(true); // Perform a hard refresh (reload from the server)
-                            }, 5000); // 2-second delay
-                        } else {
-                            Swal.fire('Error', 'There was an issue restarting the dashboard', 'error');
-                        }
-                    // }).catch(error => {
-                    //     Swal.fire('Error', 'There was an issue connecting to the backend', 'error');
-                    });
-                }
-            });
-        }
-
-        // Add event listeners to the restart buttons
-        restartDashboardButton.addEventListener('click', (e) => {
-            showConfirmationAlert(e, 'Restart the dashboard (Note:- It will take aprox 90 Seconds)', '/restart');
-        });
-
-        hardRestartButton.addEventListener('click', (e) => {
-            showConfirmationAlert(e, 'Hard restart (Note:- It will take approx 5 Min)', '/restart_pc');
-        });
-
-        // fetch the ID connect and disconnect status
-        function fetchIDConnect() {
-            fetch('/get_id_connect')  // Flask route to get the ID Connect value
-                .then(response => response.json())
-                .then(data => {
-                    const idConnectValue = document.querySelector('#id-connect-value');
-                    let value = data.idConnect;  // Get the value from the response
-                    
-                    // Directly display the original value from the response
-                    idConnectValue.textContent = value;
-
-                    // Change the color based on the value
-                    if (value === "Live") {
-                        idConnectValue.style.color = "green";  // Set text color to green if live
-                    } else if (value === "Delayed") {
-                        idConnectValue.style.color = "red";  // Set text color to red if delayed
-                    } else {
-                        idConnectValue.style.color = "black";  // Default color if it's something else
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#10b981'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
                     }
-                })
-                .catch(error => {
-                    console.error('Error fetching ID Connect:', error);
-                    const idConnectValue = document.querySelector('#id-connect-value');
-                    idConnectValue.textContent = 'Error fetching data';
-                    idConnectValue.style.color = 'black';  // Set the color to black in case of error
-                });
-        }
-
-        // Call the function to fetch the value every 5 seconds (5000 ms)
-        setInterval(fetchIDConnect, 5000);
-        // Call the function to fetch the value
-        fetchIDConnect();
-
-        //  // Function to handle restart
-        // document.getElementById('restart-dashboard').addEventListener('click', function(event) {
-        //     event.preventDefault(); // Prevent default link behavior
-
-        //     // Send a request to the server to restart the dashboard
-        //     fetch('/restart', {
-        //         method: 'POST',  // Assuming a POST request to restart
-        //     })
-        //     .then(response => response.text())
-        //     .then(data => {
-        //         alert('Dashboard restarted successfully!');
-        //         console.log(data);
-        //     })
-        //     .catch(error => {
-        //         alert('Error restarting the dashboard!');
-        //         console.error(error);
-        //     });
-        // });
-
-
-
-
-        // Fetch and update market data
-        function fetchMarketData() {
-            fetch('/market_data')
-                .then(response => response.json())
-                .then(data => {
-                    const tableBody = document.getElementById('market-data');
-                    tableBody.innerHTML = ''; // Clear existing data
-
-                    // Define the custom order of symbols
-                    const symbolOrder = ['ZN', 'ZT', 'ZB', 'ZF'];
-
-                    // Loop through the custom symbol order and append data to table
-                    symbolOrder.forEach(symbol => {
-                        if (data[symbol]) {
-                            const row = document.createElement('tr');
-                            const bid = data[symbol].bid ? data[symbol].bid : 'N/A';
-                            const ask = data[symbol].ask ? data[symbol].ask : 'N/A';
-                            const expiry = data[symbol].Expiry ? data[symbol].Expiry : 'N/A';
-                            const datetime = data[symbol].datetime ? data[symbol].datetime : 'N/A';
-
-                            row.innerHTML = `
-                                <td>${symbol}</td>
-                                <td>${bid}</td>
-                                <td>${ask}</td>
-                                <td>${datetime}</td>
-                                <td>${expiry}</td>
-                                
-                            `;
-                            tableBody.appendChild(row);
-                        }
-                    });
-                })
-                .catch(error => console.error('Error fetching market data:', error));
-        }
-
-        // Fetch market data every 2 seconds
-        setInterval(fetchMarketData, 2000);
-
-        // Initial fetch to populate data immediately
-        window.onload = fetchMarketData;
-
-    
-        // Fetch and display PnL data
-        function fetchPnL() {
-    $.getJSON('/live_pnl', function(data) {
-        if (data.length > 0) {
-            const pnl = data[0];
-            $('#pnl-data').show();
-
-            // Set Daily PnL with color based on positive or negative value
-            if (pnl.dailyPnL < 0) {
-                $('#dailyPnL').text(pnl.dailyPnL + ' USD').css('color', 'red');
-            } else {
-                $('#dailyPnL').text(pnl.dailyPnL + ' USD').css('color', 'green');
-            }
-
-            // Set Unrealized PnL with color based on positive or negative value
-            if (pnl.unrealizedPnL < 0) {
-                $('#unrealizedPnL').text(pnl.unrealizedPnL + ' USD').css('color', 'red');
-            } else {
-                $('#unrealizedPnL').text(pnl.unrealizedPnL + ' USD').css('color', 'green');
-            }
-
-            // Set Realized PnL with color based on positive or negative value
-            if (pnl.realizedPnL < 0) {
-                $('#realizedPnL').text(pnl.realizedPnL + ' USD').css('color', 'red');
-            } else {
-                $('#realizedPnL').text(pnl.realizedPnL + ' USD').css('color', 'green');
-            }
-        }
-    }).fail(function() {
-        console.error('Error loading PnL data.');
-    });
-        }
-    
-        // Fetch and display positions data
-        function fetchPositions() {
-            $.getJSON('/live_positions', function(data) {
-                console.log('Data received:', data); 
-                if (data.length > 0) {
-                    $('#positions-data').show();
-                    // Empty the positions table body before adding new rows
-                    $('#positions-tbody').empty();
-
-                    // Create an object to track unique positions
-                    const uniquePositions = {};
-
-                    // Array of month abbreviations
-                    const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
-
-                    // Loop through the data and add only unique positions to the table
-                    data.forEach(function(position) {
-                        // Check if Qty is 0, if so skip this position
-                        if (position.Qty === 0) {
-                            return; // Skip the rest of the loop iteration
-                        }
-
-                        const key = position.Symbol + position.Expiry; // Combine Symbol and Expiry to create a unique key
-                        if (!uniquePositions[key]) {  // If the position is not already added
-                            uniquePositions[key] = true;  // Mark this position as added
-
-                            // Format the Expiry date (assuming it's in YYYYMMDD format)
-                            const expiryDateStr = position.Expiry.toString();
-                            const year = expiryDateStr.substring(0, 4);
-                            const month = expiryDateStr.substring(4, 6);
-                            const day = expiryDateStr.substring(6, 8);
-
-                            // Format the date as '20 MAR 25'
-                            const formattedExpiry = `${day} ${monthNames[parseInt(month, 10) - 1]} ${year.substring(2, 4)}`;
-
-                            // Determine color for "Position" text
-                            let positionText = position.Position;
-                            if (positionText.toLowerCase() === 'short') {
-                                positionText = `<span style="color: red;">${positionText}</span>`; // Short in red
-                            } else if (positionText.toLowerCase() === 'long') {
-                                positionText = `<span style="color: green;">${positionText}</span>`; // Long in green
-                            }
-
-                            // Check if position_flag is 'red' before appending data
-                            if (position.position_flag === 'red') {
-                                // Only append with red background and skip actual data
-                                $('#positions-tbody').append(`
-                                    <tr style="background-color: #f8d7da;">
-                                        <td>${position.Symbol}</td>
-                                        <td>${formattedExpiry}</td>
-                                        <td>${positionText}</td>
-                                        <td>${Math.abs(position.Qty)}</td>
-                                        <td>${position.Avg_Cost}</td>
-                                    </tr>
-                                `);
-                            } else {
-                                // Append the actual data row
-                                $('#positions-tbody').append(`
-                                    <tr>
-                                        <td>${position.Symbol}</td>
-                                        <td>${formattedExpiry}</td>
-                                        <td>${positionText}</td>
-                                        <td>${Math.abs(position.Qty)}</td>
-                                        <td>${position.Avg_Cost}</td>
-                                    </tr>
-                                `);
-                            }
-                        }
-                    });
                 }
-            }).fail(function() {
-                console.error('Error loading Positions data.');
-            });
+            }
         }
+    </script>
+</head>
 
-    
-        // Start fetching PnL and positions data every 5 seconds on page load
-        $(document).ready(function() {
-            fetchPnL();  // Fetch the PnL data once when page loads
-            fetchPositions();  // Fetch the Positions data once when page loads
-            
-            // Set intervals for automatic updates
-            setInterval(fetchPnL, 5000);  // Fetch PnL every 5 seconds
-            setInterval(fetchPositions, 5000);  // Fetch Positions every 5 seconds
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+    <header
+        class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-sm z-50 border-b border-gray-200 dark:border-gray-700">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+                <div class="flex items-center">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="h-10 w-auto">
+                </div>
+
+
+                <nav class="hidden lg:flex items-center space-x-8">
+                    <a href="/trade-panel-button"
+                        class="px-4 py-2 text-primary hover:bg-primary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        Trade Panel
+                    </a>
+                    <a href="/activity"
+                        class="px-4 py-2 text-secondary hover:bg-secondary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        Activity
+                    </a>
+                    <a href="/controller"
+                        class="px-4 py-2 text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        Controller
+                    </a>
+
+                    <a href="#"
+                        class="px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        MarketData: <span id="id-connect-value">--</span>
+                    </a>
+
+
+                    <div class="flex items-center space-x-4 text-sm">
+                        <span id="local-time"
+                            class="font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">
+                            Dubai: --
+                        </span>
+                        <span id="time"
+                            class="font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                            IST: --
+                        </span>
+                    </div>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle"
+                        class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300 !rounded-button">
+                        <i class="ri-sun-line dark:hidden text-lg text-yellow-500"></i>
+                        <i class="ri-moon-line hidden dark:block text-yellow-400"></i>
+
+                    </button>
+                    <div class="relative">
+                        <button id="account-btn"
+                            class="flex items-center space-x-2 px-4 py-2 bg-primary text-white !rounded-button whitespace-nowrap hover:bg-blue-600 transition-colors">
+                            <span>Account</span>
+                            <i class="ri-arrow-down-s-line"></i>
+                        </button>
+                        <div id="account-dropdown"
+                            class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 hidden">
+                            <div class="py-2">
+                                <a href="/account_value"
+                                    class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Live
+                                    Account Value</a>
+                                <a href="/p&l"
+                                    class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">P&L
+                                    Dashboard</a>
+                                <a href="/HeatMapPlot"
+                                    class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Portfolio
+                                    Analytics</a>
+                                <a href="/errorlog"
+                                    class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Error
+                                    Log</a>
+                                <div class="border-t border-gray-200 dark:border-gray-700 mt-2 pt-2">
+                                    <a href="/restart"
+                                        class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">Soft
+                                        Reset</a>
+                                    <a href="/restart_pc"
+                                        class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">Hard
+                                        Reset</a>
+                                </div>
+                                <div class="border-t border-gray-200 dark:border-gray-700 mt-2 pt-2">
+                                    <a href="/logout"
+                                        class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Logout</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="mobile-menu-btn"
+                        class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <i class="ri-menu-line"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div id="mobile-menu"
+            class="lg:hidden hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+            <div class="px-4 py-4 space-y-3">
+                <a href="/trade-panel-button"
+                    class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors font-bold">Trade
+                    Panel</a>
+                <a href="/activity"
+                    class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors font-bold">Activity</a>
+                <a href="/controller"
+                    class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors font-bold">Controller</a>
+
+                    <a href="#"
+                        class="px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        MarketData: <span id="id-connect-value">--</span>
+                    </a>
+                <div class="flex items-center space-x-4 text-sm pt-2 border-t border-gray-200 dark:border-gray-700">
+                        <span id="local-time"
+                            class="font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">
+                            Dubai: --
+                        </span>
+                        <span id="time"
+                            class="font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                            IST: --
+                        </span>
+                    </div>
+
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-16 min-h-screen">
+        <div class="px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="space-y-8">
+
+
+                    <!-- Live P&L Section -->
+                    <section class="mb-8">
+                    <h2 class="text-3xl font-extrabold mb-6 bg-gradient-to-r from-blue-600 via-primary to-indigo-500 bg-clip-text text-transparent tracking-tight">
+                        Live P&L
+                    </h2>
+
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Daily P&L</h3>
+                            <div id="dailyPnL" class="text-2xl font-bold">--</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Unrealised P&L</h3>
+                            <div id="unrealizedPnL" class="text-2xl font-bold">--</div>
+                        </div>
+                        <div class="bg-white dark:bg-gray-800 rounded-lg p-6 shadow-sm border border-gray-200 dark:border-gray-700">
+                            <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">Realised P&L</h3>
+                            <div id="realizedPnL" class="text-2xl font-bold">--</div>
+                        </div>
+                    </div>
+
+                    </section>
+
+
+                    <section class="h-full">
+                        <h2
+                            class="text-2xl font-bold mb-6 bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                            Live Market Data</h2>
+                        <div
+                            class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gradient-to-r from-blue-500 to-purple-500">
+                                        <tr>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Symbol</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Bid</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Ask</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Timestamp</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Notice Day</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="market-data-body" class="divide-y divide-gray-200 dark:divide-gray-700">
+                                    <!-- rows injected dynamically -->
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <div class="space-y-8">
+                    <section class="mb-8">
+                        <h2
+                            class="text-2xl font-bold mb-6 bg-gradient-to-r from-orange-500 to-red-500 bg-clip-text text-transparent">
+                            Live Positions</h2>
+                        <div
+                            class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gradient-to-r from-orange-500 to-red-500">
+                                        <tr>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Symbol</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Expiry</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Position</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Qty</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Avg Price</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="live-positions-body" class="divide-y divide-gray-200 dark:divide-gray-700">
+                                    <!-- rows injected dynamically -->
+                                    </tbody>
+
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <section class="h-full">
+                        <h2
+                            class="text-2xl font-bold mb-6 bg-gradient-to-r from-green-500 to-teal-500 bg-clip-text text-transparent">
+                            Strategy Positions</h2>
+                        <div
+                            class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead class="bg-gradient-to-r from-green-500 to-teal-500">
+                                        <tr>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Client</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Symbol</th>
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Net Position</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="strategy-positions-body" class="divide-y divide-gray-200 dark:divide-gray-700">
+                                    <!-- rows injected dynamically -->
+                                    </tbody>
+
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-6">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-sm text-gray-600 dark:text-gray-400">
+                © 2025 Quant FI Trading Team. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script id="theme-toggle-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            const html = document.documentElement;
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            html.classList.toggle('dark', savedTheme === 'dark');
+            themeToggle.addEventListener('click', function () {
+                themeToggle.classList.add('scale-90');
+                setTimeout(() => themeToggle.classList.remove('scale-90'), 200);
+                html.classList.toggle('dark');
+                const isDark = html.classList.contains('dark');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            });
         });
+    </script>
 
-        // for live Indian time
+    <script id="dropdown-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const accountBtn = document.getElementById('account-btn');
+            const accountDropdown = document.getElementById('account-dropdown');
+            accountBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                accountDropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', function () {
+                accountDropdown.classList.add('hidden');
+            });
+            accountDropdown.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        });
+    </script>
+
+    <script id="mobile-menu-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', function () {
+                mobileMenu.classList.toggle('hidden');
+            });
+        });
+    </script>
+
+<!-- Time Script for Dubai and IST -->
+    <script>
+        // live Dubai + IST clock
         function updateTime() {
             const currentTime = new Date();
 
@@ -491,29 +387,275 @@
             document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
             document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
         }
-        updateTime();  // Run once on page load
-        setInterval(updateTime, 1000);  // Update every second
+
+        updateTime();               // run immediately
+        setInterval(updateTime, 1000); // update every second
+    </script>
 
 
-            // Function to close the message box
-        function closeMessage() {
-            var messageBox = document.getElementById('messageBox');
-            messageBox.style.display = 'none';
+
+<!-- Market Data id Connect Script -->
+    <script>
+        function fetchIDConnect() {
+            fetch('/get_id_connect')  // Flask route
+                .then(response => response.json())
+                .then(data => {
+                    const idConnectValue = document.querySelector('#id-connect-value');
+                    let value = data.idConnect;
+
+                    // Show value
+                    idConnectValue.textContent = value;
+
+                    // Change color
+                    if (value === "Live") {
+                        idConnectValue.style.color = "green";
+                    } else if (value === "Delayed") {
+                        idConnectValue.style.color = "red";
+                    } else {
+                        idConnectValue.style.color = "black";
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching ID Connect:', error);
+                    const idConnectValue = document.querySelector('#id-connect-value');
+                    idConnectValue.textContent = 'Error';
+                    idConnectValue.style.color = 'black';
+                });
+        }
+
+        // Initial call + refresh every 5s
+        fetchIDConnect();
+        setInterval(fetchIDConnect, 5000);
+    </script>
+<!-- Live P&L -->
+    <script>
+        async function fetchPnL() {
+            try {
+                const response = await fetch('/live_pnl');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! Status: ${response.status}`);
+                }
+                const data = await response.json();
+
+                if (Array.isArray(data) && data.length > 0) {
+                    const pnl = data[0];
+
+                    // Daily PnL
+                    const dailyEl = document.getElementById('dailyPnL');
+                    dailyEl.textContent = pnl.dailyPnL + ' USD';
+                    dailyEl.style.color = pnl.dailyPnL < 0 ? 'red' : 'green';
+
+                    // Unrealized PnL
+                    const unrealizedEl = document.getElementById('unrealizedPnL');
+                    unrealizedEl.textContent = pnl.unrealizedPnL + ' USD';
+                    unrealizedEl.style.color = pnl.unrealizedPnL < 0 ? 'red' : 'green';
+
+                    // Realized PnL
+                    const realizedEl = document.getElementById('realizedPnL');
+                    realizedEl.textContent = pnl.realizedPnL + ' USD';
+                    realizedEl.style.color = pnl.realizedPnL < 0 ? 'red' : 'green';
+                }
+            } catch (error) {
+                console.error('Error loading PnL data:', error);
+            }
+        }
+
+        // Run immediately + every 5s
+        fetchPnL();
+        setInterval(fetchPnL, 5000);
+    </script>
+
+<!-- Live Market Data -->
+    <script>
+    function fetchMarketData() {
+        fetch('/market_data')
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById('market-data-body'); // match HTML id
+                tableBody.innerHTML = ''; // Clear existing data
+
+                const symbolOrder = ['ZN', 'ZT', 'ZB', 'ZF'];
+
+                symbolOrder.forEach(symbol => {
+                    if (data[symbol]) {
+                        const row = document.createElement('tr');
+                        const bid = data[symbol].bid ?? 'N/A';
+                        const ask = data[symbol].ask ?? 'N/A';
+                        const expiry = data[symbol].Expiry ?? 'N/A';
+                        const datetime = data[symbol].datetime ?? 'N/A';
+
+                        row.innerHTML = `
+                            <td class="px-6 py-4 whitespace-nowrap">${symbol}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${bid}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${ask}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${datetime}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${expiry}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    }
+                });
+            })
+            .catch(error => console.error('Error fetching market data:', error));
+    }
+
+    // Initial fetch
+    document.addEventListener('DOMContentLoaded', fetchMarketData);
+
+    // Refresh every 1 seconds
+    setInterval(fetchMarketData, 1000);
+    </script>
+
+<!-- Live position script -->
+    <script>
+    async function fetchPositions() {
+        try {
+            const response = await fetch('/live_positions');
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
             }
 
+            const data = await response.json();
+            console.log("Live Positions API response:", data);
 
-        document.querySelector('.burger-icon').addEventListener('click', function() {
-            document.querySelector('.bottom-bar').classList.toggle('open');
-        });
-               
-        
+            const positionsBody = document.getElementById('live-positions-body');
+            positionsBody.innerHTML = ''; // clear old rows
+
+            if (Array.isArray(data) && data.length > 0) {
+                const uniquePositions = {};
+                const monthNames = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN",
+                                    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+
+                let anyPositionDisplayed = false;
+
+                data.forEach(position => {
+                    // Convert Qty to number before checking
+                    if (Number(position.Qty) === 0) return; // skip zero quantity
+
+                    const key = position.Symbol + position.Expiry;
+                    if (!uniquePositions[key]) {
+                        uniquePositions[key] = true;
+                        anyPositionDisplayed = true;
+
+                        // Format expiry (YYYYMMDD → 20 MAR 25)
+                        const expiryDateStr = position.Expiry.toString();
+                        const year = expiryDateStr.substring(0, 4);
+                        const month = expiryDateStr.substring(4, 6);
+                        const day = expiryDateStr.substring(6, 8);
+                        const formattedExpiry = `${day} ${monthNames[parseInt(month, 10) - 1]} ${year.substring(2, 4)}`;
+
+                        // Position coloring
+                        let positionText = position.Position;
+                        if (positionText.toLowerCase() === 'short') {
+                            positionText = `<span style="color: red;">${positionText}</span>`;
+                        } else if (positionText.toLowerCase() === 'long') {
+                            positionText = `<span style="color: green;">${positionText}</span>`;
+                        }
+
+                        // Build row
+                        const row = document.createElement('tr');
+                        if (position.position_flag === 'red') {
+                            row.style.backgroundColor = '#f8d7da';
+                        }
+                        row.innerHTML = `
+                            <td class="px-6 py-4 whitespace-nowrap">${position.Symbol}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${formattedExpiry}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${positionText}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${Math.abs(Number(position.Qty))}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${position.Avg_Cost}</td>
+                        `;
+                        positionsBody.appendChild(row);
+                    }
+                });
+
+                // If no positions displayed, show a placeholder row
+                if (!anyPositionDisplayed) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `<td colspan="5" class="text-center py-4">No positions available</td>`;
+                    positionsBody.appendChild(row);
+                }
+            } else {
+                // If empty array returned, show placeholder
+                const row = document.createElement('tr');
+                row.innerHTML = `<td colspan="5" class="text-center py-4">No positions available</td>`;
+                positionsBody.appendChild(row);
+            }
+        } catch (error) {
+            console.error("Error loading positions:", error);
+            const positionsBody = document.getElementById('live-positions-body');
+            positionsBody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-red-500">Error loading positions</td></tr>`;
+        }
+    }
+
+    // Run immediately + refresh every 5s
+    fetchPositions();
+    setInterval(fetchPositions, 5000);
     </script>
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-container">
-            <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
-        </div>
-    </footer>
+
+<!-- Strategy position -->
+    <script>
+    async function fetchStrategyPositions() {
+        try {
+            const response = await fetch("/client_wise/data");
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            console.log("Strategy Positions API response:", data);
+
+            const tbody = document.getElementById("strategy-positions-body");
+            tbody.innerHTML = ""; // Clear old rows
+
+            if (Array.isArray(data) && data.length > 0) {
+                let anyRowDisplayed = false;
+
+                data.forEach(row => {
+                    // Skip rows with qty = 0
+                    if (Number(row.qty) === 0) return;
+
+                    anyRowDisplayed = true;
+
+                    const tr = document.createElement("tr");
+
+                    // Apply color class based on net position
+                    let netPositionClass = '';
+                    if (Number(row.qty) > 0) netPositionClass = 'text-green-500 font-bold';
+                    else if (Number(row.qty) < 0) netPositionClass = 'text-red-500 font-bold';
+
+                    tr.innerHTML = `
+                        <td class="px-6 py-4 whitespace-nowrap">${row.order_ref}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">${row.symbol}</td>
+                        <td class="px-6 py-4 whitespace-nowrap ${netPositionClass}">${row.qty}</td>
+                    `;
+
+                    tbody.appendChild(tr);
+                });
+
+                // If no rows displayed, show placeholder
+                if (!anyRowDisplayed) {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `<td colspan="3" class="text-center py-4">No strategy positions available</td>`;
+                    tbody.appendChild(row);
+                }
+            } else {
+                // If empty array returned, show placeholder
+                const row = document.createElement("tr");
+                row.innerHTML = `<td colspan="3" class="text-center py-4">No strategy positions available</td>`;
+                tbody.appendChild(row);
+            }
+
+        } catch (error) {
+            console.error("Failed to fetch strategy positions:", error);
+            const tbody = document.getElementById("strategy-positions-body");
+            tbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-red-500">Error loading data</td></tr>`;
+        }
+    }
+
+    // Run immediately + refresh every 5s
+    fetchStrategyPositions();
+    setInterval(fetchStrategyPositions, 5000);
+    </script>
 
 </body>
+
 </html>
