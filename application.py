@@ -753,10 +753,23 @@ def live_pnl():
     current_datetime = import_dubai_time()
     if not ib_app.live_pnl_data:
         pass
-        # print("No live PnL data available.")
+        print("No live PnL data available. due to not ib_app.live_pnl_data",current_datetime)
     else:
         print(f"Current Date Time: {current_datetime} | Live PnL data: {ib_app.live_pnl_data}")
     return jsonify(ib_app.live_pnl_data)
+
+@app.route('/live_pnl_test', methods=['GET', 'HEAD'])
+def live_pnl_test():
+    current_datetime = import_dubai_time()
+
+    if not ib_app.live_pnl_data:
+        print("No live PNL ")
+        return jsonify([])  # empty list when no data
+
+    print(f"Current Date Time: {current_datetime} | Live PnL data: {ib_app.live_pnl_data}")
+
+    # always return as a list
+    return jsonify([ib_app.live_pnl_data] if isinstance(ib_app.live_pnl_data, dict) else ib_app.live_pnl_data)
 
 
 
@@ -877,7 +890,7 @@ def update_limit_price():
         order = db_session.query(orderDetails).filter_by(order_id=order_id).first()
 
 
-        modify_order_url = f"http://localhost:{port}/modify_order"
+        modify_order_url = f"http://localhost:6000/modify_order"
 
         payload = {
             "orderId": order_id,
