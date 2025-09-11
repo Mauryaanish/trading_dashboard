@@ -105,67 +105,63 @@
 
     <!-- Container for Live Market Data and Live Positions (Two-Part Section) -->
     <div class="data-sections-container">
-        
-        <!-- Live Market Data Section (Left Side) -->
-        <div id="market-data-section" class="data-section">
-            <h2>Live Market Data</h2>
-            <table id="market-data-table">
-                <thead>
-                    <tr>
-                        <th>Symbol</th>
-                        <th>Bid</th>
-                        <th>Ask</th>
-                        <th>Timestamp</th>
-                        <th>Notice Day</th>
-                    </tr>
-                </thead>
-                <tbody id="market-data">
-                    <!-- Market data rows will be dynamically inserted here -->
-                </tbody>
+
+    <!-- Live Market Data Section -->
+    <div id="market-data-section" class="data-section">
+        <h2>Live Market Data</h2>
+        <table id="market-data-table">
+        <thead>
+            <tr>
+            <th>Symbol</th>
+            <th>Bid</th>
+            <th>Ask</th>
+            <th>Timestamp</th>
+            <th>Notice Day</th>
+            </tr>
+        </thead>
+        <tbody id="market-data">
+            <!-- Market data rows will be dynamically inserted here -->
+        </tbody>
+        </table>
+    </div>
+
+    <!-- Live Positions Section -->
+    <div class="section" id="positions-section">
+        <h2>Live Positions</h2>
+        <table class="data-table" id="positions-data" style="display:none;">
+        <thead>
+            <tr>
+            <th>Symbol</th>
+            <th>Expiry</th>
+            <th>Position</th>
+            <th>Qty</th>
+            <th>Avg Price</th>
+            </tr>
+        </thead>
+        <tbody id="positions-tbody"></tbody>
+        </table>
+
+        <div class="data-sections-container">
+        <div class="data-section">
+            <h2 class="mb-4 text-center">Strategy Positions</h2>
+            <table id="positions-data">
+            <thead>
+                <tr>
+                <th>Client</th>
+                <th>Symbol</th>
+                <th>Net Position</th>
+                <!-- <th>Action</th> -->
+                </tr>
+            </thead>
+            <tbody id="data-body">
+                <!-- Data will be inserted here by JavaScript -->
+            </tbody>
             </table>
         </div>
-
-
-        <!-- Right Column: Live Positions + Strategy Positions -->
-        <!-- Right Column -->
-        <div class="section" id="positions-section">
-
-            <!-- Box 1: Live Positions -->
-            <div class="data-section">
-                <h2>Live Positions</h2>
-                <table class="data-table" id="positions-data" style="display:none;">
-                    <thead>
-                        <tr>
-                            <th>Symbol</th>
-                            <th>Expiry</th>
-                            <th>Position</th>
-                            <th>Qty</th>
-                            <th>Avg Price</th>
-                        </tr>
-                    </thead>
-                    <tbody id="positions-tbody"></tbody>
-                </table>
-            </div>
-
-            <!-- Box 2: Strategy Positions -->
-            <div class="data-section">
-                <h2 class="mb-4 text-center">Strategy Positions</h2>
-                <table id="strategy-positions-table">
-                    <thead>
-                        <tr>
-                            <th>Client</th>
-                            <th>Symbol</th>
-                            <th>Net Position</th>
-                        </tr>
-                    </thead>
-                    <tbody id="data-body">
-                        <!-- Data will be inserted here by JavaScript -->
-                    </tbody>
-                </table>
-            </div>
-
         </div>
+    </div>
 
+    </div>
 
 
 
