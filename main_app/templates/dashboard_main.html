@@ -146,40 +146,58 @@
                     <!-- Account Dropdown -->
                     <div class="relative">
                         <button id="account-btn"
-                                class="flex items-center space-x-2 px-4 py-2 bg-primary text-white !rounded-button whitespace-nowrap hover:bg-blue-600 transition-colors">
+                            class="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg font-medium shadow hover:bg-blue-600 transition-all">
+                            <i class="ri-user-line"></i>
                             <span>Account</span>
                             <i class="ri-arrow-down-s-line"></i>
                         </button>
+
+                        <!-- Dropdown -->
                         <div id="account-dropdown"
-                            class="absolute right-0 mt-2 w-56 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 hidden">
+                            class="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden hidden z-50">
+                            
+                            <!-- Main Section -->
                             <div class="py-2">
                                 <a href="/account_value"
-                                class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Live
-                                    Account Value</a>
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition">
+                                    <i class="ri-bank-card-line mr-2 text-blue-500"></i> Live Account Value
+                                </a>
                                 <a href="/p&l"
-                                class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">P&L
-                                    Dashboard</a>
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/30 transition">
+                                    <i class="ri-line-chart-line mr-2 text-green-500"></i> P&L Dashboard
+                                </a>
                                 <a href="/HeatMapPlot"
-                                class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Portfolio
-                                    Analytics</a>
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 transition">
+                                    <i class="ri-bar-chart-grouped-line mr-2 text-purple-500"></i> Portfolio Analytics
+                                </a>
                                 <a href="/errorlog"
-                                class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Error
-                                    Log</a>
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition">
+                                    <i class="ri-alert-line mr-2 text-orange-500"></i> Error Log
+                                </a>
                             </div>
-                            <div class="border-t border-gray-200 dark:border-gray-700 mt-2 pt-2">
+
+                            <!-- Reset Section -->
+                            <div class="border-t border-gray-200 dark:border-gray-700">
                                 <a href="/restart"
-                                class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">Soft
-                                    Reset</a>
+                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
+                                    <i class="ri-refresh-line mr-2"></i> Soft Reset
+                                </a>
                                 <a href="/restart_pc"
-                                class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20">Hard
-                                    Reset</a>
+                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
+                                    <i class="ri-shut-down-line mr-2"></i> Hard Reset
+                                </a>
                             </div>
-                            <div class="border-t border-gray-200 dark:border-gray-700 mt-2 pt-2">
+
+                            <!-- Logout Section -->
+                            <div class="border-t border-gray-200 dark:border-gray-700">
                                 <a href="/logout"
-                                class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Logout</a>
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                                    <i class="ri-logout-box-line mr-2 text-gray-500"></i> Logout
+                                </a>
                             </div>
                         </div>
                     </div>
+
 
                     <!-- Hamburger Menu -->
                     <button id="mobile-menu-btn"
@@ -192,16 +210,27 @@
         </div>
 
         <!-- Mobile Dropdown Menu -->
-        <div id="mobile-menu" class="lg:hidden hidden bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-            <div class="px-4 py-4 space-y-3">
+        <div id="mobile-menu"
+            class="lg:hidden hidden absolute top-16 inset-x-0 mx-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-40">
+            <div class="py-4 divide-y divide-gray-200 dark:divide-gray-700">
+                
                 <a href="/orderplace"
-                class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors font-bold">Trade Panel</a>
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
+                📊 Trade Panel
+                </a>
+                
                 <a href="/activity"
-                class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors font-bold">Activity</a>
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-secondary hover:text-white transition-colors font-medium">
+                📈 Activity
+                </a>
+                
                 <a href="/controller"
-                class="block text-gray-700 dark:text-gray-300 hover:text-primary transition-colors font-bold">Controller</a>
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-purple-500 hover:text-white rounded-b-lg transition-colors font-medium">
+                🎛 Controller
+                </a>
             </div>
         </div>
+
     </header>
 
 
