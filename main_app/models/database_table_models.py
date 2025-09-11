@@ -734,5 +734,12 @@ class AlgoLog(db.Model):
     message = Column(String, nullable=False) 
 
 
+class LivePnlData(db.Model):
+    __tablename__ = "live_pnl_data"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    dailyPnL = db.Column(db.Numeric, nullable=True)
+    unrealizedPnL= db.Column(db.Numeric, nullable=True)
+    realizedPnL = db.Column(db.Numeric, nullable=True)
+
 
 
