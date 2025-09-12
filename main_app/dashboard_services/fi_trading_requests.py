@@ -64,30 +64,6 @@ session = Session()
 
 
 
-class orderDetails(Base):
-    __tablename__ = 'orderDetails'
-    id = Column(Integer, primary_key=True)
-    order_id = Column(Integer, nullable=False)
-    symbol = Column(String(50), nullable=False)
-    action = Column(String(50), nullable=False)
-    ordertype = Column(String(50), nullable=False)
-    quantity = Column(Integer, nullable=False)
-    limitprice = Column(String(50), nullable=True)
-    timeinForce = Column(String(50), nullable=True, default=None)
-    gtddatetime = Column(String(50), nullable=True, default=None)
-    orderref = Column(String(50), nullable=False)
-    order_time = Column(String(50), nullable=True)
-    ibker_submit_status = Column(String(50), nullable=True)
-    executed_id = Column(String(50), nullable=True)
-    executed_price = Column(String(50), nullable=True)
-    executed_order_time = Column(String(50), nullable=True)  # This is the column you're inserting into
-    executed_order_reference = Column(String(50), nullable=True)
-    executed_order_status = Column(String(50), nullable=False)
-    commission = Column(Numeric, nullable=True)
-    
-
-Base.metadata.create_all(engine)
-
 
 
 # Define IBApp (Order Placement and Live Data Collection) class
