@@ -124,9 +124,10 @@ class SavedOrder(db.Model):
 
 # order Details table
 class orderDetails(db.Model):
-    __tablename__ = 'orderDetails'
+    __tablename__ = 'order_placed_details'
     id = db.Column(db.Integer, primary_key=True)
     order_id = db.Column(db.Integer, nullable=False)
+    perm_id = db.Column(db.Integer, nullable=True)
     symbol = db.Column(db.String(50), nullable=False)
     action = db.Column(db.String(50), nullable=False)
     ordertype = db.Column(db.String(50), nullable=False)
@@ -257,17 +258,7 @@ class UserSessionVolumeDistribution(db.Model):
 
 
 
-class PortFolio_analytics_pnl(db.Model):
-    __tablename__ = 'PortFolio_analytics_pnl'
-    id = db.Column(db.Integer, primary_key=True)
-    date_utc = db.Column(db.Date, nullable=False , unique=True)
-    daily_pnl = db.Column(db.Numeric, nullable=False)
-    commissions = db.Column(db.Numeric, nullable=True)
-    interest_accrued = db.Column(db.Numeric, nullable=True)
-    other_fees_data_charge = db.Column(db.Numeric, nullable=True)
-    net_pnl = db.Column(db.Numeric, nullable=True)
-    starting_cash = db.Column(db.Numeric, nullable=True)
-    
+
 
 
 class LoginLog(db.Model):
@@ -314,6 +305,18 @@ class OpenPositionDetails(db.Model):
 
 
 # PORTFOLIO ANALYTICS TABLES------------------------------------------------------------------------------------
+class PortFolio_analytics_pnl(db.Model):
+    __tablename__ = 'portfolio_analytics_pnl'
+    id = db.Column(db.Integer, primary_key=True)
+    date_utc = db.Column(db.Date, nullable=False , unique=True)
+    daily_pnl = db.Column(db.Numeric, nullable=False)
+    commissions = db.Column(db.Numeric, nullable=True)
+    interest_accrued = db.Column(db.Numeric, nullable=True)
+    other_fees_data_charge = db.Column(db.Numeric, nullable=True)
+    net_pnl = db.Column(db.Numeric, nullable=True)
+    starting_cash = db.Column(db.Numeric, nullable=True)
+    
+
 
 class PortfolioAnalyticsBase(db.Model):
     __abstract__ = True  # tells SQLAlchemy not to create a table for this class
@@ -579,7 +582,7 @@ class StrategyActionLog(db.Model):
     long_slippage = Column(Integer, nullable=True)
     short_slippage = Column(Integer, nullable=True)
     action = Column(String, nullable=False)  # 'start' or 'stop'
-    timestamp_utc = db.Column(db.DateTime, nullable=False, default=datetime.utcnow)
+    timestamp_utc = db.Column(db.DateTime, nullable=True, default=datetime.utcnow)
 
 
 

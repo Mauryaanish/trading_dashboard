@@ -1302,6 +1302,7 @@ def account_values_page():
 
 calendar.setfirstweekday(calendar.MONDAY)
 @app.route('/HeatMapPlot', methods=['GET', 'POST'])
+@login_required
 def index_new():
     # year = None
     # month = None
@@ -1390,6 +1391,7 @@ def index_new():
     )
 
 @app.route('/set_frequency', methods=['POST'])
+@login_required
 def set_frequency():
     data = request.get_json()
     frequency = data.get("frequency")
