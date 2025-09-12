@@ -951,9 +951,9 @@ class IBApp(EWrapper, EClient):
                     if os.getenv('current_environment') != 'local':
                         to_email = [
                             'anishmaurya709@gmail.com',
-                            # 'abhisar@ksonsglobal.com',
-                            # 'e.anand@kunvarji.com',
-                            # 'anish.maurya@techaxion.com'
+                            'abhisar@ksonsglobal.com',
+                            'e.anand@kunvarji.com',
+                            'anish.maurya@techaxion.com'
                         ]
                         send_email_alert(to_email=to_email, subject=subject, body=body)
 
