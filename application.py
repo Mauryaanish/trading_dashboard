@@ -746,28 +746,39 @@ def serve_pdf(filename):
 
 # 5. Dashboard Module
 # 2. Live PnL from IBKR
+# @app.route('/live_pnl', methods=['GET', 'HEAD'])
+# def live_pnl():
+#     try:
+#         # Fetch latest PnL row
+#         pnl_record = LivePnlData.query.order_by(LivePnlData.id.desc()).first()
+
+#         if pnl_record:
+#             result = [{
+#                 "dailyPnL": float(pnl_record.dailyPnL or 0),
+#                 "realizedPnL": float(pnl_record.realizedPnL or 0),
+#                 "unrealizedPnL": float(pnl_record.unrealizedPnL or 0)
+#             }]
+#         else:
+#             # If no data exists, return empty
+#             result = []
+
+#         return jsonify(result)
+
+#     except Exception as e:
+#         print(f"Error in /live_pnl route: {e}")
+#         return jsonify([]), 500
+
+
 @app.route('/live_pnl', methods=['GET', 'HEAD'])
 def live_pnl():
-    try:
-        # Fetch latest PnL row
-        pnl_record = LivePnlData.query.order_by(LivePnlData.id.desc()).first()
-
-        if pnl_record:
-            result = [{
-                "dailyPnL": float(pnl_record.dailyPnL or 0),
-                "realizedPnL": float(pnl_record.realizedPnL or 0),
-                "unrealizedPnL": float(pnl_record.unrealizedPnL or 0)
-            }]
-        else:
-            # If no data exists, return empty
-            result = []
-
-        return jsonify(result)
-
-    except Exception as e:
-        print(f"Error in /live_pnl route: {e}")
-        return jsonify([]), 500
-
+    current_datetime = import_dubai_time()
+    if not ib_app.live_pnl_data:
+        pass
+        print("No live PnL data available. due to not ib_app.live_pnl_data",current_datetime)
+    else:
+        pass
+        #print(f"Current Date Time: {current_datetime} | Live PnL data: {ib_app.live_pnl_data}")
+    return jsonify(ib_app.live_pnl_data)
 
 
 

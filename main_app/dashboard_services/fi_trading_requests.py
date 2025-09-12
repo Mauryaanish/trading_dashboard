@@ -584,44 +584,61 @@ class IBApp(EWrapper, EClient):
                 if session:
                     session.close()  # Always close the session
                 
+    # def pnl(self, reqId, dailyPnL, unrealizedPnL, realizedPnL):
+    #     """Called when PnL data is returned"""
+    #     try:
+    #         print(
+    #             f"PnL -> reqId: {reqId}, "
+    #             f"Daily PnL: {dailyPnL}, "
+    #             f"Unrealized PnL: {unrealizedPnL}, "
+    #             f"Realized PnL: {realizedPnL}"
+    #         )
+
+    #         # Round values safely
+    #         daily = round(dailyPnL ,2)
+    #         unrealized = round(unrealizedPnL, 2)
+    #         realized = round(realizedPnL, 2)
+
+    #         # --- Update or Insert into DB ---
+    #         pnl_record = session.query(LivePnlData).filter_by().first()   # only 1 row needed
+            
+    #         if pnl_record:
+    #             # update existing row
+    #             pnl_record.dailyPnL = daily
+    #             pnl_record.unrealizedPnL = unrealized
+    #             pnl_record.realizedPnL = realized
+    #         else:
+    #             # insert first row
+    #             pnl_record = LivePnlData(
+    #                 dailyPnL=daily,
+    #                 unrealizedPnL=unrealized,
+    #                 realizedPnL=realized
+    #             )
+    #             session.add(pnl_record)
+
+    #         session.commit()
+
+    #     except Exception as e:
+    #         current_datetime = import_dubai_time()
+    #         print(f'{current_datetime} | error in pnl code: {e}')
+    #         session.rollback()
+
     def pnl(self, reqId, dailyPnL, unrealizedPnL, realizedPnL):
         """Called when PnL data is returned"""
+        current_date = import_chicago_date()
         try:
-            print(
-                f"PnL -> reqId: {reqId}, "
-                f"Daily PnL: {dailyPnL}, "
-                f"Unrealized PnL: {unrealizedPnL}, "
-                f"Realized PnL: {realizedPnL}"
-            )
-
-            # Round values safely
-            daily = round(dailyPnL or 0, 2)
-            unrealized = round(unrealizedPnL or 0, 2)
-            realized = round(realizedPnL or 0, 2)
-
-            # --- Update or Insert into DB ---
-            pnl_record = session.query(LivePnlData).filter_by().first()   # only 1 row needed
-            
-            if pnl_record:
-                # update existing row
-                pnl_record.dailyPnL = daily
-                pnl_record.unrealizedPnL = unrealized
-                pnl_record.realizedPnL = realized
-            else:
-                # insert first row
-                pnl_record = LivePnlData(
-                    dailyPnL=daily,
-                    unrealizedPnL=unrealized,
-                    realizedPnL=realized
-                )
-                session.add(pnl_record)
-
-            session.commit()
+            print(f"PnL -> reqId: {reqId}, Daily PnL: {dailyPnL}, Unrealized PnL: {unrealizedPnL}, Realized PnL: {realizedPnL}")
+            self.live_pnl_data.clear()
+            self.live_pnl_data.append({
+                "dailyPnL": round(dailyPnL, 2),
+                "unrealizedPnL": round(unrealizedPnL, 2),
+                "realizedPnL": round(realizedPnL, 2)
+            })
 
         except Exception as e:
             current_datetime = import_dubai_time()
             print(f'{current_datetime} | error in pnl code: {e}')
-            session.rollback()
+
 
 
     def position(self, account: str, contract: Contract, position: float, avgCost: float):
@@ -934,9 +951,9 @@ class IBApp(EWrapper, EClient):
                     if os.getenv('current_environment') != 'local':
                         to_email = [
                             'anishmaurya709@gmail.com',
-                            'abhisar@ksonsglobal.com',
-                            'e.anand@kunvarji.com',
-                            'anish.maurya@techaxion.com'
+                            # 'abhisar@ksonsglobal.com',
+                            # 'e.anand@kunvarji.com',
+                            # 'anish.maurya@techaxion.com'
                         ]
                         send_email_alert(to_email=to_email, subject=subject, body=body)
 
