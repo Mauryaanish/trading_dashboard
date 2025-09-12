@@ -1282,26 +1282,116 @@ def account_values_page():
 
 # for portfolio analytics
 
+# calendar.setfirstweekday(calendar.MONDAY)
+# @app.route('/HeatMapPlot', methods=['GET', 'POST'])
+# @login_required
+# def index_new():
+#     # year = None
+#     # month = None
+#     selected_filter = request.args.get("algo_filter", "All")
+   
+#     year = request.args.get('year', type=int)
+#     month = request.args.get('month', type=int)
+#     today = datetime.today()
+#     # print(f'year : {year} | month : {month} | today : {today}')
+
+
+#     if not year or not month:
+#         year = today.year
+#         month = today.month
+#         # print(f'after if condition : year | month ; {year}| {month}')
+#     current_date = datetime(year, month, 1)
+#     # print('current date' , current_date)
+#     # Prepare calendar matrix
+#     month_matrix = calendar.monthcalendar(year, month)
+#     calendar_matrix = []
+#     for week in month_matrix:
+#         week_dates = []
+#         for day in week:
+#             if day == 0:
+#                 week_dates.append(None)
+#             else:
+#                 week_dates.append(datetime(year, month, day))
+#         calendar_matrix.append(week_dates)
+
+#     summary,percent_summary = fetch_summary_from_db(selected_filter = selected_filter)
+    
+
+#     # Previous and next month
+#     prev_month_date = current_date - timedelta(days=1)
+#     next_month_date = current_date + timedelta(days=32)
+#     prev_month = prev_month_date.month
+#     prev_year = prev_month_date.year
+#     next_month = next_month_date.month
+#     next_year = next_month_date.year
+
+#     # Filter only the days in the current month
+#      # Filter and build cumulative PnL list
+#     labels = []
+#     cumulative_data = []
+#     cumulative_sum = 0
+
+#     for dt, pnl in sorted(summary.items()):
+#         try:
+#             parsed_dt = datetime.strptime(dt, '%Y-%m-%d')
+#             if parsed_dt.year == year and parsed_dt.month == month:
+#                 labels.append(parsed_dt.strftime('%d-%b'))
+#                 cumulative_sum += pnl
+#                 cumulative_data.append(round(cumulative_sum, 2))
+#         except Exception as e:
+#             print(f"Skipping invalid date {dt}: {e}")
+
+
+#     ## fetch the metrix
+#     row = fetch_monthly_data(year = year, month = month , selected_filter = selected_filter)
+
+    
+#     metric = calculate_pnl_metrics(row)
+#     ## for filter algo name 
+#     algo_list_name = [v['strategy_name'] for v in STRATEGY_MAPPING.values()]
+#     return render_template(
+#         'portfolio_analytics.html',
+#         algo_list=algo_list_name,
+#         selected_filter=selected_filter,
+#         summary=summary,
+#         percent_summary=percent_summary,
+#         calendar_matrix=calendar_matrix,
+#         current_date=current_date,
+#         prev_month=prev_month,
+#         prev_year=prev_year,
+#         next_month=next_month,
+#         next_year=next_year,
+#         chart_labels=labels,
+#         cumulative_data=cumulative_data,
+#         total_net_pnl=float(metric.get("Total_net_pnl", 0)),
+#         total_pnl=float(metric.get("Total PnL", 0)),
+#         win_rate= float(metric.get("Win Rate (%)", 0)),
+#         highest_profit= float(metric.get("Highest Profit", 0)),
+#         highest_loss= float(metric.get("Highest Loss", 0)),
+#         sharpe = float(metric.get("Sharpe Ratio", 0)),
+#         sortino =  float(metric.get("Sortino Ratio", 0))
+#     )
 calendar.setfirstweekday(calendar.MONDAY)
+
 @app.route('/HeatMapPlot', methods=['GET', 'POST'])
 @login_required
 def index_new():
-    # year = None
-    # month = None
+    print("\n===== /HeatMapPlot called =====")
+
     selected_filter = request.args.get("algo_filter", "All")
-   
     year = request.args.get('year', type=int)
     month = request.args.get('month', type=int)
     today = datetime.today()
-    # print(f'year : {year} | month : {month} | today : {today}')
 
+    print(f"Incoming params -> year: {year}, month: {month}, algo_filter: {selected_filter}")
 
     if not year or not month:
         year = today.year
         month = today.month
-        # print(f'after if condition : year | month ; {year}| {month}')
+        print(f"Defaulting to current -> year: {year}, month: {month}")
+
     current_date = datetime(year, month, 1)
-    # print('current date' , current_date)
+
     # Prepare calendar matrix
     month_matrix = calendar.monthcalendar(year, month)
     calendar_matrix = []
@@ -1314,8 +1404,7 @@ def index_new():
                 week_dates.append(datetime(year, month, day))
         calendar_matrix.append(week_dates)
 
-    summary,percent_summary = fetch_summary_from_db(selected_filter = selected_filter)
-    
+    summary, percent_summary = fetch_summary_from_db(selected_filter=selected_filter)
 
     # Previous and next month
     prev_month_date = current_date - timedelta(days=1)
@@ -1325,8 +1414,7 @@ def index_new():
     next_month = next_month_date.month
     next_year = next_month_date.year
 
-    # Filter only the days in the current month
-     # Filter and build cumulative PnL list
+    # Filter and build cumulative PnL list
     labels = []
     cumulative_data = []
     cumulative_sum = 0
@@ -1341,14 +1429,18 @@ def index_new():
         except Exception as e:
             print(f"Skipping invalid date {dt}: {e}")
 
-
-    ## fetch the metrix
-    row = fetch_monthly_data(year = year, month = month , selected_filter = selected_filter)
-
-    
+    # Fetch metrics for the month
+    row = fetch_monthly_data(year=year, month=month, selected_filter=selected_filter)
     metric = calculate_pnl_metrics(row)
-    ## for filter algo name 
+
+    print("Summary size:", len(summary))
+    print("Labels:", labels)
+    print("Cumulative data:", cumulative_data)
+    print("Metrics calculated:", metric, "\n")
+
+    # Strategy names
     algo_list_name = [v['strategy_name'] for v in STRATEGY_MAPPING.values()]
+
     return render_template(
         'portfolio_analytics.html',
         algo_list=algo_list_name,
@@ -1365,26 +1457,34 @@ def index_new():
         cumulative_data=cumulative_data,
         total_net_pnl=float(metric.get("Total_net_pnl", 0)),
         total_pnl=float(metric.get("Total PnL", 0)),
-        win_rate= float(metric.get("Win Rate (%)", 0)),
-        highest_profit= float(metric.get("Highest Profit", 0)),
-        highest_loss= float(metric.get("Highest Loss", 0)),
-        sharpe = float(metric.get("Sharpe Ratio", 0)),
-        sortino =  float(metric.get("Sortino Ratio", 0))
+        win_rate=float(metric.get("Win Rate (%)", 0)),
+        highest_profit=float(metric.get("Highest Profit", 0)),
+        highest_loss=float(metric.get("Highest Loss", 0)),
+        sharpe=float(metric.get("Sharpe Ratio", 0)),
+        sortino=float(metric.get("Sortino Ratio", 0)),
     )
+
+
 
 @app.route('/set_frequency', methods=['POST'])
 @login_required
 def set_frequency():
     data = request.get_json()
+    print("\n===== /set_frequency called =====")
+    print("Raw incoming data:", data)
     frequency = data.get("frequency")
     start_date = data.get("start_date")
     end_date = data.get("end_date")
     quarter = data.get("quarter")
     selected_filter = data.get("algo_filter", "All")
+    print(f"Resolved params -> frequency: {frequency}, start_date: {start_date}, "
+          f"end_date: {end_date}, quarter: {quarter}, algo_filter: {selected_filter}")
+
     print('selected filter' , selected_filter)
     # ✅ Return for other frequencies (Monthly, Quarterly, Yearly)
     rows_data =fetch_data_frequency_wise(frequency = frequency, start_date=start_date, end_date=end_date , quarter = quarter ,selected_filter = selected_filter )
     metric = calculate_pnl_metrics(rows_data)
+    print("Calculated metrics:", metric)
     return jsonify({
             "total_net_pnl" : float(metric.get("Total_net_pnl", 0)),
             "total_pnl": float(metric.get("Total PnL", 0)),

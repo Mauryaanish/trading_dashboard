@@ -1,355 +1,638 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" class="dark">
+
 <head>
-    <title>Portfolio Analytics MTM</title>
+    <script type="text/javascript" crossorigin="anonymous" async="" src="js/array.js"></script>
+    <script src="js/e.js"></script>
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='portfolio_analytics.css') }}">
-    
+    <title>Portfolio MTM Analytics - Quant FI Trading</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <script>tailwind.config = { theme: { extend: { colors: { primary: '#3b82f6', secondary: '#1e40af' }, borderRadius: { 'none': '0px', 'sm': '4px', DEFAULT: '8px', 'md': '12px', 'lg': '16px', 'xl': '20px', '2xl': '24px', '3xl': '32px', 'full': '9999px', 'button': '8px' } } } }</script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="js/echarts.min.js"></script>
+    <style>
+        :where([class^="ri-"])::before {
+            content: "\f3c2";
+        }
+
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2d2d2d;
+            --bg-tertiary: #3a3a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --text-muted: #888888;
+            --border-color: #404040;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        .light-mode {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --bg-tertiary: #e9ecef;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #6c757d;
+            --border-color: #dee2e6;
+            --accent-color: #3b82f6;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        .theme-bg-primary {
+            background-color: var(--bg-primary);
+        }
+
+        .theme-bg-secondary {
+            background-color: var(--bg-secondary);
+        }
+
+        .theme-bg-tertiary {
+            background-color: var(--bg-tertiary);
+        }
+
+        .theme-text-primary {
+            color: var(--text-primary);
+        }
+
+        .theme-text-secondary {
+            color: var(--text-secondary);
+        }
+
+        .theme-text-muted {
+            color: var(--text-muted);
+        }
+
+        .theme-border {
+            border-color: var(--border-color);
+        }
+
+        .mobile-menu {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+
+        .calendar-cell {
+            min-height: 4rem;
+            transition: all 0.2s ease;
+        }
+
+        .calendar-cell:hover {
+            transform: translateY(-1px);
+        }
+
+        .positive-mtm {
+            background-color: rgba(16, 185, 129, 0.2);
+            border-left: 3px solid var(--success-color);
+        }
+
+        .negative-mtm {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-left: 3px solid var(--danger-color);
+        }
+
+        .zero-mtm {
+            background-color: var(--bg-tertiary);
+            border-left: 3px solid var(--text-muted);
+        }
+
+        .theme-toggle {
+            position: relative;
+            width: 3rem;
+            height: 1.5rem;
+            background-color: var(--bg-tertiary);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle::before {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 1.25rem;
+            height: 1.25rem;
+            background-color: var(--text-primary);
+            border-radius: 50%;
+            transition: transform 0.3s ease;
+        }
+
+        .light-mode .theme-toggle::before {
+            transform: translateX(1.5rem);
+        }
+
+        /* Active frequency button */
+        .frequency-btn.active {
+            background-color: var(--accent-color); /* Tailwind blue-600 equivalent */
+            color: white;
+        }
+        /* Active quarterly button */
+        .quarter-btn.active {
+            background-color: #3b82f6; /* Tailwind bg-blue-600 */
+            color: white; /* Text white when active */
+        }
+
+    </style>
 </head>
-<body>
-    <h1>Portfolio MTM Analytics</h1>
-    <button class="back-home-button" onclick="window.location.href='/main';">Home</button>
- 
-    <div class="filter-container">
-        <label for="algo-filter">Filter:</label>
-            <select id="algo-filter" name="algo-filter">
-                <option value="All" {% if selected_filter == "All" %}selected{% endif %}>All</option>
-                <option value="Macro" {% if selected_filter == "Macro" %}selected{% endif %}>Macro</option>
-                {% for algo in algo_list %}
-                    <option value="{{ algo }}" {% if selected_filter == algo %}selected{% endif %}>
-                        {{ algo }}
-                    </option>
-                {% endfor %}
-            </select>
 
-    </div>
-
-    <label><strong>Select Frequency:</strong></label>
-    <div class="frequency-container">
-        <button class="{% if selected_freq == 'mtd' %}active{% endif %}" onclick="setFrequency('mtd')">MTD</button>
-        <button class="{% if selected_freq == 'quarterly' %}active{% endif %}" onclick="setFrequency('quarterly')">Quarterly</button>
-        <button class="{% if selected_freq == 'yearly' %}active{% endif %}" onclick="setFrequency('yearly')">Yearly</button>
-        <button class="{% if selected_freq == 'custom' %}active{% endif %}" onclick="setFrequency('custom')">Custom</button>
-    </div>
-
-    <div id="custom-date-range" style="display: none; gap: 10px; margin-top: 10px;">
-        <label>Start Date:
-            <input type="date" id="start-date">
-        </label>
-        <label>End Date:
-            <input type="date" id="end-date">
-        </label>
-        <button class="apply-button active" onclick="submitCustomDates()">Apply</button>
-    </div>
-    <div id="quarter-selection" style="display: none; gap: 10px; margin-top: 10px;" class="frequency-container">
-        <button onclick="selectQuarter('Q1')">Q1</button>
-        <button onclick="selectQuarter('Q2')">Q2</button>
-        <button onclick="selectQuarter('Q3')">Q3</button>
-        <button onclick="selectQuarter('Q4')">Q4</button>
-    </div>
-    <div class="container">
-        <!-- Left: Heatmap -->
-        <div class="left">
-            <h3>MTM Heat Map</h3>
-            <div class="nav-buttons">
-                <a href="/HeatMapPlot?year={{ prev_year }}&month={{ prev_month }}&algo_filter={{ selected_filter }}">← Previous</a>
-                <span class="month-label">{{ current_date.strftime('%B %Y') }}</span>
-                <a href="/HeatMapPlot?year={{ next_year }}&month={{ next_month }}&algo_filter={{ selected_filter }}">Next →</a>
-            </div>
-
-
-            <div class="calendar">
-                <div><strong>Mon</strong></div>
-                <div><strong>Tue</strong></div>
-                <div><strong>Wed</strong></div>
-                <div><strong>Thu</strong></div>
-                <div><strong>Fri</strong></div>
-                <div><strong>Sat</strong></div>
-                <div><strong>Sun</strong></div>
-
-                {% for week in calendar_matrix %}
-                    {% for day in week %}
-                        {% if day %}
-                            {% set day_str = day.strftime('%Y-%m-%d') %}
-                            {% set pnl = summary.get(day_str, 0) %}
-                            {% set percent = percent_summary.get(day_str, 0) %}
-                            {% if day.month != current_date.month %}
-                                <div class="day empty"></div>
-                            {% else %}
-                                <div class="day 
-                                    {% if pnl > 0 %}profit{% elif pnl < 0 %}loss{% else %}neutral{% endif %}">
-                                    <strong>{{ day.day }}</strong><br>
-                                    {% if day.weekday() < 5 %}
-                                        <span style="font-size: 13px;">${{ '{:.2f}'.format(pnl) }}</span><br>
-                                        <span style="font-size: 11px; color: #333;">
-                                            ({{ '{:.2f}'.format(percent) }}%)
-                                        </span>
-                                    {% endif %}
-                                </div>
-                            {% endif %}
-                        {% else %}
-                            <div class="day empty"></div>
-                        {% endif %}
-                    {% endfor %}
-                {% endfor %}
-
+<body class="theme-bg-primary theme-text-primary">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 theme-bg-secondary shadow-lg">
+        <div class="px-4 lg:px-8">
+            <div
+                class="flex items-center justify-between h-16 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 dark:from-blue-500/20 dark:via-purple-500/20 dark:to-pink-500/20 backdrop-blur-sm">
+                <!-- Logo -->
+                <div class="flex items-center">
+                    <h1
+                        class="text-xl font-['Pacifico'] bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 dark:from-blue-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
+                        logo</h1>
+                </div>
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center space-x-8">
+                    <a href="#"
+                        class="text-blue-600 dark:text-blue-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Home</a>
+                    <a href="#"
+                        class="text-purple-600 dark:text-purple-400 hover:text-pink-600 dark:hover:text-pink-400 transition-colors">Trade
+                        Panel</a>
+                    <a href="#"
+                        class="text-pink-600 dark:text-pink-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Activity</a>
+                    <a href="#"
+                        class="text-blue-600 dark:text-blue-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Controller</a>
+                    <a href="#"
+                        class="text-purple-600 dark:text-purple-400 hover:text-pink-600 dark:hover:text-pink-400 transition-colors">MarketData:
+                        Live</a>
+                    <div class="flex flex-col text-sm">
+                        <span class="text-pink-600/80 dark:text-pink-400/80">Dubai: <span id="dubai-time"
+                                class="font-medium">16:44:33</span></span>
+                        <span class="text-blue-600/80 dark:text-blue-400/80">IST: <span id="ist-time"
+                                class="font-medium">18:14:33</span></span>
+                    </div>
+                </nav>
+                <!-- Theme Toggle & Mobile Menu -->
+                <div class="flex items-center space-x-4">
+                    <button id="theme-toggle"
+                        class="w-10 h-10 flex items-center justify-center !rounded-button bg-gradient-to-r from-blue-500/10 to-purple-500/10 hover:from-blue-500/20 hover:to-purple-500/20 dark:from-blue-400/20 dark:to-purple-400/20 dark:hover:from-blue-400/30 dark:hover:to-purple-400/30 transition-all duration-300">
+                        <i class="ri-sun-line dark:hidden text-lg text-yellow-500"></i>
+                        <i class="ri-moon-line hidden dark:block text-lg text-yellow-400"></i>
+                    </button>
+                    <button class="lg:hidden w-8 h-8 flex items-center justify-center text-pink-600 dark:text-pink-400"
+                        id="mobile-menu-btn">
+                        <i class="ri-menu-line ri-lg"></i>
+                    </button>
+                </div>
             </div>
         </div>
-
-        <!-- Right: Line Chart -->
-        <div class="right">
-            <h3>Cumulative MTM Chart</h3>
-            <canvas id="lineChart"></canvas>
+        <!-- Mobile Navigation -->
+        <div class="mobile-menu fixed top-16 left-0 w-full h-screen theme-bg-secondary lg:hidden" id="mobile-menu">
+            <nav class="p-4 space-y-4">
+                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Home</a>
+                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Trade
+                    Panel</a>
+                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Activity</a>
+                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Controller</a>
+                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">MarketData:
+                    Live</a>
+                <div class="py-2 text-sm theme-text-muted">
+                    <div>Dubai: <span id="dubai-time-mobile">16:44:33</span></div>
+                    <div>IST: <span id="ist-time-mobile">18:14:33</span></div>
+                </div>
+            </nav>
         </div>
-    </div>
-
-    <!-- <label><strong>Mertic Value:</strong></label> -->
-    <div class="metric-box-container">
-        
-
-        <div class="metric-box">
-            Total Net PnL<br>
-            <span id="total-net-pnl">{{ total_net_pnl }}</span>
+    </header>
+    <!-- Main Content -->
+    <main class="pt-16 min-h-screen">
+        <!-- Control Panel -->
+        <div class="px-4 lg:px-8 py-6">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
+                <!-- Frequency Selection -->
+                <div class="flex flex-col space-y-2">
+                    <label class="text-sm font-medium theme-text-secondary">Select Frequency:</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button
+                            id="freq-mtd"
+                            class="px-4 py-2 !rounded-button whitespace-nowrap theme-bg-tertiary theme-text-secondary hover:bg-blue-600 hover:text-white transition-colors frequency-btn"
+                            data-frequency="mtd">MTD</button>
+                        <button
+                             id="freq-quarterly"
+                            class="px-4 py-2 !rounded-button whitespace-nowrap theme-bg-tertiary theme-text-secondary hover:bg-blue-600 hover:text-white transition-colors frequency-btn"
+                            data-frequency="quarterly">Quarterly</button>
+                        <button
+                            id="freq-yearly"
+                            class="px-4 py-2 !rounded-button whitespace-nowrap theme-bg-tertiary theme-text-secondary hover:bg-blue-600 hover:text-white transition-colors frequency-btn"
+                            data-frequency="yearly">Yearly</button>
+                        <button
+                            id="freq-custom"
+                            class="px-4 py-2 !rounded-button whitespace-nowrap theme-bg-tertiary theme-text-secondary hover:bg-blue-600 hover:text-white transition-colors frequency-btn"
+                            data-frequency="custom">Custom</button>
+                    </div>
+                    <!-- Quarterly Options -->
+                    <div class="hidden quarterly-options flex gap-2 mt-2">
+                        <button
+                            class="px-3 py-1 !rounded-button text-sm theme-bg-tertiary theme-text-secondary hover:bg-blue-600 hover:text-white transition-colors quarter-btn"
+                            data-quarter="q1">Q1</button>
+                        <button
+                            class="px-3 py-1 !rounded-button text-sm theme-bg-tertiary theme-text-secondary hover:bg-blue-600 hover:text-white transition-colors quarter-btn"
+                            data-quarter="q2">Q2</button>
+                        <button
+                            class="px-3 py-1 !rounded-button text-sm theme-bg-tertiary theme-text-secondary hover:bg-blue-600 hover:text-white transition-colors quarter-btn"
+                            data-quarter="q3">Q3</button>
+                        <button
+                            class="px-3 py-1 !rounded-button text-sm theme-bg-tertiary theme-text-secondary hover:bg-blue-600 hover:text-white transition-colors quarter-btn"
+                            data-quarter="q4">Q4</button>
+                    </div>
+                    <!-- Custom Date Range -->
+                    <div class="hidden custom-options space-y-2 mt-2">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <div class="flex flex-col">
+                                <label class="text-xs theme-text-muted">Start Date:</label>
+                                <input type="date"
+                                    class="px-3 py-2 !rounded-button theme-bg-tertiary theme-text-primary theme-border border text-sm"
+                                    id="start-date">
+                            </div>
+                            <div class="flex flex-col">
+                                <label class="text-xs theme-text-muted">End Date:</label>
+                                <input type="date"
+                                    class="px-3 py-2 !rounded-button theme-bg-tertiary theme-text-primary theme-border border text-sm"
+                                    id="end-date">
+                            </div>
+                            <button id="custom-apply"
+                                class="px-4 py-2 !rounded-button whitespace-nowrap bg-blue-600 text-white hover:bg-blue-700 transition-colors self-end">Apply</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Filter Dropdown -->
+                <div class="flex flex-col space-y-2">
+                    <label class="text-sm font-medium theme-text-secondary">Filter:</label>
+                    <div class="relative">
+                        <button
+                            class="flex items-center justify-between w-32 px-4 py-2 !rounded-button theme-bg-tertiary theme-text-primary theme-border border"
+                            id="filter-btn">
+                            <span id="filter-text">All</span>
+                            <i class="ri-arrow-down-s-line"></i>
+                        </button>
+                        <div class="absolute top-full left-0 w-full mt-1 theme-bg-secondary theme-border border !rounded-button shadow-lg hidden z-10"
+                            id="filter-dropdown">
+                            <button
+                                class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
+                                data-filter="all">All</button>
+                            <button
+                                class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
+                                data-filter="macro">Macro</button>
+                            <button
+                                class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
+                                data-filter="algo1">Algo1</button>
+                            <button
+                                class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
+                                data-filter="algo2">Algo2</button>
+                            <button
+                                class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
+                                data-filter="algo3">Algo3</button>
+                            <button
+                                class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
+                                data-filter="algo4">Algo4</button>
+                            <button
+                                class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
+                                data-filter="algo5">Algo5</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-
-        <div class="metric-box">
-            Total MTM<br>
-            <span id="total-pnl">{{ total_pnl }}</span>
+        <!-- Analytics Content -->
+        <div class="px-4 lg:px-8 pb-8">
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-8">
+                <!-- MTM Heat Map -->
+                <div class="theme-bg-secondary !rounded-lg p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-semibold theme-text-primary">MTM Heat Map</h2>
+                        <div class="flex items-center space-x-4">
+                            <button
+                                class="w-8 h-8 flex items-center justify-center theme-text-secondary hover:theme-text-primary transition-colors"
+                                id="prev-month">
+                                <i class="ri-arrow-left-line"></i>
+                            </button>
+                            <span class="font-medium theme-text-primary" id="current-month">September 2025</span>
+                            <button
+                                class="w-8 h-8 flex items-center justify-center theme-text-secondary hover:theme-text-primary transition-colors"
+                                id="next-month">
+                                <i class="ri-arrow-right-line"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Calendar Grid -->
+                    <div id="mtm-calendar" class="grid grid-cols-7 gap-1 text-sm">
+                        <!-- Weekday Headers -->
+                        <div class="text-center py-2 font-medium theme-text-secondary">Mon</div>
+                        <div class="text-center py-2 font-medium theme-text-secondary">Tue</div>
+                        <div class="text-center py-2 font-medium theme-text-secondary">Wed</div>
+                        <div class="text-center py-2 font-medium theme-text-secondary">Thu</div>
+                        <div class="text-center py-2 font-medium theme-text-secondary">Fri</div>
+                        <div class="text-center py-2 font-medium theme-text-secondary">Sat</div>
+                        <div class="text-center py-2 font-medium theme-text-secondary">Sun</div>
+                        <!-- Calendar Days -->
+                    </div>
+                </div>
+                <!-- Cumulative MTM Chart -->
+                <div class="theme-bg-secondary !rounded-lg p-6">
+                    <h2 class="text-xl font-semibold theme-text-primary mb-6">Cumulative MTM Chart</h2>
+                    <div id="mtm-chart" style="width: 100%; height: 400px;"></div>
+                </div>
+            </div>
         </div>
-        <!-- There add the Net pnl interest plus and fee and commisiion minus
-        <div class="metric-box">
-            Net PnL<br>
-            <span id="total-pnl">{{ total_pnl }}</span>
-        </div> -->
-
-        <div class="metric-box">
-            Win Days%<br>
-            <span id="win-rate">{{ win_rate }}</span>
+        <!-- Performance Metrics -->
+        <div class="px-4 lg:px-8 pb-8">
+            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-4">
+                <div class="theme-bg-secondary !rounded-lg p-4 text-center"
+                    style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);">
+                    <div class="text-sm text-white/80 mb-1">Total Net PnL</div>
+                    <div id="metric-total-net-pnl" class="text-xl font-bold text-white">23,110.34</div>
+                </div>
+                <div class="theme-bg-secondary !rounded-lg p-4 text-center"
+                    style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                    <div class="text-sm text-white/80 mb-1">Total MTM</div>
+                    <div id="metric-total-pnl" class="text-xl font-bold text-white">24,950.82</div>
+                </div>
+                <div class="theme-bg-secondary !rounded-lg p-4 text-center"
+                    style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                    <div class="text-sm text-white/80 mb-1">Win Days%</div>
+                    <div id="metric-win-rate" class="text-xl font-bold text-white">61.07</div>
+                </div>
+                <div class="theme-bg-secondary !rounded-lg p-4 text-center"
+                    style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                    <div class="text-sm text-white/80 mb-1">Best MTM</div>
+                    <div id="metric-highest-profit" class="text-xl font-bold text-white">4,569.70</div>
+                </div>
+                <div class="theme-bg-secondary !rounded-lg p-4 text-center"
+                    style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
+                    <div class="text-sm text-white/80 mb-1">Worst MTM</div>
+                    <div id="metric-highest-loss" class="text-xl font-bold text-white">-9,726.90</div>
+                </div>
+                <div class="theme-bg-secondary !rounded-lg p-4 text-center"
+                    style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);">
+                    <div class="text-sm text-white/80 mb-1">Sharpe Ratio</div>
+                    <div id="metric-sharpe" class="text-xl font-bold text-white">0.08</div>
+                </div>
+                <div class="theme-bg-secondary !rounded-lg p-4 text-center"
+                    style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+                    <div class="text-sm text-white/80 mb-1">Sortino Ratio</div>
+                    <div id="metric-sortino" class="text-xl font-bold text-white">0.08</div>
+                </div>
+            </div>
         </div>
-
-        <div class="metric-box">
-            Best MTM<br>
-            <span id="highest-profit">{{ highest_profit }}</span>
+    </main>
+    <!-- Footer -->
+    <footer class="theme-bg-secondary py-6">
+        <div class="px-4 lg:px-8">
+            <div class="text-center theme-text-muted">
+                © 2025 Quant FI Trading Team. All rights reserved.
+            </div>
         </div>
-
-        <div class="metric-box">
-            Worst MTM<br>
-            <span id="highest-loss">{{ highest_loss }}</span>
-        </div>
-
-        <div class="metric-box">
-            Sharpe Ratio<br>
-            <span id="sharpe-ratio">{{ sharpe }}</span>
-        </div>
-
-        <div class="metric-box">
-            Sortino Ratio<br>
-            <span id="sortino-ratio">{{ sortino }}</span>
-        </div>
-
-        
-    </div>
-
-
-
-
+    </footer>
+    <script id="theme-toggle-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            if (body.classList.contains('light-mode')) {
+                document.documentElement.classList.remove('dark');
+            } else {
+                document.documentElement.classList.add('dark');
+            }
+            themeToggle.addEventListener('click', function () {
+                body.classList.toggle('light-mode');
+                document.documentElement.classList.toggle('dark');
+                updateChart();
+            });
+        });
+    </script>
+    <script id="mobile-menu-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', function () {
+                mobileMenu.classList.toggle('active');
+            });
+        });
+    </script>
+    <script id="time-update-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            function updateTime() {
+                const now = new Date();
+                const dubaiTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Dubai" }));
+                const istTime = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+                const formatTime = (date) => {
+                    return date.toTimeString().split(' ')[0];
+                };
+                document.getElementById('dubai-time').textContent = formatTime(dubaiTime);
+                document.getElementById('ist-time').textContent = formatTime(istTime);
+                document.getElementById('dubai-time-mobile').textContent = formatTime(dubaiTime);
+                document.getElementById('ist-time-mobile').textContent = formatTime(istTime);
+            }
+            updateTime();
+            setInterval(updateTime, 1000);
+        });
+    </script>
+  
     <script>
-        let lineChartInstance;
+    document.addEventListener("DOMContentLoaded", () => {
         const ctx = document.getElementById('lineChart').getContext('2d');
+        const customDiv = document.getElementById("custom-date-range");
+        const quarterDiv = document.getElementById("quarter-selection");
+        const frequencyButtons = document.querySelectorAll(".frequency-container button");
+        const quarterButtons = document.querySelectorAll("#quarter-selection button");
+        const filterDropdown = document.getElementById("algo-filter");
+        const calendarContainer = document.querySelector(".calendar");
+        let lineChartInstance;
 
-        const labels = {{ chart_labels|tojson }};
-        const data = {{ cumulative_data|tojson }};
-
-        // ✅ Assign to the global variable
-        lineChartInstance = new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Cumulative MTM ($)',
-                    data: data,
-                    borderColor: '#2196F3',
-                    backgroundColor: 'rgba(33,150,243,0.2)',
-                    fill: true,
-                    tension: 0.3
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        display: false
-                    },
-                    tooltip: {
-                        mode: 'index',
-                        intersect: false
-                    }
+        // Initialize Chart
+        function initChart(labels = [], data = []) {
+            if (lineChartInstance) lineChartInstance.destroy();
+            lineChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Cumulative MTM ($)',
+                        data: data,
+                        borderColor: '#2196F3',
+                        backgroundColor: 'rgba(33,150,243,0.2)',
+                        fill: true,
+                        tension: 0.3
+                    }]
                 },
-                scales: {
-                    x: {
-                        title: {
-                            display: true,
-                            text: 'Date'
-                        },
-                        ticks: {
-                            maxRotation: 45,
-                            autoSkip: true,
-                            maxTicksLimit: 20
-                        }
-                    },
-                    y: {
-                        title: {
-                            display: true,
-                        }
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+                    scales: {
+                        x: { title: { display: true, text: 'Date' }, ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 20 } },
+                        y: { title: { display: true } }
                     }
                 }
-            }
-        });
-
-
-        // for Freaquency select button 
-        function setFrequency(freq) {
-            const customDiv = document.getElementById("custom-date-range");
-            const quarterDiv = document.getElementById("quarter-selection");
-            const buttons = document.querySelectorAll(".frequency-container button");
-
-            buttons.forEach(btn => btn.classList.remove("active"));
-            const clickedButton = Array.from(buttons).find(btn => btn.innerText.toLowerCase() === freq);
-            if (clickedButton) clickedButton.classList.add("active");
-
-            if (freq === 'custom') {
-                customDiv.style.display = "flex";
-                quarterDiv.style.display = "none";
-            } else if (freq === 'quarterly') {
-                customDiv.style.display = "none";
-                quarterDiv.style.display = "flex";
-            } else {
-                customDiv.style.display = "none";
-                quarterDiv.style.display = "none";
-
-                // ✅ Get selected dropdown value
-                const algoFilter = document.getElementById("algo-filter").value;
-
-                fetch("/set_frequency", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({ 
-                        frequency: freq, 
-                        algo_filter: algoFilter   // ✅ send dropdown value
-                    })
-                })
-                .then(res => res.json())
-                .then(data => {
-                    console.log("Server response:", data);
-                    updateMetricValues(data);
-                })
-                .catch(err => console.error("Error sending frequency:", err));
-            }
+            });
         }
 
-
-        function getSelectedFilter() {
-            // ✅ get selected filter value (assuming you have a dropdown or active button)
-            const filterElement = document.querySelector("#algo-filter"); 
-            return filterElement ? filterElement.value : "All"; 
-        }
-
-        function submitCustomDates() {
-            const start = document.getElementById("start-date").value;
-            const end = document.getElementById("end-date").value;
-            const selectedFilter = getSelectedFilter(); // ✅ fetch filter value
-
-            if (!start || !end) {
-                alert("Please select both start and end dates.");
-                return;
-            }
-
-            fetch("/set_frequency", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    frequency: "custom",
-                    start_date: start,
-                    end_date: end,
-                    algo_filter: selectedFilter  // ✅ added
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                console.log("Custom date range submitted:", data);
-                updateMetricValues(data); 
-            })
-            .catch(err => console.error("Error submitting custom dates:", err));
-        }
-
-        function selectQuarter(quarter) {
-            const selectedFilter = getSelectedFilter(); // ✅ fetch filter value
-
-            fetch("/set_frequency", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    frequency: "quarterly",
-                    quarter: quarter,
-                    algo_filter: selectedFilter  // ✅ added
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                console.log("Quarter selected:", data);
-                updateMetricValues(data);
-
-                const quarterButtons = document.querySelectorAll("#quarter-selection button");
-                quarterButtons.forEach(btn => btn.classList.remove("active"));
-                const selected = Array.from(quarterButtons).find(btn => btn.innerText === quarter);
-                if (selected) selected.classList.add("active");
-            })
-            .catch(err => console.error("Error submitting quarter:", err));
-        }
-
+        // Update metrics
         function updateMetricValues(data) {
             if (!data) return;
-            document.getElementById("total-net-pnl").innerText = data["total_net_pnl"]?.toFixed(2) ?? "--";
-            document.getElementById("total-pnl").innerText = data["total_pnl"]?.toFixed(2) ?? "--";
-            document.getElementById("win-rate").innerText = data["win_rate"]?.toFixed(2) ?? "--";
-            document.getElementById("highest-profit").innerText = data["highest_profit"]?.toFixed(2) ?? "--";
-            document.getElementById("highest-loss").innerText = data["highest_loss"]?.toFixed(2) ?? "--";
-            document.getElementById("sharpe-ratio").innerText = data["sharpe"]?.toFixed(2) ?? "--";
-            document.getElementById("sortino-ratio").innerText = data["sortino"]?.toFixed(2) ?? "--";
+            const metricsMap = {
+                "total-net-pnl": "total_net_pnl",
+                "total-pnl": "total_pnl",
+                "win-rate": "win_rate",
+                "highest-profit": "highest_profit",
+                "highest-loss": "highest_loss",
+                "sharpe-ratio": "sharpe",
+                "sortino-ratio": "sortino"
+            };
+            Object.entries(metricsMap).forEach(([id, key]) => {
+                const el = document.getElementById(id);
+                if (el) el.innerText = data[key]?.toFixed(2) ?? "--";
+            });
 
-             if (lineChartInstance && data.lables && data.cumulative_data) {
-                    lineChartInstance.data.labels = data.lables;
-                    lineChartInstance.data.datasets[0].data = data.cumulative_data;
-                    lineChartInstance.update();
-                }
+            if (lineChartInstance && data.lables && data.cumulative_data) {
+                lineChartInstance.data.labels = data.lables;
+                lineChartInstance.data.datasets[0].data = data.cumulative_data;
+                lineChartInstance.update();
+            }
+
+            if (data.heatmap_days) renderHeatmap(data.heatmap_days);
         }
 
-        document.getElementById("algo-filter").addEventListener("change", function() {
-            const selectedValue = this.value;
+        // Render Heatmap
+        function renderHeatmap(days) {
+            if (!calendarContainer) return;
 
-            // Preserve year and month in URL when changing filter
-            const params = new URLSearchParams(window.location.search);
-            params.set("algo_filter", selectedValue);
-            window.location.href = `/HeatMapPlot?${params.toString()}`;
+            // Clear previous days (except weekday headers)
+            calendarContainer.querySelectorAll(".day, .empty").forEach(el => el.remove());
+
+            if (!days.length) return;
+
+            const firstDay = new Date(days[0].date);
+            const firstWeekday = firstDay.getDay(); // 0=Sun, 1=Mon...
+            for (let i = 0; i < firstWeekday; i++) {
+                const emptyDiv = document.createElement("div");
+                emptyDiv.className = "day empty";
+                calendarContainer.appendChild(emptyDiv);
+            }
+
+            days.forEach(d => {
+                const mtm = d.mtm ?? 0;
+                let cls = "neutral";
+                if (mtm > 0) cls = "profit";
+                else if (mtm < 0) cls = "loss";
+
+                const div = document.createElement("div");
+                div.className = `day ${cls}`;
+                div.innerHTML = `<strong>${new Date(d.date).getDate()}</strong><br>
+                                <span style="font-size:13px;">$${mtm.toFixed(2)}</span>`;
+                calendarContainer.appendChild(div);
+            });
+        }
+
+        // Get selected filter
+        function getSelectedFilter() {
+            return filterDropdown ? filterDropdown.value : "All";
+        }
+
+        // Fetch frequency data
+        function fetchFrequencyData(freq, extra = {}) {
+            const payload = { frequency: freq, algo_filter: getSelectedFilter(), ...extra };
+            fetch("/set_frequency", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                console.log("Server response:", data);
+                updateMetricValues(data);
+            })
+            .catch(err => console.error("Error fetching frequency data:", err));
+        }
+
+        // --- Frequency buttons ---
+        frequencyButtons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                frequencyButtons.forEach(b => b.classList.remove("active"));
+                btn.classList.add("active");
+                const freq = btn.innerText.toLowerCase();
+
+                // Show/hide custom / quarterly
+                customDiv.style.display = freq === "custom" ? "flex" : "none";
+                quarterDiv.style.display = freq === "quarterly" ? "flex" : "none";
+
+                // Auto fetch MTD & Yearly
+                const today = new Date();
+                if (freq === "mtd") {
+                    const start_date = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split("T")[0];
+                    const end_date = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split("T")[0];
+                    fetchFrequencyData("mtd", { start_date, end_date });
+                } else if (freq === "yearly") {
+                    const start_date = new Date(today.getFullYear(), 0, 1).toISOString().split("T")[0];
+                    const end_date = new Date(today.getFullYear(), 11, 31).toISOString().split("T")[0];
+                    fetchFrequencyData("yearly", { start_date, end_date });
+                }
+            });
         });
 
+        // --- Quarterly buttons ---
+        quarterButtons.forEach(qbtn => {
+            qbtn.addEventListener("click", () => {
+                quarterButtons.forEach(b => b.classList.remove("active"));
+                qbtn.classList.add("active");
 
+                const quarter = qbtn.innerText;
+                fetchFrequencyData("quarterly", { quarter });
+            });
+        });
 
+        // --- Custom apply ---
+        document.querySelector(".apply-button")?.addEventListener("click", () => {
+            const start = document.getElementById("start-date").value;
+            const end = document.getElementById("end-date").value;
+            if (!start || !end) return alert("Select both dates");
+            fetchFrequencyData("custom", { start_date: start, end_date: end });
+        });
+
+        // --- Filter change ---
+        filterDropdown?.addEventListener("change", () => {
+            const activeFreqBtn = Array.from(frequencyButtons).find(b => b.classList.contains("active"));
+            const freq = activeFreqBtn ? activeFreqBtn.innerText.toLowerCase() : "mtd";
+            fetchFrequencyData(freq);
+        });
+
+        // --- Initial load ---
+        initChart([], []);
+        const today = new Date();
+        const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split("T")[0];
+        const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split("T")[0];
+        fetchFrequencyData("mtd", { start_date: startOfMonth, end_date: endOfMonth });
+    });
     </script>
 
-     <!-- Footer
-    <footer class="footer">
-        <div class="footer-container">
-            <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
-        </div>
-    </footer> -->
+
+
+
+
+
 
 </body>
+
 </html>
