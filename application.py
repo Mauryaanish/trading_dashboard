@@ -598,10 +598,8 @@ def place_order():
 
     if status == 'Order Reject Duplicate id':
         flash('Order Rejected: Duplicate ID', 'danger')
-    elif status in ['Open Order', 'Completed Order']:
+    else: 
         flash('Order Placed Successfully', 'success')
-    else:
-        flash('Order failed to reach IBKR. Check your API connection.', 'danger')
 
     return render_template('orderplace.html')
 
@@ -1028,33 +1026,6 @@ def deactivate_alert():
 
     return redirect(url_for('set_alert_form'))
 
-# def run_ib_api():
-#     load_dotenv()
-#     ip = os.getenv('ip')
-#     port = int(os.getenv('port'))
-#     client_id = int(os.getenv('client_id'))
-
-#     print("🔌 Connecting to IB API...", ip, port, client_id)
-#     ib_app.connect(ip, port, client_id)
-
-#     time.sleep(2)  # Give time to connect
-
-#     # Start the event loop in a daemon thread
-#     threading.Thread(target=ib_app.run, daemon=True).start()
-#     print("✅ IB API run loop started.")
-
-#     # Run continuous_requests in a loop with error handling
-#     def request_loop():
-#         while True:
-#             try:
-#                 ib_app.continuous_requests()
-#                 time.sleep(5)  # Delay between request batches
-#             except Exception as e:
-#                 print("❌ Error in continuous_requests:", e)
-#                 time.sleep(10)  # Wait before retrying
-
-#     threading.Thread(target=request_loop, daemon=True).start()
-#     print("✅ Continuous request loop started.")
  
 def run_ib_api():
     load_dotenv()

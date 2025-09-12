@@ -16,11 +16,7 @@ from ibapi.common import TickerId
 from main_app.dashboard_services.save_orderId import get_next_order_id
 from scripts.email_alert import *
 from main_app.dashboard_services.instruement_price_converter import *
-from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime,UniqueConstraint
-from sqlalchemy.orm import sessionmaker,scoped_session
 from sqlalchemy.exc import SQLAlchemyError 
-from sqlalchemy import or_
-from sqlalchemy.orm import declarative_base
 import os
 import sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -28,40 +24,8 @@ from dotenv import load_dotenv
 from main_app.dashboard_services.error_save import *
 from dateutil.relativedelta import relativedelta
 from sqlalchemy.dialects.postgresql import insert
-
-
-
-# Retrieve the environment variables
-def load_env():
-    load_dotenv()
-    db_ip = os.getenv('db_ip')
-    db_username = os.getenv('db_username')
-    db_password = os.getenv('db_password')
-    db_name = os.getenv('db_name')
-    port = int(os.getenv('port'))
-    client_id = int(os.getenv('client_id'))
-
-    # Use the components to build the URI
-    # print(port, type(port)) #debugging
-
-    # print(client_id, type(client_id)) #debugging
-    return db_ip,db_username,db_password,db_name,port,client_id
-
-db_ip, db_username, db_password, db_name, port, client_id = load_env()
-DATABASE_URI =f'postgresql://{db_username}:{db_password}@{db_ip}/{db_name}'
-
-# Create the database engine
-engine = create_engine(DATABASE_URI)
-
-# Create a base class for declarative models
-Base = declarative_base()
-
-# Create a sessionmaker to interact with the database
-Session = scoped_session(sessionmaker(bind=engine))
-
-# Create a session
-session = Session()
-
+from main_app.models import *
+from main_app.dashboard_services.db_connection import *
 
 
 
@@ -82,10 +46,7 @@ class IBApp(EWrapper, EClient):
         self.account_values = {}
         self.order_status = None
         self.market_data = {}
-        self.open_orders = []
-        self.executions = []
         self.id_connectValue = False
-        self.latest_error = []
         self.symbols_data = {
             'ZB': {'bid_levels': [], 'ask_levels': []},
             'ZN': {'bid_levels': [], 'ask_levels': []},
@@ -162,19 +123,7 @@ class IBApp(EWrapper, EClient):
         
 
         order_id = int(get_next_order_id())
-     
-
-        #print('order id in order place - -- '  , type(self.order_id))
-        #order_id= 1000
-        #print('order data---------' ,order)
-
-        self.placeOrder(order_id  , contract, order)
-
-        # dubai_tz = pytz.timezone("Asia/Dubai")
-        # dubai_time = datetime.now(dubai_tz)
-        # dubai_datetime = dubai_time.strftime("%Y-%m-%d %H:%M:%S")
-
-        
+        self.placeOrder(order_id  , contract, order)      
         try:
             session = Session()
             order_data = orderDetails(
@@ -508,6 +457,8 @@ class IBApp(EWrapper, EClient):
             session.close()
 
         return order_id_stop_loss
+    
+    
 
     def order_modify(self  ,order_id = '' ,symbol='', action ='',qty = 0, new_price = 0, orderref = '' ,session = session ,user_name ='' ):
 
@@ -560,14 +511,44 @@ class IBApp(EWrapper, EClient):
         finally:
             session.close()
 
-    def orderStatus(self, orderId: int, status: str, filled: int, remaining: int, avgFillPrice: float,
-                    permId: int, parentId: int, lastFillPrice: float, clientId: int, whyHeld: str,
-                    mktCapPrice: float):
-        """ Called when the order status is updated """
-        # print(f"Order Status: {orderId}, Status: {status}, Filled: {filled}, Remaining: {remaining}, "
-        #       f"Avg Fill Price: {avgFillPrice}, Last Fill Price: {lastFillPrice}, Market Cap Price: {mktCapPrice} , "
-        #       f"Order ID: {permId}, WhyHeld: {whyHeld}, ParentID: {parentId}, ClientID: {clientId}")
-        self.order_status = status
+    # This will be called automatically by IBKR
+    def orderStatus(self, orderId: int, status: str, filled: int, remaining: int,
+                avgFillPrice: float, permId: int, parentId: int,
+                lastFillPrice: float, clientId: int,
+                whyHeld: str, mktCapPrice: float):
+        print(f"OrderStatus. Id: {orderId}, Status: {status}, "
+            f"Filled: {filled}, Remaining: {remaining}, "
+            f"AvgFillPrice: {avgFillPrice}, PermId: {permId}, "
+            f"Last fill Price: {lastFillPrice}, Client ID: {clientId}, WhyHeld: {whyHeld}")
+
+        try:
+            # decide whether you want to use orderId or permId here
+            order_details = session.query(orderDetails).filter_by(order_id=orderId).first()
+
+            if order_details:
+                if remaining == 0:
+                    # Order fully filled → delete
+                    session.delete(order_details)
+                    print(f"✅ Deleted order with permId {orderId} from DB")
+                else:
+                    if status == "Cancelled":
+                        order_status = "Cancelled Order"
+                    else:
+                        order_status = "Open Order"
+                    # Still open → update remaining qty
+                    order_details.quantity = remaining
+                    order_details.executed_order_status = order_status
+                    print(f"🔄 Updated order {orderId}, remaining qty = {remaining}")
+
+            session.commit()
+
+        except Exception as e:
+            session.rollback()
+            print(f"⚠️ Error in orderStatus DB update: {e}")
+        finally:
+            session.close()
+
+        
     
     def error(self, reqId, errorCode, errorString , advancedOrderRejectJson = ''):
         """Handle error messages from the API."""
@@ -575,23 +556,10 @@ class IBApp(EWrapper, EClient):
         error_message = f"Datetime : {current_datetime} : Error (ReqId: {reqId}): {errorCode} - {errorString}"
         print(f"Error: {error_message}")
         error_log_save(current_datetime = current_datetime, error_code = str(errorCode) , massage = errorString )
-        # List of error codes to handle
-        errorCode_list = [103, 109, 110, 10147]
-
-        # Clear and store specific errors
-        if errorCode in errorCode_list:
-            self.latest_error.clear()
-            error_data = {
-                'error_code': errorCode,
-                'massage': errorString  # Fixed typo: 'massage' -> 'message'
-            }
-            self.latest_error.append(error_data)
-
-        # Log the error
-        #logger.error(error_message)
+        # # List of error codes to handle
 
         # Update order status in the database for specific error codes
-        if errorCode in [103,110, 202 , 399]:
+        if errorCode in [103,110, 399]:
             session = None
             try:
                 session = Session()
@@ -603,9 +571,6 @@ class IBApp(EWrapper, EClient):
 
                     elif errorCode == 110:
                         completed_data_id.executed_order_status = 'The price does not conform to the minimum price variation for this contract.'
-
-                    elif errorCode == 202:
-                        completed_data_id.executed_order_status = 'Cancelled Order'
                         
                     elif errorCode == 110:   
                         completed_data_id.executed_order_status = 'Rejected Order'
@@ -866,61 +831,40 @@ class IBApp(EWrapper, EClient):
         if orderId == 0:
             orderId = order.permId
         """ This function is called for each open order. """
-        #print(f"Open Order: OrderId: {orderId}, Symbol: {contract.symbol}, Action: {order.action}, Quantity: {order.totalQuantity}, Price: {order.lmtPrice}, Status: {orderState.status}")
-        self.open_orders.append({
-            "orderId": orderId,
-            "symbol": contract.symbol,
-            "action": order.action,
-            "quantity": order.totalQuantity,
-            "price": order.lmtPrice,
-            "status": orderState.status,
-            "OrderRef" : order.orderRef
-        })
+        print(f"Open Order: OrderId: {orderId}, Symbol: {contract.symbol}, Action: {order.action}, Quantity: {order.totalQuantity}, Price: {order.lmtPrice}, Status: {orderState.status}")
         try:
             dubai_tz = pytz.timezone('Asia/Dubai')
             current_time = datetime.now(dubai_tz)
             session = Session()
-            open_order_id = session.query(orderDetails).filter_by(order_id=orderId).first()
-            if open_order_id:
-               
-                open_order_id.executed_order_status = 'Open Order'
+            open_order_details = session.query(orderDetails).filter_by(order_id=orderId).first()
+            if open_order_details:
+                return    #Skip if open order already save in db
             
-            elif not open_order_id:
-                # Now crzate the object
-                open_order_data = orderDetails(  
-                    order_id=orderId,
-                    symbol=contract.symbol,
-                    action=order.action,
-                    ordertype=order.orderType,
-                    quantity=order.totalQuantity,
-                    limitprice=decimal_to_handle(order.lmtPrice),
-                    timeinForce='-',
-                    gtddatetime='-',
-                    orderref=order.orderRef,
-                    order_time=import_utc_time(),
-                    ibker_submit_status='-',
-                    executed_id='-',
-                    executed_price='-',
-                    executed_order_time='-',
-                    executed_order_reference = order.orderRef,
-                    executed_order_status='Open Order',
-                    commission = 0
-                )
-                session.add(open_order_data)
-            # elif current_time.hour == 1 and current_time.minute == 30:
-            #     # Perform the update on the matching rows
-            #     session.query(orderDetails).filter(
-            #         orderDetails.executed_order_status == 'Open Order',
-            #         or_(
-            #             orderDetails.timeinForce == None,  # NULL check
-            #             orderDetails.timeinForce == ""     # Empty string check
-            #         )
-            #     ).update(
-            #         {orderDetails.executed_order_status: 'Cancelled Order'}
-            #     )
-            # session.flush()
+            # Now crzate the object
+            open_order_data = orderDetails(  
+                order_id=orderId,
+                perm_id = order.permId,
+                symbol=contract.symbol,
+                action=order.action,
+                ordertype=order.orderType,
+                quantity=order.totalQuantity,
+                limitprice=decimal_to_handle(order.lmtPrice),
+                timeinForce='-',
+                gtddatetime='-',
+                orderref=order.orderRef,
+                order_time=import_utc_time(),
+                ibker_submit_status='-',
+                executed_id='-',
+                executed_price='-',
+                executed_order_time='-',
+                executed_order_reference = order.orderRef,
+                executed_order_status='Open Order',
+                commission = 0
+            )
+            session.add(open_order_data)
             session.commit()
         except Exception  as e:
+            print('error in open order ' , e)
             session.rollback()
         finally:
             session.close()
@@ -937,158 +881,96 @@ class IBApp(EWrapper, EClient):
 
     def execDetails(self, reqId: int, contract: Contract, execution: Execution):
         """Called when a trade (execution) occurs."""
+
+        # Fix missing refs
         if not execution.orderRef or not execution.orderRef.strip():
             execution.orderRef = "Macro_Order"
+        # if execution.orderId == 0:
+        #     execution.orderId = 
 
-        if execution.orderId == 0:
-            execution.orderId = execution.permId
-        print(f"Execution details: {execution.orderId}, Symbol: {contract.symbol}, Action: {execution.side}, Quantity: {execution.shares}, Price: {execution.price}, Time: {execution.time} , orderRef : {execution.orderRef}")
-        self.executions.append({
-            "execId": execution.execId,
-            'order_id' : execution.orderId,
-            "symbol": contract.symbol,
-            "action": execution.side,
-            "quantity": execution.shares,
-            "price": execution.price,
-            "time": execution.time,
-            'orderRef' : execution.orderRef,
-            "order_status" : 'Completed order'
-            
-        })
-         # === 1. Update or Insert orderDetails ===
         try:
-            session = Session()
-            completed_data_id = session.query(orderDetails).filter_by(order_id= execution.orderId).first()
-            # print('part  A is Start ----------------')
-            if completed_data_id:
-                if not completed_data_id.executed_order_time:
-                    completed_data_id.executed_order_time = import_utc_time()  # Set time only once
-                completed_data_id.executed_order_status = 'Completed Order'
-                completed_data_id.executed_id = execution.execId
-                completed_data_id.executed_order_time = datetime.strptime(execution.time , "%Y%m%d-%H:%M:%S").strftime("%Y-%m-%d %H:%M:%S")
-                completed_data_id.executed_price= decimal_to_handle(execution.price)
-                completed_data_id.executed_order_reference = execution.orderRef
+            with Session() as session:
+                # ✅ Skip if execution already processed
+                already_done = session.query(ProcessedExecution).filter_by(exec_id=execution.execId).first()
+                if already_done:
+                    return  
 
-            elif not completed_data_id:
-               
+                # === 1. Store execution in orderDetails ===
                 executed_order_data = orderDetails(
-                order_id=execution.orderId,
-                symbol=contract.symbol,
-                action=execution.side,
-                #ordertype=self.ordertype,
-                ordertype='LIMIT',
-                quantity=execution.shares,
-                limitprice=None,
-                timeinForce=None,
-                gtddatetime=None,
-                orderref=execution.orderRef,
-                order_time = import_utc_time(),
-                ibker_submit_status=None,
-                executed_id=execution.execId,
-                executed_price= decimal_to_handle(execution.price),
-                executed_order_time= datetime.strptime(execution.time , "%Y%m%d-%H:%M:%S").strftime("%Y-%m-%d %H:%M:%S"),  # This corresponds to the new column
-                executed_order_reference=execution.orderRef,
-                executed_order_status='Completed Order',
-                commission = 0
-              
+                    order_id = execution.permId,
+                    symbol=contract.symbol,
+                    action=execution.side,
+                    ordertype='LIMIT',
+                    quantity=execution.shares,
+                    limitprice = decimal_to_handle(execution.price),
+                    timeinForce = None,
+                    gtddatetime = None,
+                    orderref=execution.orderRef,
+                    order_time=import_utc_time(),
+                    ibker_submit_status=None,
+                    executed_id=execution.execId,
+                    executed_price = decimal_to_handle(execution.price),
+                    executed_order_time=datetime.strptime(
+                        execution.time, "%Y%m%d-%H:%M:%S"
+                    ).strftime("%Y-%m-%d %H:%M:%S"),
+                    executed_order_reference=execution.orderRef,
+                    executed_order_status='Completed Order',
+                    commission=0
                 )
-                
                 session.add(executed_order_data)
-            session.commit()
-        except Exception  as e:
-            print('error in code ' , e)
-            session.rollback()
-        finally:
-            session.close()
 
-         # === 2. Update clientWisePosition ===
-        try:
-            session = Session() 
-            # Determine execution direction
-            execution_qty = int(execution.shares)
-            action = 'BUY' if execution.side == "BOT" else 'SELL'
-            if action == 'SELL':
-                execution_qty = -execution_qty
+                # === 2. Send alert if not Macro_Order ===
+                if execution.orderRef != "Macro_Order":
+                    subject = f"[ALERT] {contract.symbol} | {execution.side.upper()} {execution.shares} @ {execution.price} | Ref: {execution.orderRef}"
+                    body = (
+                        f"📌 Trade Execution Alert\n\n"
+                        f"🔹 Symbol     : {contract.symbol}\n"
+                        f"🔹 Action     : {execution.side.upper()}\n"
+                        f"🔹 Quantity   : {execution.shares}\n"
+                        f"🔹 Price      : {execution.price}\n"
+                        f"🔹 Order Ref  : {execution.orderRef}\n\n"
+                        f"⏰ Please review this trade for confirmation or investigation."
+                    )
+                    if os.getenv('current_environment') != 'local':
+                        to_email = [
+                            'anishmaurya709@gmail.com',
+                            'abhisar@ksonsglobal.com',
+                            'e.anand@kunvarji.com',
+                            'anish.maurya@techaxion.com'
+                        ]
+                        send_email_alert(to_email=to_email, subject=subject, body=body)
 
-            # ✅ Check if this execution has already been processed
-            #print(f"Execution details: {execution.execId}, Symbol: {contract.symbol}, Action: {execution.side}, Quantity: {execution.shares}, Price: {execution.price}, Time: {execution.time} , orderRef : {execution.orderRef}")
-            already_done = session.query(ProcessedExecution).filter_by(exec_id=execution.execId).first()
-            #print('already_done excu id ' ,already_done )
-            if already_done:
-                #print(f"Execution {execution.execId} already processed. Skipping.")
-                return  # or continue if in a loop
+                # === 3. Update clientWisePosition ===
+                execution_qty = int(execution.shares) * (1 if execution.side == "BOT" else -1)
 
-            ## complete order Email Alert part
-            if execution.orderRef != "Macro_Order" :
-
-                # print('inside the alert part ')
-                symbol = contract.symbol
-                side = execution.side
-                qty = execution.shares
-                price = decimal_to_handle(execution.price)
-                order_ref = execution.orderRef
-
-                subject = f"[ALERT] {symbol} | {side.upper()} {qty} @ {price} | Ref: {order_ref}"
-                print('subject is ' , subject)
-                body = (
-                    f"📌 Trade Execution Alert\n\n"
-                    f"🔹 Symbol     : {symbol}\n"
-                    f"🔹 Action     : {side.upper()}\n"
-                    f"🔹 Quantity   : {qty}\n"
-                    f"🔹 Price      : {price}\n"
-                    f"🔹 Order Ref  : {order_ref}\n\n"
-                    f"⏰ Please review this trade for confirmation or investigation."
-                )
-                current_environment = os.getenv('current_environment')
-                if current_environment != 'local':
-                    to_email = [
-                        'anishmaurya709@gmail.com',
-                        'abhisar@ksonsglobal.com',
-                        'e.anand@kunvarji.com',
-                        'anish.maurya@techaxion.com'
-                    ]
-                send_email_alert(
-                    to_email=to_email,
-                    subject=subject,
-                    body=body
-                )
-
-            # ✅ Proceed with position update only if not already done
-            if execution.orderRef and contract.symbol and execution.time:
                 record = session.query(clientWisePosition).filter_by(
                     symbol=contract.symbol,
                     order_ref=execution.orderRef
                 ).first()
 
-                # print('after the filter')
-                print(record)
-
                 if record:
-                    # print('record found - updating quantity')
-                    new_qty = record.qty + execution_qty
-                    record.qty = new_qty
+                    record.qty += execution_qty
                     record.last_trade_time = execution.time
-                    record.action = 'SELL' if new_qty < 0 else 'BUY'
+                    record.action = 'SELL' if record.qty < 0 else 'BUY'
                 else:
-                    # print('new position - inserting record')
                     new_entry = clientWisePosition(
                         last_trade_time=execution.time,
                         symbol=contract.symbol,
-                        action=action,
+                        action='BUY' if execution_qty > 0 else 'SELL',
                         qty=execution_qty,
                         order_ref=execution.orderRef
                     )
                     session.add(new_entry)
 
-                # ✅ Log the processed execution ID
+                # === 4. Mark execution as processed ===
                 session.add(ProcessedExecution(exec_id=execution.execId))
 
+                # ✅ Single commit at the end
                 session.commit()
 
         except Exception as e:
-            session.rollback()
-        finally:
-            session.close()
+            print("Error in execDetails:", e)
+
 
     def commissionReport(self, commissionReport):
         # print(f"Commission Report -> ExecId: {commissionReport.execId}, "
@@ -1215,6 +1097,7 @@ class IBApp(EWrapper, EClient):
         self.request_live_market_data()  # Live Price Fetching
         self.request_pnL() # Request Pnl
         self.request_positions()
+        
 
         load_dotenv()
         account = os.getenv('account')
@@ -1222,15 +1105,7 @@ class IBApp(EWrapper, EClient):
         while True:
             # self.live_position_data.clear()
             self.reqAllOpenOrders() # Request for all position
-            print('--------------------' , self.open_orders)
-            # print("Running while True requests") #debugging
-            # self.live_position_data.clear()
-            self.reqAllOpenOrders() # Request for all position
-            # print('--------------------' , self.open_orders)  #debugging
-
-            self.open_orders.clear()
             self.reqExecutions(1, ExecutionFilter())  # Request execution details
-            self.executions.clear()
             time.sleep(10)
 
 
