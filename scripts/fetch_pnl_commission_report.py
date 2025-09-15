@@ -71,7 +71,7 @@ def main():
             data = parse_mtm_report(xml_data)
             
             df = pd.DataFrame([{
-                'date_utc': pd.to_datetime(data['toDate']),
+                'date_utc': pd.to_datetime(data['toDate']).date(),
                 'daily_pnl': round(float(data['cash_settling_mtm']), 2),
                 'commissions': round(float(data['commissionsCom']), 2),
                 'interest_accrued': round(float(data['interestAccrued']), 2),
@@ -85,7 +85,7 @@ def main():
             
             engine = create_engine("postgresql://postgres:FiTrading!123@40.172.109.175:5432/fi_trading")
             
-            df.to_sql('PortFolio_analytics_pnl', engine, if_exists='append', index=False)
+            df.to_sql('portfolio_analytics_pnl', engine, if_exists='append', index=False)
             print("✅ Data inserted successfully")
             
             return df   # return it so you can capture df outside

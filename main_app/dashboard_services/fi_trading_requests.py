@@ -944,7 +944,7 @@ class IBApp(EWrapper, EClient):
                         f"🔹 Symbol     : {contract.symbol}\n"
                         f"🔹 Action     : {execution.side.upper()}\n"
                         f"🔹 Quantity   : {execution.shares}\n"
-                        f"🔹 Price      : {execution.price}\n"
+                        f"🔹 Price      : {decimal_to_handle(execution.price)}\n"
                         f"🔹 Order Ref  : {execution.orderRef}\n\n"
                         f"⏰ Please review this trade for confirmation or investigation."
                     )
