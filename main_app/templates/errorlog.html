@@ -1,195 +1,342 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Errors Logs</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='errorlog.css') }}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error Logs</title>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
+<body class="bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-100 min-h-screen flex flex-col">
 
-    <!-- Main container for Logo, Navigation Buttons, ID & Time, and Account/Logout -->
-    <div class="id-time-button-container">
-            
-        <!-- Left Section: Logo & Navigation Buttons -->
-        <div class="logo-nav-container">
-            <img src="/static/logo.png" alt="Logo" class="logo">  <!-- Change path if needed -->
-            
-            <button class="back-home-button" onclick="window.location.href='/main';">Home</button>
-            <button class="trade-panel-button" onclick="window.location.href='/orderplace';">Trade Panel</button>
-            <button class="activity-button" onclick="window.location.href='/activity';">Activity</button>
+  <!-- ================== Top Bar ================== -->
+<!-- ================== Top Bar ================== -->
+<header class="flex items-center justify-between bg-gradient-to-r from-purple-600 to-pink-500 to-indigo-600 shadow px-4 py-3">
+  <!-- Left: Logo -->
+  <div class="flex items-center">
+    <img src="/static/logo.png" alt="Logo" class="h-10 w-auto">
+  </div>
+
+  <!-- Right: Dark Mode + Menu -->
+  <div class="flex items-center gap-4">
+
+    <!-- Dark/Light Toggle -->
+    <button id="themeToggle" 
+        class="px-3 py-2 rounded-lg bg-gray-200 text-gray-800 hover:bg-gray-300 
+               dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600 transition">
+        🌙 Dark Mode
+    </button>
+
+    <!-- Menu Button -->
+    <div class="relative">
+      <button onclick="toggleMenu()" 
+        class="p-2 rounded-lg hover:bg-gray-100 transition flex items-center justify-center dark:hover:bg-gray-700">
+        <!-- Hamburger Icon -->
+        <svg class="w-6 h-6 text-gray-700 dark:text-gray-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <!-- Dropdown Items -->
+      <div id="menuDropdown"
+        class="absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white dark:bg-gray-800 ring-1 ring-black ring-opacity-5 hidden z-50">
+        <div class="py-1 flex flex-col">
+          <a href="/main" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+            <span class="w-2 h-2 bg-blue-500 rounded-full"></span> Home
+          </a>
+          <a href="/orderplace" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+            <span class="w-2 h-2 bg-green-500 rounded-full"></span> Trade Panel
+          </a>
+          <a href="/activity" class="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+            <span class="w-2 h-2 bg-purple-500 rounded-full"></span> Activity
+          </a>
         </div>
-
-        <!-- Middle Section: ID Connect & Time Container -->
-        <div class="id-time-container">
-            <div class="id-connect-box">
-                <strong>Market Data:</strong> <span id="id-connect-value">Loading...</span>
-            </div>
-            <div class="time-box" id="local-time">Local Time: Loading...</div>
-            <div class="time-box" id="time"></div>
-        </div>  
+      </div>
     </div>
 
-    <!-- error details clsss -->
-    <div class="content">
-        <h1>Errors for Today</h1>
-        
-        <!-- Buttons to switch between error sources -->
-        <!-- Dropdown to switch between error sources -->
-        <div style="margin-bottom: 20px; text-align: center;">
-            <label for="error-source"><strong>Select Error Source:</strong></label>
-            <select id="error-source" onchange="fetchErrorData(this.value)">
-                <option value="default">Dashboard Errors</option>
-                <option value="ltp">LTP Data Errors</option>
-                <option value="historical">Historical Data Errors</option>
-                <option value="algo_ibkr_connection_log">Algo IBKR Connection Log</option>
-                <!-- <option value="algo_zn_momentum_5_event_log">ZN Momnetum  Log Errors</option>
-                <option value="algo_zn_volume_spike_60_event_log">ZN Volume Spike Log Errors</option> -->
-                
-            </select>
-        </div>
+  </div>
+</header>
 
-        <div class="table-container">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Timestamp</th>
-                        <th>Error Code</th>
-                        <th>Message</th>
-                    </tr>
-                </thead>
-                <tbody id="error-table-body">
-                    <!-- Error rows will be inserted here -->
-                </tbody>
-            </table>
+
+  <!-- ================== Main Content ==================
+  <main class="flex-1 container mx-auto px-6 py-6">
+    <h1 class="text-2xl font-bold mb-6">Errors for Today</h1> -->
+
+    <!-- ================== Error Source Buttons ================== -->
+    <!-- ================== Error Source Buttons ================== -->
+    <section class="px-6 py-4 bg-white shadow rounded-lg mb-6">
+        <span class="font-semibold block mb-3">Select Error Source:</span>
+
+        <!-- Use grid layout -->
+        <div class="grid grid-cols-2 gap-4 md:flex md:flex-wrap">
+
+            <!-- Buttons with icons -->
+            <button onclick="fetchErrorData('default')"
+            class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-blue-100 text-blue-800 hover:bg-blue-200 active:ring active:ring-blue-300 transition"
+            id="btn-dashboard">
+            🏠 Dashboard Errors
+            </button>
+
+            <button onclick="fetchErrorData('ltp')"
+            class="flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-green-100 text-green-800 hover:bg-green-200 active:ring active:ring-green-300 transition"
+            id="btn-ltp">
+            📈 LTP Data Errors
+            </button>
+
+            <!-- This button spans both columns on mobile, so it centers below -->
+            <button onclick="fetchErrorData('algo_ibkr_connection_log')"
+            class="col-span-2 flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-purple-100 text-purple-800 hover:bg-purple-200 active:ring active:ring-purple-300 transition md:col-span-1"
+            id="btn-ibkr">
+            🔌 IBKR Connection Log
+            </button>
+
         </div>
-        
-        <p class="no-data" style="display: none;">No errors found for today.</p>
+    </section>
+
+
+
+    <!-- Error Table -->
+    <div class="overflow-x-auto bg-white shadow-md rounded-lg">
+        <table class="min-w-full border-collapse">
+            <thead class="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 text-white">
+                <tr>
+                    <th class="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider border-b border-white">Timestamp</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider border-b border-white">Error Code</th>
+                    <th class="px-6 py-3 text-left text-sm font-semibold uppercase tracking-wider border-b border-white">Message</th>
+                </tr>
+            </thead>
+            <tbody id="error-table-body" class="bg-white divide-y divide-gray-200">
+                <!-- Dynamic rows will be injected here -->
+            </tbody>
+        </table>
     </div>
-    
-</body>
-</html>
-    <script>
-        // Function to fetch error data and update the table
-        function fetchErrorData(source = 'default') {
-            fetch(`/errorlog?source=${source}`, {
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-                .then(response => response.json())
-                .then(data => {
-                    const tableBody = document.querySelector('table tbody');
-                    const noDataMessage = document.querySelector('.no-data');
-                    tableBody.innerHTML = ''; // Clear existing table rows
 
-                    if (data.length > 0) {
-                        data.forEach(error => {
-                            const row = document.createElement('tr');
-                            row.innerHTML = `
-                                <td>${error.current_datetime}</td>
-                                <td>${error.error_code}</td>
-                                <td>${error.massage}</td>
-                            `;
-                            tableBody.appendChild(row);
-                        });
-                        noDataMessage.style.display = 'none';
-                    } else {
-                        noDataMessage.style.display = 'block';
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching error data:', error);
+
+    <!-- No Data Message -->
+    <p class="no-data text-center text-gray-500 mt-4 hidden">No errors found for today.</p>
+
+
+
+  </main>
+
+  <!-- ================== Footer ================== -->
+  <footer class="bg-gray-100 text-center py-4 border-t">
+    <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
+  </footer>
+
+<!-- ================= JavaScript ================= -->
+<script>
+    function fetchErrorData(source = 'default') {
+        fetch(`/errorlog?source=${source}`, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            const tableBody = document.getElementById('error-table-body');
+            const noDataMessage = document.querySelector('.no-data');
+            tableBody.innerHTML = ''; // clear table
+
+            if (data.length > 0) {
+                data.forEach(error => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${error.current_datetime}</td>
+                        <td>${error.error_code}</td>
+                        <td>${error.massage}</td>
+                    `;
+                    tableBody.appendChild(row);
                 });
-        }
+                noDataMessage.style.display = 'none';
+            } else {
+                noDataMessage.style.display = 'block';
+            }
+        })
+        .catch(error => console.error('Error fetching error data:', error));
+    }
 
-        // Load default errors on page load
-        fetchErrorData();
+    // Refresh every 5 seconds
+    setInterval(() => {
+        const currentSource = document.getElementById('error-source').value;
+        fetchErrorData(currentSource);
+    }, 5000);
+</script>
 
-        // ✅ Refresh every 30 seconds
-        // ✅ Refresh every 30 seconds with the current dropdown value
-        setInterval(() => {
-            const currentSource = document.getElementById('error-source').value;
-            fetchErrorData(currentSource);
-        }, 5000);
+<!-- 
+// -------------------------------
+// Fetch Market Data Connection Status
+// ------------------------------- -->
+<script>
+    function fetchIDConnect() {
+        fetch('/get_id_connect')
+        .then(response => response.json())
+        .then(data => {
+            const idConnectValue = document.getElementById('id-connect-value');
+            const value = data.idConnect || 'Unknown';
+            idConnectValue.textContent = value;
 
-        // Load default errors on page load
-        document.addEventListener("DOMContentLoaded", () => {
-            const currentSource = document.getElementById('error-source').value;
-            fetchErrorData(currentSource);
+            // Color coding
+            if (value === "Live") {
+                idConnectValue.style.color = "green";
+            } else if (value === "Delayed") {
+                idConnectValue.style.color = "red";
+            } else {
+                idConnectValue.style.color = "black";
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching ID Connect:', error);
+            const idConnectValue = document.getElementById('id-connect-value');
+            idConnectValue.textContent = 'Error fetching data';
+            idConnectValue.style.color = 'black';
+        });
+    }
+
+    // Refresh every 5 seconds
+    setInterval(fetchIDConnect, 5000);
+</script>
+
+
+
+
+<!-- // -------------------------------
+// Update Live Time (IST & Dubai)
+// ------------------------------- -->
+<script>
+    function updateTime() {
+        const currentTime = new Date();
+
+        const istFormatter = new Intl.DateTimeFormat('en-IN', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: false, timeZone: 'Asia/Kolkata'
         });
 
-        // fetch the id connect and diconnect
-        function fetchIDConnect() {
-            fetch('/get_id_connect')  // Flask route to get the ID Connect value
-                .then(response => response.json())
-                .then(data => {
-                    const idConnectValue = document.querySelector('#id-connect-value');
-                    let value = data.idConnect;  // Get the value from the response
-                    
-                    // Directly display the original value from the response
-                    idConnectValue.textContent = value;
+        const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            hour12: false, timeZone: 'Asia/Dubai'
+        });
 
-                    // Change the color based on the value
-                    if (value === "Live") {
-                        idConnectValue.style.color = "green";  // Set text color to green if live
-                    } else if (value === "Delayed") {
-                        idConnectValue.style.color = "red";  // Set text color to red if delayed
-                    } else {
-                        idConnectValue.style.color = "black";  // Default color if it's something else
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching ID Connect:', error);
-                    const idConnectValue = document.querySelector('#id-connect-value');
-                    idConnectValue.textContent = 'Error fetching data';
-                    idConnectValue.style.color = 'black';  // Set the color to black in case of error
-                });
-        }
+        document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
+        document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
+    }
+
+    // Refresh every second
+    setInterval(updateTime, 1000);
+</script>
 
 
-        // Call the function to fetch the value every 5 seconds (5000 ms)
-        setInterval(fetchIDConnect, 5000);
-        // Call the function to fetch the value
+
+
+<!-- ================== Error Source Buttons ================== -->
+<script>
+  // Highlight selected button
+  function highlightButton(selectedId) {
+    const buttons = document.querySelectorAll("section button");
+    buttons.forEach(btn => btn.classList.remove("ring-2", "ring-blue-500", "font-bold"));
+    const selectedBtn = document.getElementById(selectedId);
+    if (selectedBtn) {
+      selectedBtn.classList.add("ring-2", "ring-blue-500", "font-bold");
+    }
+  }
+
+  // Update fetchErrorData to highlight button
+  function fetchErrorData(source = 'default') {
+    // Map source to button ID
+    const sourceMap = {
+      default: 'btn-dashboard',
+      ltp: 'btn-ltp',
+      historical: 'btn-historical',
+      algo_ibkr_connection_log: 'btn-ibkr'
+    };
+    highlightButton(sourceMap[source]);
+
+    fetch(`/errorlog?source=${source}`, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+      const tableBody = document.getElementById('error-table-body');
+      const noDataMessage = document.querySelector('.no-data');
+      tableBody.innerHTML = '';
+
+      if (data.length > 0) {
+        data.forEach(error => {
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td class="px-4 py-2 border">${error.current_datetime}</td>
+            <td class="px-4 py-2 border">${error.error_code}</td>
+            <td class="px-4 py-2 border">${error.massage}</td>
+          `;
+          tableBody.appendChild(row);
+        });
+        noDataMessage.classList.add('hidden');
+      } else {
+        noDataMessage.classList.remove('hidden');
+      }
+    })
+    .catch(error => console.error('Error fetching error data:', error));
+  }
+
+  // Initialize default button highlight on page load
+  document.addEventListener("DOMContentLoaded", () => {
+    fetchErrorData('default');
+  });
+</script>
+
+
+
+<!-- ================== Top Bar ================== -->
+<script>
+    function toggleMenu() {
+      document.getElementById('menuDropdown').classList.toggle('hidden');
+    }
+
+    window.addEventListener('click', function(e) {
+      const dropdown = document.getElementById('menuDropdown');
+      const btn = document.querySelector('[onclick="toggleMenu()"]');
+      if (!dropdown.contains(e.target) && !btn.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    const toggleBtn = document.getElementById("themeToggle");
+    const html = document.documentElement;
+
+    if (localStorage.getItem("theme") === "dark") {
+      html.classList.add("dark");
+      toggleBtn.textContent = "☀️ Light Mode";
+    } else {
+      html.classList.remove("dark");
+      toggleBtn.textContent = "🌙 Dark Mode";
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (html.classList.contains("dark")) {
+        html.classList.remove("dark");
+        localStorage.setItem("theme", "light");
+        toggleBtn.textContent = "🌙 Dark Mode";
+      } else {
+        html.classList.add("dark");
+        localStorage.setItem("theme", "dark");
+        toggleBtn.textContent = "☀️ Light Mode";
+      }
+    });
+</script>
+
+
+<!-- // -------------------------------
+// Init on Page Load
+// ------------------------------- -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        fetchErrorData();
         fetchIDConnect();
-
-        // for live time update     
-        // for live Indian time
-        function updateTime() {
-            const currentTime = new Date();
-
-            // IST
-            const istFormatter = new Intl.DateTimeFormat('en-IN', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-                timeZone: 'Asia/Kolkata'
-            });
-
-            // Dubai
-            const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-                timeZone: 'Asia/Dubai'
-            });
-
-            document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
-            document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
-        }
-        updateTime();  // Run once on page load
-        setInterval(updateTime, 1000);  // Update every second
-
-    </script>
-
-     <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-container">
-            <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
-        </div>
-    </footer>
+        updateTime();
+        });
+</script>
 
 </body>
 </html>

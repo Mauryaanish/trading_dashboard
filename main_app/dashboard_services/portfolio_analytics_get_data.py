@@ -167,28 +167,49 @@ def calculate_pnl_metrics(row_data):
     std_downside = np.std(downside_returns)
     sortino_ratio = mean_return / std_downside if std_downside != 0 else 0
 
-    labels = []
-    cumulative_data = []
-    cumulative_sum = 0
+   
     # === Convert to summary dictionary ===
+    # Build summary dict from your row_data
     summary = {
-    d.strftime('%Y-%m-%d'): float(daily_pnl)
-    for _, d, daily_pnl, _,_ ,_,_,_,in row_data
+        d.strftime('%Y-%m-%d'): float(daily_pnl)
+        for _, d, daily_pnl, _, _, _, _, _, in row_data
     }
 
+    # Determine the year and month dynamically from your summary (or specify)
+    if summary:
+        # Get first date in the summary
+        first_date_in_summary = min(datetime.strptime(dt, '%Y-%m-%d') for dt in summary)
+        year = first_date_in_summary.year
+        month = first_date_in_summary.month
+    else:
+        today = datetime.today()
+        year = today.year
+        month = today.month
+
+    # Start and end of the month
+    start_date = datetime(year, month, 1)
+    if month == 12:
+        end_date = datetime(year + 1, 1, 1) - timedelta(days=1)
+    else:
+        end_date = datetime(year, month + 1, 1) - timedelta(days=1)
+
     labels = []
     cumulative_data = []
     cumulative_sum = 0
+    started = False  # Track if we have encountered first record
 
-    for dt, pnl in sorted(summary.items()):
-        try:
-            parsed_dt = datetime.strptime(dt, '%Y-%m-%d')
-            # if parsed_dt.year == year and parsed_dt.month == month:
-            labels.append(parsed_dt.strftime('%d-%b'))
-            cumulative_sum += pnl
-            cumulative_data.append(round(cumulative_sum, 2))
-        except Exception as e:
-            print(f"Skipping invalid date {dt}: {e}")
+    loop_date = start_date
+    while loop_date <= end_date:
+        date_str = loop_date.strftime('%Y-%m-%d')
+        labels.append(loop_date.strftime('%d-%b'))
+
+        if date_str in summary:
+            cumulative_sum += summary[date_str]
+            started = True
+        
+        # Before first record, cumulative PnL is 0
+        cumulative_data.append(round(cumulative_sum if started else 0, 2))
+        loop_date += timedelta(days=1)
 
 
     return {

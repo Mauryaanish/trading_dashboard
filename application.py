@@ -1327,19 +1327,32 @@ def index_new():
 
     # Filter only the days in the current month
      # Filter and build cumulative PnL list
+
+   # Start and end of the month
+    start_date = datetime(year, month, 1)
+    if month == 12:
+        end_date = datetime(year + 1, 1, 1) - timedelta(days=1)
+    else:
+        end_date = datetime(year, month + 1, 1) - timedelta(days=1)
+
     labels = []
     cumulative_data = []
     cumulative_sum = 0
+    started = False  # Track if we have encountered first record
 
-    for dt, pnl in sorted(summary.items()):
-        try:
-            parsed_dt = datetime.strptime(dt, '%Y-%m-%d')
-            if parsed_dt.year == year and parsed_dt.month == month:
-                labels.append(parsed_dt.strftime('%d-%b'))
-                cumulative_sum += pnl
-                cumulative_data.append(round(cumulative_sum, 2))
-        except Exception as e:
-            print(f"Skipping invalid date {dt}: {e}")
+    loop_date = start_date  # use separate variable for looping
+    while loop_date <= end_date:
+        date_str = loop_date.strftime('%Y-%m-%d')
+        labels.append(loop_date.strftime('%d-%b'))
+
+        if date_str in summary:
+            cumulative_sum += summary[date_str]
+            started = True
+        
+        cumulative_data.append(round(cumulative_sum if started else 0, 2))
+
+        loop_date += timedelta(days=1)
+
 
 
     ## fetch the metrix
