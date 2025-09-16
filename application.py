@@ -1281,9 +1281,6 @@ def account_values_page():
 ################################################################################
 
 # for portfolio analytics
-
-calendar.setfirstweekday(calendar.MONDAY)
-
 @app.route('/HeatMapPlot', methods=['GET', 'POST'])
 @login_required
 def index_new():
@@ -1380,14 +1377,14 @@ def index_new():
     algo_list_name = [v['strategy_name'] for v in STRATEGY_MAPPING.values()]
     print(f"Derived Algo List Names: {algo_list_name}")
 
-    # Final payload
+    # Final payload — keep datetime objects for Jinja!
     final_payload = {
         "algo_list": algo_list_name,
         "selected_filter": selected_filter,
         "summary": summary,
         "percent_summary": percent_summary,
-        "calendar_matrix": [[d.strftime("%Y-%m-%d") if d else None for d in w] for w in calendar_matrix],
-        "current_date": current_date.strftime("%Y-%m-%d"),
+        "calendar_matrix": calendar_matrix,  # keep datetime
+        "current_date": current_date,        # keep datetime
         "prev_month": prev_month,
         "prev_year": prev_year,
         "next_month": next_month,
@@ -1402,9 +1399,16 @@ def index_new():
         "sharpe": float(metric.get("Sharpe Ratio", 0)),
         "sortino": float(metric.get("Sortino Ratio", 0)),
     }
+
+    # Print final payload safely
     print("=== FINAL PAYLOAD to template ===")
     for k, v in final_payload.items():
-        print(f"{k}: {v}")
+        if isinstance(v, datetime):
+            print(f"{k}: {v.strftime('%Y-%m-%d')}")
+        elif isinstance(v, list) and v and isinstance(v[0], list):
+            print(f"{k}: [[{', '.join(d.strftime('%Y-%m-%d') if d else 'None' for d in w)}] for w in ...]")
+        else:
+            print(f"{k}: {v}")
     print("=== [HeatMapPlot DEBUG END] ===\n")
 
     return render_template('portfolio_analytics.html', **final_payload)
