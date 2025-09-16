@@ -44,19 +44,19 @@ class MacroController(db.Model):
         self.max_quantity = max_quantity
         self.status = status  # Default to active
 
-# # Order Details Model
-# class OrderPlaceDetails(db.Model):
-#     id = db.Column(db.Integer, primary_key=True)
-#     order_id = db.Column(db.Integer, nullable=False)
-#     symbol = db.Column(db.String(50), nullable=False)
-#     action = db.Column(db.String(50), nullable=False)
-#     ordertype = db.Column(db.String(50), nullable=False)
-#     quantity = db.Column(db.Integer, nullable=False)
-#     limitprice = db.Column(db.String(50), nullable=True)
-#     timeinForce = db.Column(db.String(50), nullable=True, default=None)
-#     gtddatetime = db.Column(db.String(50), nullable=True, default=None)
-#     orderref = db.Column(db.String(50), nullable=False)
-#     order_time = db.Column(db.String(50), default=import_dubai_time())
+# Order Details Model
+class OrderPlaceDetails(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    order_id = db.Column(db.Integer, nullable=False)
+    symbol = db.Column(db.String(50), nullable=False)
+    action = db.Column(db.String(50), nullable=False)
+    ordertype = db.Column(db.String(50), nullable=False)
+    quantity = db.Column(db.Integer, nullable=False)
+    limitprice = db.Column(db.String(50), nullable=True)
+    timeinForce = db.Column(db.String(50), nullable=True, default=None)
+    gtddatetime = db.Column(db.String(50), nullable=True, default=None)
+    orderref = db.Column(db.String(50), nullable=False)
+    order_time = db.Column(db.String(50), default=import_dubai_time())
 
 # Access Log Model
 class AccessLog(db.Model):
