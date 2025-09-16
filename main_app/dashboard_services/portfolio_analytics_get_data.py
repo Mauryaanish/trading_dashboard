@@ -14,30 +14,38 @@ from main_app.models.database_table_models import *
 
 
 engine, Session = get_engine_and_session()
-def fetch_summary_from_db(selected_filter):
+def fetch_summary_from_db(selected_filter , month , year):
     session = Session()
     summary = {}
     percent_summary = {}
     
     if selected_filter == 'All':
-        table_name = PortFolio_analytics_pnl
+        table_name = PortFolio_analytics_pnl.__tablename__
     elif selected_filter == 'ZN_Volume_Spike_60':
-        table_name = PortfolioAnalyticsZNVolumeSpike
+        table_name = PortfolioAnalyticsZNVolumeSpike.__tablename__
 
     elif selected_filter == 'ZN_Trend_60':
-        table_name = PortfolioAnalyticsZNTrend60
+        table_name = PortfolioAnalyticsZNTrend60.__tablename__
 
     elif selected_filter == 'ZN_Chop_30':
-        table_name = PortfolioAnalyticsZNChop30
+        table_name = PortfolioAnalyticsZNChop30.__tablename__
 
     elif selected_filter == 'ZN_Momentum_5':
-        table_name = PortfolioAnalyticsZNMomentum
+        table_name = PortfolioAnalyticsZNMomentum.__tablename__
 
     elif selected_filter == 'Macro':
-        table_name = PortfolioAnalyticsMacro
+        table_name = PortfolioAnalyticsMacro.__tablename__
 
     try:
-        results = session.query(table_name).all()
+        year_month = f"{year}-{month:02d}"
+        query = text(f"""
+            SELECT * FROM "{table_name}"
+            WHERE TO_CHAR(date_utc, 'YYYY-MM') = :year_month
+        """)
+
+        results = session.execute(query, {"year_month": year_month}).fetchall()
+        # session.close()
+
         for row in results:
             try:
                 # Convert date object to string in 'YYYY-MM-DD' format
@@ -172,9 +180,8 @@ def calculate_pnl_metrics(row_data):
     cumulative_sum = 0
     # === Convert to summary dictionary ===
     summary = {
-    d.strftime('%Y-%m-%d'): float(daily_pnl)
-    for _, d, daily_pnl, _,_ ,_,_,_,in row_data
-    }
+        d.strftime('%Y-%m-%d'): float(daily_pnl)
+        for _, d, daily_pnl, _,_ ,_,_,_,in row_data}
 
     labels = []
     cumulative_data = []
@@ -190,7 +197,7 @@ def calculate_pnl_metrics(row_data):
         except Exception as e:
             print(f"Skipping invalid date {dt}: {e}")
 
-
+    
     return {
         'Total_net_pnl' : round((total_net_pnl),2),
         "Total PnL": round((total_pnl_mtm),2),

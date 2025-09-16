@@ -1404,7 +1404,14 @@ def index_new():
                 week_dates.append(datetime(year, month, day))
         calendar_matrix.append(week_dates)
 
-    summary, percent_summary = fetch_summary_from_db(selected_filter=selected_filter)
+    print("Derived Calendar Matrix (datetime objects):")
+    for w in calendar_matrix:
+        print([d.strftime("%Y-%m-%d") if d else None for d in w])
+
+    # Fetch summary from DB
+    summary, percent_summary = fetch_summary_from_db(selected_filter=selected_filter ,month = month , year = year)
+    print(f"DB OUTPUT -> Summary (PnL by date): {summary}")
+    print(f"DB OUTPUT -> Percent Summary       : {percent_summary}")
 
     # Previous and next month
     prev_month_date = current_date - timedelta(days=1)
@@ -1414,20 +1421,39 @@ def index_new():
     next_month = next_month_date.month
     next_year = next_month_date.year
 
-    # Filter and build cumulative PnL list
+    today = datetime.today().date()  # strip time part
+    yesterday = today - timedelta(days=1)   # take 1 day before today
+    start_date = datetime(year, month, 1).date()
+
+    if month == 12:
+        last_day = datetime(year + 1, 1, 1).date() - timedelta(days=1)
+    else:
+        last_day = datetime(year, month + 1, 1).date() - timedelta(days=1)
+
+    # stop at today if current month, otherwise last_day
+    end_date = min(yesterday, last_day)
+
+
     labels = []
     cumulative_data = []
     cumulative_sum = 0
+    started = False  # Track if we have encountered first record
 
-    for dt, pnl in sorted(summary.items()):
-        try:
-            parsed_dt = datetime.strptime(dt, '%Y-%m-%d')
-            if parsed_dt.year == year and parsed_dt.month == month:
-                labels.append(parsed_dt.strftime('%d-%b'))
-                cumulative_sum += pnl
-                cumulative_data.append(round(cumulative_sum, 2))
-        except Exception as e:
-            print(f"Skipping invalid date {dt}: {e}")
+    loop_date = start_date  # use separate variable for looping
+    while loop_date <= end_date:
+        date_str = loop_date.strftime('%Y-%m-%d')
+        labels.append(loop_date.strftime('%d-%b'))
+
+        if date_str in summary:
+            cumulative_sum += summary[date_str]
+            started = True
+        
+        cumulative_data.append(round(cumulative_sum if started else 0, 2))
+
+        loop_date += timedelta(days=1)
+
+    print(f"Derived Labels: {labels}")
+    print(f"Derived Cumulative Data: {cumulative_data}")
 
     # Fetch metrics for the month
     row = fetch_monthly_data(year=year, month=month, selected_filter=selected_filter)

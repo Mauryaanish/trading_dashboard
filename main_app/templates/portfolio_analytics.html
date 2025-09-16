@@ -14,6 +14,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
     <script src="js/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :where([class^="ri-"])::before {
             content: "\f3c2";
@@ -168,14 +169,14 @@
                 </div>
                 <!-- Desktop Navigation -->
                 <nav class="hidden lg:flex items-center space-x-8">
-                    <a href="#"
+                    <a href="/main"
                         class="text-blue-600 dark:text-blue-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Home</a>
-                    <a href="#"
+                    <a href="/orderplace"
                         class="text-purple-600 dark:text-purple-400 hover:text-pink-600 dark:hover:text-pink-400 transition-colors">Trade
                         Panel</a>
-                    <a href="#"
+                    <a href="/activity"
                         class="text-pink-600 dark:text-pink-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Activity</a>
-                    <a href="#"
+                    <a href="/controller"
                         class="text-blue-600 dark:text-blue-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Controller</a>
                     <a href="#"
                         class="text-purple-600 dark:text-purple-400 hover:text-pink-600 dark:hover:text-pink-400 transition-colors">MarketData:
@@ -204,11 +205,11 @@
         <!-- Mobile Navigation -->
         <div class="mobile-menu fixed top-16 left-0 w-full h-screen theme-bg-secondary lg:hidden" id="mobile-menu">
             <nav class="p-4 space-y-4">
-                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Home</a>
-                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Trade
+                <a href="/main" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Home</a>
+                <a href="/orderplace" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Trade
                     Panel</a>
-                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Activity</a>
-                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Controller</a>
+                <a href="/activity" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Activity</a>
+                <a href="/controller" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Controller</a>
                 <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">MarketData:
                     Live</a>
                 <div class="py-2 text-sm theme-text-muted">
@@ -293,25 +294,25 @@
                             id="filter-dropdown">
                             <button
                                 class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
-                                data-filter="all">All</button>
+                                data-filter="All">All</button>
                             <button
                                 class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
-                                data-filter="macro">Macro</button>
+                                data-filter="Macro">Macro</button>
                             <button
                                 class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
-                                data-filter="algo1">Algo1</button>
+                                data-filter="ZN_Momentum_5">ZN Momentum 5</button>
                             <button
                                 class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
-                                data-filter="algo2">Algo2</button>
+                                data-filter="ZN_Chop_30">ZN Chop 30</button>
                             <button
                                 class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
-                                data-filter="algo3">Algo3</button>
+                                data-filter="ZN_Trend_60">ZN Trend 60</button>
                             <button
                                 class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
-                                data-filter="algo4">Algo4</button>
-                            <button
+                                data-filter="ZN_Volume_Spike_60">ZN Volume Spike</button>
+                            <!-- <button
                                 class="w-full px-4 py-2 text-left hover:bg-blue-600 hover:text-white transition-colors filter-option"
-                                data-filter="algo5">Algo5</button>
+                                data-filter="algo5">Algo5</button> -->
                         </div>
                     </div>
                 </div>
@@ -325,18 +326,17 @@
                     <div class="flex items-center justify-between mb-6">
                         <h2 class="text-xl font-semibold theme-text-primary">MTM Heat Map</h2>
                         <div class="flex items-center space-x-4">
-                            <button
-                                class="w-8 h-8 flex items-center justify-center theme-text-secondary hover:theme-text-primary transition-colors"
-                                id="prev-month">
+                            <a href="/HeatMapPlot?year={{ prev_year }}&month={{ prev_month }}&algo_filter={{ selected_filter }}"
+                            class="w-8 h-8 flex items-center justify-center theme-text-secondary hover:theme-text-primary transition-colors">
                                 <i class="ri-arrow-left-line"></i>
-                            </button>
-                            <span class="font-medium theme-text-primary" id="current-month">September 2025</span>
-                            <button
-                                class="w-8 h-8 flex items-center justify-center theme-text-secondary hover:theme-text-primary transition-colors"
-                                id="next-month">
+                            </a>
+                            <span class="font-medium theme-text-primary">{{ current_date.strftime('%B %Y') }}</span>
+                            <a href="/HeatMapPlot?year={{ next_year }}&month={{ next_month }}&algo_filter={{ selected_filter }}"
+                            class="w-8 h-8 flex items-center justify-center theme-text-secondary hover:theme-text-primary transition-colors">
                                 <i class="ri-arrow-right-line"></i>
-                            </button>
+                            </a>
                         </div>
+
                     </div>
                     <!-- Calendar Grid -->
                     <div id="mtm-calendar" class="grid grid-cols-7 gap-1 text-sm">
@@ -349,55 +349,94 @@
                         <div class="text-center py-2 font-medium theme-text-secondary">Sat</div>
                         <div class="text-center py-2 font-medium theme-text-secondary">Sun</div>
                         <!-- Calendar Days -->
+                         {% for week in calendar_matrix %}
+                            {% for day in week %}
+                                {% if day %}
+                                    {% set day_str = day.strftime('%Y-%m-%d') %}
+                                    {% set pnl = summary.get(day_str, 0) %}
+                                    {% set percent = percent_summary.get(day_str, 0) %}
+                                    {% if day.month != current_date.month %}
+                                        <div class="day empty"></div>
+                                    {% else %}
+                                        <div class="day text-center p-2 rounded 
+                                            {% if pnl > 0 %}bg-green-200{% elif pnl < 0 %}bg-red-200{% else %}bg-gray-100{% endif %}">
+                                            <strong>{{ day.day }}</strong><br>
+                                            {% if day.weekday() < 5 %}
+                                                <span class="text-xs">${{ '{:.2f}'.format(pnl) }}</span><br>
+                                                <span class="text-[10px]">({{ '{:.2f}'.format(percent) }}%)</span>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="day empty"></div>
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %}
                     </div>
                 </div>
                 <!-- Cumulative MTM Chart -->
                 <div class="theme-bg-secondary !rounded-lg p-6">
                     <h2 class="text-xl font-semibold theme-text-primary mb-6">Cumulative MTM Chart</h2>
-                    <div id="mtm-chart" style="width: 100%; height: 400px;"></div>
+                    <canvas id="lineChart" style="width: 100%; height: 400px;"></canvas>
                 </div>
             </div>
         </div>
+        <!-- Performance Metrics -->
         <!-- Performance Metrics -->
         <div class="px-4 lg:px-8 pb-8">
             <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-4">
                 <div class="theme-bg-secondary !rounded-lg p-4 text-center"
                     style="background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);">
                     <div class="text-sm text-white/80 mb-1">Total Net PnL</div>
-                    <div id="metric-total-net-pnl" class="text-xl font-bold text-white">23,110.34</div>
+                    <div id="metric-total-net-pnl" class="text-xl font-bold text-white">
+                        {{ total_net_pnl | round(2) }}
+                    </div>
                 </div>
                 <div class="theme-bg-secondary !rounded-lg p-4 text-center"
                     style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
                     <div class="text-sm text-white/80 mb-1">Total MTM</div>
-                    <div id="metric-total-pnl" class="text-xl font-bold text-white">24,950.82</div>
+                    <div id="metric-total-pnl" class="text-xl font-bold text-white">
+                        {{ total_pnl | round(2) }}
+                    </div>
                 </div>
                 <div class="theme-bg-secondary !rounded-lg p-4 text-center"
                     style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
                     <div class="text-sm text-white/80 mb-1">Win Days%</div>
-                    <div id="metric-win-rate" class="text-xl font-bold text-white">61.07</div>
+                    <div id="metric-win-rate" class="text-xl font-bold text-white">
+                        {{ win_rate | round(2) }}
+                    </div>
                 </div>
                 <div class="theme-bg-secondary !rounded-lg p-4 text-center"
                     style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
                     <div class="text-sm text-white/80 mb-1">Best MTM</div>
-                    <div id="metric-highest-profit" class="text-xl font-bold text-white">4,569.70</div>
+                    <div id="metric-highest-profit" class="text-xl font-bold text-white">
+                        {{ highest_profit | round(2) }}
+                    </div>
                 </div>
                 <div class="theme-bg-secondary !rounded-lg p-4 text-center"
                     style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">
                     <div class="text-sm text-white/80 mb-1">Worst MTM</div>
-                    <div id="metric-highest-loss" class="text-xl font-bold text-white">-9,726.90</div>
+                    <div id="metric-highest-loss" class="text-xl font-bold text-white">
+                        {{ highest_loss | round(2) }}
+                    </div>
                 </div>
                 <div class="theme-bg-secondary !rounded-lg p-4 text-center"
                     style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);">
                     <div class="text-sm text-white/80 mb-1">Sharpe Ratio</div>
-                    <div id="metric-sharpe" class="text-xl font-bold text-white">0.08</div>
+                    <div id="metric-sharpe" class="text-xl font-bold text-white">
+                        {{ sharpe | round(2) }}
+                    </div>
                 </div>
                 <div class="theme-bg-secondary !rounded-lg p-4 text-center"
                     style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
                     <div class="text-sm text-white/80 mb-1">Sortino Ratio</div>
-                    <div id="metric-sortino" class="text-xl font-bold text-white">0.08</div>
+                    <div id="metric-sortino" class="text-xl font-bold text-white">
+                        {{ sortino | round(2) }}
+                    </div>
                 </div>
             </div>
         </div>
+
     </main>
     <!-- Footer -->
     <footer class="theme-bg-secondary py-6">
@@ -452,19 +491,13 @@
     </script>
   
     <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        const ctx = document.getElementById('lineChart').getContext('2d');
-        const customDiv = document.getElementById("custom-date-range");
-        const quarterDiv = document.getElementById("quarter-selection");
-        const frequencyButtons = document.querySelectorAll(".frequency-container button");
-        const quarterButtons = document.querySelectorAll("#quarter-selection button");
-        const filterDropdown = document.getElementById("algo-filter");
-        const calendarContainer = document.querySelector(".calendar");
         let lineChartInstance;
+            const ctx = document.getElementById('lineChart').getContext('2d');
 
-        // Initialize Chart
-        function initChart(labels = [], data = []) {
-            if (lineChartInstance) lineChartInstance.destroy();
+            const labels = {{ chart_labels| tojson }};
+            const data = {{ cumulative_data| tojson }};
+
+            // ✅ Assign to the global variable
             lineChartInstance = new Chart(ctx, {
                 type: 'line',
                 data: {
@@ -480,151 +513,212 @@
                 },
                 options: {
                     responsive: true,
-                    plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false } },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
                     scales: {
-                        x: { title: { display: true, text: 'Date' }, ticks: { maxRotation: 45, autoSkip: true, maxTicksLimit: 20 } },
-                        y: { title: { display: true } }
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Date'
+                            },
+                            ticks: {
+                                maxRotation: 45,
+                                autoSkip: true,
+                                maxTicksLimit: 20
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                            }
+                        }
                     }
                 }
             });
-        }
 
-        // Update metrics
-        function updateMetricValues(data) {
-            if (!data) return;
-            const metricsMap = {
-                "total-net-pnl": "total_net_pnl",
-                "total-pnl": "total_pnl",
-                "win-rate": "win_rate",
-                "highest-profit": "highest_profit",
-                "highest-loss": "highest_loss",
-                "sharpe-ratio": "sharpe",
-                "sortino-ratio": "sortino"
-            };
-            Object.entries(metricsMap).forEach(([id, key]) => {
-                const el = document.getElementById(id);
-                if (el) el.innerText = data[key]?.toFixed(2) ?? "--";
+
+            // for Freaquency select button 
+            // --- Filter Dropdown ---
+            const filterDropdown = document.getElementById("filter-dropdown");
+            const filterText = document.getElementById("filter-text");
+
+            // store selected filter value
+            let algoFilterValue = "All";
+
+            // Toggle dropdown visibility
+            document.getElementById("filter-btn").addEventListener("click", () => {
+                filterDropdown.classList.toggle("hidden");
             });
 
-            if (lineChartInstance && data.lables && data.cumulative_data) {
-                lineChartInstance.data.labels = data.lables;
-                lineChartInstance.data.datasets[0].data = data.cumulative_data;
-                lineChartInstance.update();
-            }
-
-            if (data.heatmap_days) renderHeatmap(data.heatmap_days);
-        }
-
-        // Render Heatmap
-        function renderHeatmap(days) {
-            if (!calendarContainer) return;
-
-            // Clear previous days (except weekday headers)
-            calendarContainer.querySelectorAll(".day, .empty").forEach(el => el.remove());
-
-            if (!days.length) return;
-
-            const firstDay = new Date(days[0].date);
-            const firstWeekday = firstDay.getDay(); // 0=Sun, 1=Mon...
-            for (let i = 0; i < firstWeekday; i++) {
-                const emptyDiv = document.createElement("div");
-                emptyDiv.className = "day empty";
-                calendarContainer.appendChild(emptyDiv);
-            }
-
-            days.forEach(d => {
-                const mtm = d.mtm ?? 0;
-                let cls = "neutral";
-                if (mtm > 0) cls = "profit";
-                else if (mtm < 0) cls = "loss";
-
-                const div = document.createElement("div");
-                div.className = `day ${cls}`;
-                div.innerHTML = `<strong>${new Date(d.date).getDate()}</strong><br>
-                                <span style="font-size:13px;">$${mtm.toFixed(2)}</span>`;
-                calendarContainer.appendChild(div);
+            // Set filter value when an option is clicked
+            document.querySelectorAll(".filter-option").forEach(option => {
+                option.addEventListener("click", () => {
+                    const value = option.getAttribute("data-filter");
+                    algoFilterValue = value;
+                    filterText.innerText = value.charAt(0).toUpperCase() + value.slice(1);
+                    filterDropdown.classList.add("hidden");
+                });
             });
-        }
 
-        // Get selected filter
-        function getSelectedFilter() {
-            return filterDropdown ? filterDropdown.value : "All";
-        }
+            // --- Frequency Buttons ---
+            document.querySelectorAll(".frequency-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const freq = btn.getAttribute("data-frequency");
+                    setFrequency(freq);
+                });
+            });
 
-        // Fetch frequency data
-        function fetchFrequencyData(freq, extra = {}) {
-            const payload = { frequency: freq, algo_filter: getSelectedFilter(), ...extra };
-            fetch("/set_frequency", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-            })
-            .then(res => res.json())
-            .then(data => {
-                console.log("Server response:", data);
-                updateMetricValues(data);
-            })
-            .catch(err => console.error("Error fetching frequency data:", err));
-        }
+            // --- Quarterly Buttons ---
+            document.querySelectorAll(".quarter-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const quarter = btn.getAttribute("data-quarter").toUpperCase();
+                    selectQuarter(quarter);
+                });
+            });
 
-        // --- Frequency buttons ---
-        frequencyButtons.forEach(btn => {
-            btn.addEventListener("click", () => {
-                frequencyButtons.forEach(b => b.classList.remove("active"));
-                btn.classList.add("active");
-                const freq = btn.innerText.toLowerCase();
+            // --- Custom Apply Button ---
+            document.getElementById("custom-apply").addEventListener("click", () => {
+                submitCustomDates();
+            });
 
-                // Show/hide custom / quarterly
-                customDiv.style.display = freq === "custom" ? "flex" : "none";
-                quarterDiv.style.display = freq === "quarterly" ? "flex" : "none";
+            // --- Update getSelectedFilter to use algoFilterValue ---
+            function getSelectedFilter() {
+                return algoFilterValue || "all";
+            }
 
-                // Auto fetch MTD & Yearly
-                const today = new Date();
-                if (freq === "mtd") {
-                    const start_date = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split("T")[0];
-                    const end_date = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split("T")[0];
-                    fetchFrequencyData("mtd", { start_date, end_date });
-                } else if (freq === "yearly") {
-                    const start_date = new Date(today.getFullYear(), 0, 1).toISOString().split("T")[0];
-                    const end_date = new Date(today.getFullYear(), 11, 31).toISOString().split("T")[0];
-                    fetchFrequencyData("yearly", { start_date, end_date });
+            // --- Show/hide options based on frequency selection ---
+            function setFrequency(freq) {
+                const customDiv = document.querySelector(".custom-options");
+                const quarterDiv = document.querySelector(".quarterly-options");
+
+                document.querySelectorAll(".frequency-btn").forEach(btn => btn.classList.remove("active"));
+                const clickedButton = Array.from(document.querySelectorAll(".frequency-btn")).find(btn => btn.getAttribute("data-frequency") === freq);
+                if (clickedButton) clickedButton.classList.add("active");
+
+                if (freq === 'custom') {
+                    customDiv.classList.remove("hidden");
+                    quarterDiv.classList.add("hidden");
+                } else if (freq === 'quarterly') {
+                    customDiv.classList.add("hidden");
+                    quarterDiv.classList.remove("hidden");
+                } else {
+                    customDiv.classList.add("hidden");
+                    quarterDiv.classList.add("hidden");
+
+                    fetch("/set_frequency", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ frequency: freq, algo_filter: getSelectedFilter() })
+                    })
+                    .then(res => res.json())
+                    .then(data => updateMetricValues(data))
+                    .catch(err => console.error("Error sending frequency:", err));
                 }
+            }
+
+            function submitCustomDates() {
+                const start = document.getElementById("start-date").value;
+                const end = document.getElementById("end-date").value;
+
+                if (!start || !end) {
+                    alert("Please select both start and end dates.");
+                    return;
+                }
+
+                fetch("/set_frequency", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        frequency: "custom",
+                        start_date: start,
+                        end_date: end,
+                        algo_filter: getSelectedFilter()
+                    })
+                })
+                .then(res => res.json())
+                .then(data => updateMetricValues(data))
+                .catch(err => console.error("Error submitting custom dates:", err));
+            }
+
+            function selectQuarter(quarter) {
+                fetch("/set_frequency", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        frequency: "quarterly",
+                        quarter: quarter,
+                        algo_filter: getSelectedFilter()
+                    })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    updateMetricValues(data);
+
+                    document.querySelectorAll(".quarter-btn").forEach(btn => btn.classList.remove("active"));
+                    const selectedBtn = Array.from(document.querySelectorAll(".quarter-btn")).find(btn => btn.getAttribute("data-quarter").toUpperCase() === quarter);
+                    if (selectedBtn) selectedBtn.classList.add("active");
+                })
+                .catch(err => console.error("Error submitting quarter:", err));
+            }
+
+            function updateMetricValues(data) {
+                if (!data) return;
+
+                document.getElementById("metric-total-net-pnl").innerText = data["total_net_pnl"]?.toFixed(2) ?? "--";
+                document.getElementById("metric-total-pnl").innerText = data["total_pnl"]?.toFixed(2) ?? "--";
+                document.getElementById("metric-win-rate").innerText = data["win_rate"]?.toFixed(2) ?? "--";
+                document.getElementById("metric-highest-profit").innerText = data["highest_profit"]?.toFixed(2) ?? "--";
+                document.getElementById("metric-highest-loss").innerText = data["highest_loss"]?.toFixed(2) ?? "--";
+                document.getElementById("metric-sharpe").innerText = data["sharpe"]?.toFixed(2) ?? "--";
+                document.getElementById("metric-sortino").innerText = data["sortino"]?.toFixed(2) ?? "--";
+
+                if (lineChartInstance && data.lables && data.cumulative_data) {
+                    lineChartInstance.data.labels = data.lables;
+                    lineChartInstance.data.datasets[0].data = data.cumulative_data;
+                    lineChartInstance.update();
+                }
+            }
+
+            document.querySelectorAll(".filter-option").forEach(option => {
+                option.addEventListener("click", function () {
+                    const selectedValue = this.getAttribute("data-filter");
+
+                    // Update dropdown button text
+                    document.getElementById("filter-text").innerText = selectedValue;
+
+                    // Hide the dropdown
+                    document.getElementById("filter-dropdown").classList.add("hidden");
+
+                    // Preserve other URL parameters and set the new filter
+                    const params = new URLSearchParams(window.location.search);
+                    params.set("algo_filter", selectedValue);
+
+                    // Navigate to the updated URL
+                    window.location.href = `/HeatMapPlot?${params.toString()}`;
+                });
             });
-        });
 
-        // --- Quarterly buttons ---
-        quarterButtons.forEach(qbtn => {
-            qbtn.addEventListener("click", () => {
-                quarterButtons.forEach(b => b.classList.remove("active"));
-                qbtn.classList.add("active");
 
-                const quarter = qbtn.innerText;
-                fetchFrequencyData("quarterly", { quarter });
+            // On page load, set dropdown button to selected filter from URL
+            window.addEventListener("DOMContentLoaded", () => {
+                const params = new URLSearchParams(window.location.search);
+                const selectedFilter = params.get("algo_filter") || "All";
+                document.getElementById("filter-text").innerText = selectedFilter;
+                algoFilterValue = selectedFilter;
             });
-        });
 
-        // --- Custom apply ---
-        document.querySelector(".apply-button")?.addEventListener("click", () => {
-            const start = document.getElementById("start-date").value;
-            const end = document.getElementById("end-date").value;
-            if (!start || !end) return alert("Select both dates");
-            fetchFrequencyData("custom", { start_date: start, end_date: end });
-        });
+            document.querySelectorAll("a").forEach(a => {
+                a.addEventListener("click", e => console.log("LINK CLICKED:", a.href));
+            });
 
-        // --- Filter change ---
-        filterDropdown?.addEventListener("change", () => {
-            const activeFreqBtn = Array.from(frequencyButtons).find(b => b.classList.contains("active"));
-            const freq = activeFreqBtn ? activeFreqBtn.innerText.toLowerCase() : "mtd";
-            fetchFrequencyData(freq);
-        });
 
-        // --- Initial load ---
-        initChart([], []);
-        const today = new Date();
-        const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split("T")[0];
-        const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().split("T")[0];
-        fetchFrequencyData("mtd", { start_date: startOfMonth, end_date: endOfMonth });
-    });
     </script>
 
 
