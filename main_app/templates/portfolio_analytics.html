@@ -157,68 +157,175 @@
 
 <body class="theme-bg-primary theme-text-primary">
     <!-- Header -->
-    <header class="fixed top-0 left-0 right-0 z-50 theme-bg-secondary shadow-lg">
-        <div class="px-4 lg:px-8">
-            <div
-                class="flex items-center justify-between h-16 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 dark:from-blue-500/20 dark:via-purple-500/20 dark:to-pink-500/20 backdrop-blur-sm">
+
+    <header
+        class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-sm z-50 border-b border-gray-200 dark:border-gray-700">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+                <!-- Logo
+                <div class="flex items-center flex-shrink-0">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="h-10 w-auto rounded-sm">
+                </div> -->
                 <!-- Logo -->
-                <div class="flex items-center">
-                    <h1
-                        class="text-xl font-['Pacifico'] bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 dark:from-blue-400 dark:via-purple-400 dark:to-pink-400 bg-clip-text text-transparent">
-                        logo</h1>
+                <div class="flex items-center flex-shrink-0">
+                    <!-- Light mode logo -->
+                    <img src="{{ url_for('static', filename='logo-light.png') }}" 
+                        alt="Logo Light" 
+                        class="h-10 w-auto rounded-sm block dark:hidden">
+
+                    <!-- Dark mode logo -->
+                    <img src="{{ url_for('static', filename='logo-dark.png') }}" 
+                        alt="Logo Dark" 
+                        class="h-10 w-auto rounded-sm hidden dark:block">
                 </div>
-                <!-- Desktop Navigation -->
-                <nav class="hidden lg:flex items-center space-x-8">
-                    <a href="/main"
-                        class="text-blue-600 dark:text-blue-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Home</a>
+
+                <!-- Navbar Links -->
+                <nav class="flex items-center justify-between lg:justify-start space-x-4 w-full lg:w-auto">
+
+                    <!-- Desktop only links -->
+                    <a href ="/main"
+                    class="hidden lg:block px-4 py-2 text-primary hover:bg-primary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Home
+                    </a>
                     <a href="/orderplace"
-                        class="text-purple-600 dark:text-purple-400 hover:text-pink-600 dark:hover:text-pink-400 transition-colors">Trade
-                        Panel</a>
+                    class="hidden lg:block px-4 py-2 text-primary hover:bg-primary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Trade Panel
+                    </a>
                     <a href="/activity"
-                        class="text-pink-600 dark:text-pink-400 hover:text-blue-600 dark:hover:text-blue-400 transition-colors">Activity</a>
+                    class="hidden lg:block px-4 py-2 text-secondary hover:bg-secondary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Activity
+                    </a>
                     <a href="/controller"
-                        class="text-blue-600 dark:text-blue-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">Controller</a>
-                    <a href="#"
-                        class="text-purple-600 dark:text-purple-400 hover:text-pink-600 dark:hover:text-pink-400 transition-colors">MarketData:
-                        Live</a>
-                    <div class="flex flex-col text-sm">
-                        <span class="text-pink-600/80 dark:text-pink-400/80">Dubai: <span id="dubai-time"
-                                class="font-medium">16:44:33</span></span>
-                        <span class="text-blue-600/80 dark:text-blue-400/80">IST: <span id="ist-time"
-                                class="font-medium">18:14:33</span></span>
-                    </div>
+                    class="hidden lg:block px-4 py-2 text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Controller
+                    </a>
+
+                    <!-- MarketData -->
+                    <!-- Desktop: full text -->
+                    <a href="#" class="hidden lg:block px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        MarketData: <span id="id-connect-value">--</span>
+                    </a>
+
+                    <!-- Mobile: only status -->
+                    <a href="#" class="lg:hidden px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        <span id="id-connect-value-mobile">--</span>
+                    </a>
+
+                    <!-- Desktop: Time Display -->
+                    <div class="hidden lg:flex items-center space-x-4 text-sm">
+                        <span id="local-time"
+                            class="font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">
+                            Dubai: --
+                        </span>
+                        <span id="time"
+                            class="font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                            IST: --
+                        </span>
+                    </div>                   
+
                 </nav>
-                <!-- Theme Toggle & Mobile Menu -->
+
+                <!-- Right Section -->
                 <div class="flex items-center space-x-4">
+
+                    <!-- Dark/Light Mode Toggle -->
                     <button id="theme-toggle"
-                        class="w-10 h-10 flex items-center justify-center !rounded-button bg-gradient-to-r from-blue-500/10 to-purple-500/10 hover:from-blue-500/20 hover:to-purple-500/20 dark:from-blue-400/20 dark:to-purple-400/20 dark:hover:from-blue-400/30 dark:hover:to-purple-400/30 transition-all duration-300">
+                            class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300 !rounded-button">
                         <i class="ri-sun-line dark:hidden text-lg text-yellow-500"></i>
-                        <i class="ri-moon-line hidden dark:block text-lg text-yellow-400"></i>
+                        <i class="ri-moon-line hidden dark:block text-yellow-400"></i>
                     </button>
-                    <button class="lg:hidden w-8 h-8 flex items-center justify-center text-pink-600 dark:text-pink-400"
-                        id="mobile-menu-btn">
-                        <i class="ri-menu-line ri-lg"></i>
+
+                    <!-- Account Dropdown -->
+                    <div class="relative">
+                        <button id="account-btn"
+                            class="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg font-medium shadow hover:bg-blue-600 transition-all">
+                            <i class="ri-user-line"></i>
+                            <span>Account</span>
+                            <i class="ri-arrow-down-s-line"></i>
+                        </button>
+
+                        <!-- Dropdown -->
+                        <div id="account-dropdown"
+                            class="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden hidden z-50">
+                            
+                            <!-- Main Section -->
+                            <div class="py-2">
+                                <a href="/account_value"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition">
+                                    <i class="ri-bank-card-line mr-2 text-blue-500"></i> Live Account Value
+                                </a>
+                                <a href="/p&l"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/30 transition">
+                                    <i class="ri-line-chart-line mr-2 text-green-500"></i> P&L Dashboard
+                                </a>
+                                <a href="/HeatMapPlot"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 transition">
+                                    <i class="ri-bar-chart-grouped-line mr-2 text-purple-500"></i> Portfolio Analytics
+                                </a>
+                                <a href="/errorlog"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition">
+                                    <i class="ri-alert-line mr-2 text-orange-500"></i> Error Log
+                                </a>
+                            </div>
+
+                            <!-- Reset Section -->
+                            <div class="border-t border-gray-200 dark:border-gray-700">
+                                <a href="/restart"
+                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
+                                    <i class="ri-refresh-line mr-2"></i> Soft Reset
+                                </a>
+                                <a href="/restart_pc"
+                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
+                                    <i class="ri-shut-down-line mr-2"></i> Hard Reset
+                                </a>
+                            </div>
+
+                            <!-- Logout Section -->
+                            <div class="border-t border-gray-200 dark:border-gray-700">
+                                <a href="/logout"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                                    <i class="ri-logout-box-line mr-2 text-gray-500"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Hamburger Menu -->
+                    <button id="mobile-menu-btn"
+                            class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <i class="ri-menu-line"></i>
                     </button>
+
                 </div>
             </div>
         </div>
-        <!-- Mobile Navigation -->
-        <div class="mobile-menu fixed top-16 left-0 w-full h-screen theme-bg-secondary lg:hidden" id="mobile-menu">
-            <nav class="p-4 space-y-4">
-                <a href="/main" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Home</a>
-                <a href="/orderplace" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Trade
-                    Panel</a>
-                <a href="/activity" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Activity</a>
-                <a href="/controller" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">Controller</a>
-                <a href="#" class="block py-2 theme-text-secondary hover:text-blue-500 transition-colors">MarketData:
-                    Live</a>
-                <div class="py-2 text-sm theme-text-muted">
-                    <div>Dubai: <span id="dubai-time-mobile">16:44:33</span></div>
-                    <div>IST: <span id="ist-time-mobile">18:14:33</span></div>
-                </div>
-            </nav>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu"
+            class="lg:hidden hidden absolute top-16 inset-x-0 mx-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-40">
+            <div class="py-4 divide-y divide-gray-200 dark:divide-gray-700">
+                
+                <a href="/orderplace"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
+                📊 Trade Panel
+                </a>
+                
+                <a href="/activity"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-secondary hover:text-white transition-colors font-medium">
+                📈 Activity
+                </a>
+                
+                <a href="/controller"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-purple-500 hover:text-white rounded-b-lg transition-colors font-medium">
+                🎛 Controller
+                </a>
+            </div>
         </div>
+
     </header>
+
     <!-- Main Content -->
     <main class="pt-16 min-h-screen">
         <!-- Control Panel -->
@@ -338,7 +445,7 @@
                         </div>
 
                     </div>
-                    <!-- Calendar Grid -->
+                    <!-- Calender  -->
                     <div id="mtm-calendar" class="grid grid-cols-7 gap-1 text-sm">
                         <!-- Weekday Headers -->
                         <div class="text-center py-2 font-medium theme-text-secondary">Mon</div>
@@ -348,8 +455,9 @@
                         <div class="text-center py-2 font-medium theme-text-secondary">Fri</div>
                         <div class="text-center py-2 font-medium theme-text-secondary">Sat</div>
                         <div class="text-center py-2 font-medium theme-text-secondary">Sun</div>
+
                         <!-- Calendar Days -->
-                         {% for week in calendar_matrix %}
+                        {% for week in calendar_matrix %}
                             {% for day in week %}
                                 {% if day %}
                                     {% set day_str = day.strftime('%Y-%m-%d') %}
@@ -358,8 +466,21 @@
                                     {% if day.month != current_date.month %}
                                         <div class="day empty"></div>
                                     {% else %}
-                                        <div class="day text-center p-2 rounded 
-                                            {% if pnl > 0 %}bg-green-200{% elif pnl < 0 %}bg-red-200{% else %}bg-gray-100{% endif %}">
+                                        <div class="day text-center p-2 rounded transition-colors duration-200 cursor-pointer
+                                            {% if pnl > 0 %}
+                                                bg-green-400 text-white hover:bg-green-500 
+                                                dark:bg-green-700 dark:hover:bg-green-600 dark:text-gray-100
+                                            {% elif pnl < 0 %}
+                                                bg-red-400 text-white hover:bg-red-500 
+                                                dark:bg-red-700 dark:hover:bg-red-600 dark:text-gray-100
+                                            {% elif pnl == 0 %}
+                                                bg-blue-200 text-blue-200 hover:bg-blue-300 
+                                                dark:bg-blue-200 dark:hover:bg-blue-600 dark:text-blue-100
+                                            {% else %}
+                                                bg-gray-300 text-gray-900 hover:bg-gray-400 
+                                                dark:bg-gray-600 dark:hover:bg-gray-700 dark:text-gray-100
+                                            {% endif %}">
+                                            
                                             <strong>{{ day.day }}</strong><br>
                                             {% if day.weekday() < 5 %}
                                                 <span class="text-xs">${{ '{:.2f}'.format(pnl) }}</span><br>
@@ -373,6 +494,9 @@
                             {% endfor %}
                         {% endfor %}
                     </div>
+
+
+
                 </div>
                 <!-- Cumulative MTM Chart -->
                 <div class="theme-bg-secondary !rounded-lg p-6">
@@ -446,6 +570,8 @@
             </div>
         </div>
     </footer>
+
+
     <script id="theme-toggle-script">
         document.addEventListener('DOMContentLoaded', function () {
             const themeToggle = document.getElementById('theme-toggle');
@@ -462,6 +588,36 @@
             });
         });
     </script>
+    <!-- <script id="theme-toggle-script">
+    document.addEventListener('DOMContentLoaded', function () {
+        const themeToggle = document.getElementById('theme-toggle');
+        const html = document.documentElement;
+
+        // Load saved theme (default: dark)
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        html.classList.toggle('dark', savedTheme === 'dark');
+
+        themeToggle.addEventListener('click', function () {
+            // Small click animation
+            themeToggle.classList.add('scale-90');
+            setTimeout(() => themeToggle.classList.remove('scale-90'), 200);
+
+            // Toggle dark mode
+            html.classList.toggle('dark');
+
+            // Save preference
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+
+            // Optional: update charts/tables dynamically if needed
+            if (typeof updateChart === 'function') {
+                updateChart();
+            }
+        });
+    });
+    </script> -->
+
+
     <script id="mobile-menu-script">
         document.addEventListener('DOMContentLoaded', function () {
             const mobileMenuBtn = document.getElementById('mobile-menu-btn');
@@ -722,7 +878,75 @@
     </script>
 
 
+<!-- Time Script for Dubai and IST -->
+    <script>
+        // live Dubai + IST clock
+        function updateTime() {
+            const currentTime = new Date();
 
+            // IST
+            const istFormatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+                timeZone: 'Asia/Kolkata'
+            });
+
+            // Dubai
+            const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+                timeZone: 'Asia/Dubai'
+            });
+
+            document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
+            document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
+        }
+
+        updateTime();               // run immediately
+        setInterval(updateTime, 1000); // update every second
+    </script>
+
+
+
+<!-- Market Data ID Connect Script -->
+    <script>
+    function fetchIDConnect() {
+        fetch('/get_id_connect')
+            .then(response => response.json())
+            .then(data => {
+                const value = data.idConnect;
+
+                // Desktop: full text
+                const desktopEl = document.getElementById('id-connect-value');
+                if(desktopEl) {
+                    desktopEl.textContent = `${value}`;
+                    desktopEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
+                }
+
+                // Mobile: only status
+                const mobileEl = document.getElementById('id-connect-value-mobile');
+                if(mobileEl) {
+                    mobileEl.textContent = `Data: ${value}`;
+                    mobileEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching MarketData:', error);
+                const desktopEl = document.getElementById('id-connect-value');
+                const mobileEl = document.getElementById('id-connect-value-mobile');
+                if(desktopEl) { desktopEl.textContent = 'Error'; desktopEl.style.color = 'black'; }
+                if(mobileEl) { mobileEl.textContent = 'Error'; mobileEl.style.color = 'black'; }
+            });
+    }
+
+    // Initial fetch + refresh every 5 seconds
+    fetchIDConnect();
+    setInterval(fetchIDConnect, 5000);
+    </script>
 
 
 
