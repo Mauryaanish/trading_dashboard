@@ -1427,10 +1427,6 @@ def index_new():
     for w in calendar_matrix:
         print([d.strftime("%Y-%m-%d") if d else None for d in w])
 
-    # Fetch summary from DB
-    summary, percent_summary = fetch_summary_from_db(selected_filter=selected_filter)
-    print(f"DB OUTPUT -> Summary (PnL by date): {summary}")
-    print(f"DB OUTPUT -> Percent Summary       : {percent_summary}")
 
     # Previous and next month
     prev_month_date = current_date - timedelta(days=1)
