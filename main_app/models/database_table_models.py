@@ -315,6 +315,7 @@ class PortFolio_analytics_pnl(db.Model):
     other_fees_data_charge = db.Column(db.Numeric, nullable=True)
     net_pnl = db.Column(db.Numeric, nullable=True)
     starting_cash = db.Column(db.Numeric, nullable=True)
+    risk_free_interest = db.Column(db.Numeric, nullable=True)
     
 
 
@@ -329,7 +330,7 @@ class PortfolioAnalyticsBase(db.Model):
     other_fees_data_charge = db.Column(db.Numeric, nullable=True)
     net_pnl = db.Column(db.Numeric, nullable=True)
     starting_cash = db.Column(db.Numeric, nullable=True)
-
+    risk_free_interest = db.Column(db.Numeric, nullable=True)
    
 
 
@@ -616,7 +617,7 @@ class ZN_Momentum_Algo_Signal_Log(db.Model):
     prev_high = Column(Float, nullable=False)
     close_greaterthan_prev_high = Column(Boolean, nullable=False)
     signal = Column(String, nullable=False)
-    signal_reason = Column(String, nullable=False)
+    signal_reason = Column(String, nullable=True)
     position_value = Column(Integer, nullable=False, default=0)
     entry_time_utc = Column(DateTime(timezone=True), nullable=True)
     entry_price = Column(Float, nullable=True)
@@ -649,7 +650,7 @@ class ZN_Chop_30_Algo_Signal_Log(db.Model):
     atr_profit_target = Column(Float, nullable=False)
     atr_loss_target = Column(Float, nullable=False)
     signal = Column(String, nullable=False)
-    signal_reason = Column(String, nullable=False)
+    signal_reason = Column(String, nullable=True)
     position_value = Column(Integer, nullable=False, default=0)
     entry_time_utc = Column(DateTime(timezone=True), nullable=True)
     entry_price = Column(Float, nullable=True)
@@ -684,7 +685,7 @@ class ZN_Volume_Spike_60_Algo_Signal_log(db.Model):
     bear_breakout = Column(Boolean, nullable=False)
 
     signal = Column(String, nullable=True)
-    signal_reason = Column(String, nullable=False)
+    signal_reason = Column(String, nullable=True)
     position_value = Column(Integer, nullable=False, default=0)
     entry_time_utc = Column(DateTime(timezone=True), nullable=True)
     entry_price = Column(Float, nullable=True)
@@ -721,7 +722,7 @@ class ZN_Trend_60_Algo_Signal_log(db.Model):
     bear_breakout = Column(Boolean, nullable=False)
 
     signal = Column(String, nullable=True)
-    signal_reason = Column(String, nullable=False)
+    signal_reason = Column(String, nullable=True)
 
 
     position_value = Column(Integer, nullable=False, default=0)
