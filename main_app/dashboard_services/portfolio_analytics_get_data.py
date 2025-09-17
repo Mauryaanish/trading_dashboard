@@ -180,7 +180,7 @@ def calculate_pnl_metrics(row_data):
     # Build summary dict from your row_data
     summary = {
     d.strftime('%Y-%m-%d'): float(daily_pnl)
-    for _, d, daily_pnl, _,_ ,_,_,_,in row_data}
+    for _, d, daily_pnl, _,_ ,_,_,_,_,in row_data}
 
 
     labels = []
