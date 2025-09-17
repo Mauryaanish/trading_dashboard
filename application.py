@@ -1376,35 +1376,19 @@ calendar.setfirstweekday(calendar.MONDAY)
 @app.route('/HeatMapPlot', methods=['GET', 'POST'])
 @login_required
 def index_new():
-    print("\n===== /HeatMapPlot called =====")
-
     selected_filter = request.args.get("algo_filter", "All")
     selected_filter = request.args.get("algo_filter", "All")
     year = request.args.get('year', type=int)
     month = request.args.get('month', type=int)
     today = datetime.today()
 
-    print(f"Incoming params -> year: {year}, month: {month}, algo_filter: {selected_filter}")
-    print("\n=== [HeatMapPlot DEBUG START] ===")
-    print(f"INPUT -> Selected Filter : {selected_filter}")
-    print(f"INPUT -> Request Args -> year: {year}, month: {month}")
-    print(f"INPUT -> Today's Date   : {today}")
-
     if not year or not month:
         year = today.year
         month = today.month
-        print(f"Defaulting to current -> year: {year}, month: {month}")
-
-        print(f"-> Defaulted to current year/month: {year}-{month}")
 
     current_date = datetime(year, month, 1)
-
-    print(f"Derived Current Date   : {current_date}")
-
     # Prepare calendar matrix
     month_matrix = calendar.monthcalendar(year, month)
-    print(f"Derived Month Matrix (raw) : {month_matrix}")
-
     calendar_matrix = []
     for week in month_matrix:
         week_dates = []
@@ -1421,9 +1405,6 @@ def index_new():
 
     # Fetch summary from DB
     summary, percent_summary = fetch_summary_from_db(selected_filter=selected_filter ,month = month , year = year)
-    print(f"DB OUTPUT -> Summary (PnL by date): {summary}")
-    print(f"DB OUTPUT -> Percent Summary       : {percent_summary}")
-    print("Derived Calendar Matrix (datetime objects):")
     for w in calendar_matrix:
         print([d.strftime("%Y-%m-%d") if d else None for d in w])
 
@@ -1433,8 +1414,6 @@ def index_new():
     next_month_date = current_date + timedelta(days=32)
     prev_month, prev_year = prev_month_date.month, prev_month_date.year
     next_month, next_year = next_month_date.month, next_month_date.year
-    print(f"Derived Prev Month-Year : {prev_month}-{prev_year}")
-    print(f"Derived Next Month-Year : {next_month}-{next_year}")
 
     today = datetime.today().date()  # strip time part
     yesterday = today - timedelta(days=1)   # take 1 day before today
@@ -1467,23 +1446,12 @@ def index_new():
 
         loop_date += timedelta(days=1)
 
-    
-    print(f"Derived Labels: {labels}")
-    print(f"Derived Cumulative Data: {cumulative_data}")
-
-    # # Fetch metrics for the month
-    # row = fetch_monthly_data(year=year, month=month, selected_filter=selected_filter)
     # Fetch monthly row data
     row = fetch_monthly_data(year=year, month=month, selected_filter=selected_filter)
-    print(f"DB OUTPUT -> Monthly Row Data: {row}")
 
     # Calculate metrics
     metric = calculate_pnl_metrics(row)
 
-    print("Summary size:", len(summary))
-    print("Labels:", labels)
-    print("Cumulative data:", cumulative_data)
-    print("Metrics calculated:", metric, "\n")
 
     # Strategy names
     algo_list_name = [v['strategy_name'] for v in STRATEGY_MAPPING.values()]
@@ -1517,23 +1485,14 @@ def index_new():
 @app.route('/set_frequency', methods=['POST'])
 @login_required
 def set_frequency():
-    print("\n=== [set_frequency DEBUG START] ===")
-
     # Input payload
     data = request.get_json()
-    print("\n===== /set_frequency called =====")
-    print("Raw incoming data:", data)
-    print(f"INPUT Payload: {data}")
-
     frequency = data.get("frequency")
     start_date = data.get("start_date")
     end_date = data.get("end_date")
     quarter = data.get("quarter")
     selected_filter = data.get("algo_filter", "All")
-    print(f"Resolved params -> frequency: {frequency}, start_date: {start_date}, "
-          f"end_date: {end_date}, quarter: {quarter}, algo_filter: {selected_filter}")
-
-    print('selected filter' , selected_filter)
+   
     # ✅ Return for other frequencies (Monthly, Quarterly, Yearly)
     rows_data =fetch_data_frequency_wise(frequency = frequency, start_date=start_date, end_date=end_date , quarter = quarter ,selected_filter = selected_filter )
     metric = calculate_pnl_metrics(rows_data)

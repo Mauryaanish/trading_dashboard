@@ -5,6 +5,9 @@ from collections import defaultdict
 from datetime import datetime
 import pandas as pd
 from sqlalchemy import create_engine
+import pandas as pd
+import yfinance as yf
+
 
 # Replace with your actual Flex Token and Query ID
 FLEX_TOKEN = "465268301038223899213246"
@@ -69,6 +72,18 @@ def main():
         xml_data = download_flex_report(FLEX_TOKEN, ref_code)
         if xml_data:
             data = parse_mtm_report(xml_data)
+            if float(data['cash_settling_mtm']) == 0:
+                print('No Trade today')
+                return
+            
+            # U.S. 3-Month Treasury Yield symbol in FRED/Yahoo is "^IRX"
+            ticker = yf.Ticker("^IRX")
+            # Fetch historical daily yields
+            hist = ticker.history(period="4D")
+            hist = hist.reset_index()
+            rf_annual = hist['Close'].iloc[-1]
+            rf_annual = rf_annual/100
+            rf_daily = (1 + rf_annual)**(1/252) - 1
             
             df = pd.DataFrame([{
                 'date_utc': pd.to_datetime(data['toDate']).date(),
@@ -80,7 +95,8 @@ def main():
                     float(data['cash_settling_mtm']) +
                     float(data['commissionsCom']) +
                     float(data['interestAccrued']), 2),
-                'starting_cash': round(float(data['starting_cash']), 2)
+                'starting_cash': round(float(data['starting_cash']), 2),
+                'risk_free_interest' :rf_daily
             }])
             
             engine = create_engine("postgresql://postgres:FiTrading!123@40.172.109.175:5432/fi_trading")

@@ -304,7 +304,7 @@ def generate_summary(pnl_report, df_mtm, commission_map):
     df = pd.DataFrame(rows)
     print("[INFO] Summary Generated:\n", df)
     return df
-def dump_orderref_pnl(session, aggregated_df, date_only, starting_cash):
+def dump_orderref_pnl(session, aggregated_df, date_only, starting_cash ,risk_free_interest):
     for _, row in aggregated_df.iterrows():
         orderref, gross_pnl, net_pnl = row["orderref"], row["gross_pnl"], row["net_pnl"]
         model_cls = ORDERREF_MODEL_MAP.get(orderref)
@@ -316,7 +316,7 @@ def dump_orderref_pnl(session, aggregated_df, date_only, starting_cash):
         record = model_cls(
             date_utc=date_only, daily_pnl=gross_pnl, net_pnl=net_pnl,
             commissions=0, interest_accrued=0,
-            other_fees_data_charge=0, starting_cash=starting_cash
+            other_fees_data_charge=0, starting_cash=starting_cash ,risk_free_interest = risk_free_interest
         )
         session.add(record)
 
@@ -401,7 +401,8 @@ if __name__ == "__main__":
     # Dump orderref PnL into appropriate tables
     last_pnl_report_data = session.query(PortFolio_analytics_pnl).filter_by(date_utc=yesterday).first()
     starting_cash = last_pnl_report_data.starting_cash if last_pnl_report_data else 0
+    risk_free_interest = last_pnl_report_data.risk_free_interest if last_pnl_report_data else 0
 
-    dump_orderref_pnl(session, summary, yesterday, starting_cash)
+    dump_orderref_pnl(session, summary, yesterday, starting_cash,risk_free_interest)
 
     print("[INFO] Done.")

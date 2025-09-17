@@ -166,16 +166,31 @@ def calculate_pnl_metrics(row_data):
     highest_profit = max(pnl_list) if pnl_list else 0
     highest_loss = min(pnl_list) if pnl_list else 0
 
-    returns = np.array(pnl_list)
-    mean_return = np.mean(returns)
-    std_return = np.std(returns)
-    sharpe_ratio = mean_return / std_return if std_return != 0 else 0
+    
+    
+    sortino_ratio = 0
+    ## Shape ratio
+    excess_return = []
+    for row in row_data:
+        daily_pnl = row[2]    # daily pnl 2 column 
+        starting_cash = row[7] # starting cash  in 7
+        daily_risk_free_interest = row[8]    #risk free in 8 number 
+        daily_rerutn = daily_pnl/starting_cash
+        excess_return_daily = daily_rerutn - daily_risk_free_interest
+        excess_return.append(excess_return_daily)
+    
+    avg_excess_return = np.mean(excess_return)
+    std_excess_return = np.std(excess_return)
+    sharpe_ratio = (avg_excess_return/std_excess_return)* (Decimal(15.8745))   #(15.8745 root of 252 trading day)
 
-    downside_returns = [r for r in returns if r < 0]
-    std_downside = np.std(downside_returns)
-    sortino_ratio = mean_return / std_downside if std_downside != 0 else 0
+    
 
-   
+    # 4️⃣ Downside deviation (only negative excess returns)
+    downside_returns = np.minimum(excess_return, 0)  # keep negatives, 0 otherwise
+    downside_deviation = np.sqrt((downside_returns**2).mean())
+    sortino_ratio = avg_excess_return / downside_deviation
+    sortino_ratio = sortino_ratio * (Decimal(15.8745)) 
+
     # === Convert to summary dictionary ===
     # Build summary dict from your row_data
     summary = {
