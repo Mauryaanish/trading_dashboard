@@ -938,7 +938,7 @@ class IBApp(EWrapper, EClient):
 
                 # === 2. Send alert if not Macro_Order ===
                 if execution.orderRef != "Macro_Order":
-                    subject = f"[ALERT] {contract.symbol} | {execution.side.upper()} {execution.shares} @ {execution.price} | Ref: {execution.orderRef}"
+                    subject = f"[ALERT] {contract.symbol} | {execution.side.upper()} {execution.shares} @ {decimal_to_handle(execution.price)} | Ref: {execution.orderRef}"
                     body = (
                         f"📌 Trade Execution Alert\n\n"
                         f"🔹 Symbol     : {contract.symbol}\n"

@@ -331,7 +331,7 @@ if __name__ == "__main__":
 
     query = f"""
         SELECT *
-        FROM "orderDetails"
+        FROM "order_placed_details"
         WHERE executed_order_status = 'Completed Order'
           AND NULLIF(TRIM(executed_order_time), '') IS NOT NULL
           AND executed_order_time ~ '^[0-9]{{4}}-[0-9]{{2}}-[0-9]{{2}} [0-9]{{2}}:[0-9]{{2}}:[0-9]{{2}}$'
