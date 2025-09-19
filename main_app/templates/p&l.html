@@ -3,22 +3,142 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="{{ url_for('static', filename='p&l.css') }}">
     <title>P&L Report</title>
+
+    <!-- PDF.js library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f9f9f9;
+            color: #222;
+        }
+
+        /* Header layout */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 18px;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        /* Left: Home Button */
+        .home-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s;
+        }
+        .home-button:hover {
+            background: #0056b3;
+        }
+
+        /* Center: Title */
+        h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            color: #333;
+            flex: 1;
+            text-align: center;
+        }
+
+        /* Right: Clocks */
+        .clock-container {
+            text-align: right;
+            font-size: 0.95rem;
+            color: #444;
+        }
+        .clock-container div {
+            margin: 2px 0;
+        }
+
+        /* Dropdown */
+        .dropdown-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        select {
+            padding: 6px 12px;
+            font-size: 1rem;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        /* PDF Container */
+        #pdf-container {
+            width: 100%;
+            padding: 10px;
+            text-align: center;
+        }
+        #pdf-container canvas {
+            width: 100% !important;
+            height: auto !important;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            border-radius: 6px;
+            background: #fff;
+        }
+
+        /* Footer */
+        .footer {
+            background: #f1f1f1;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 20px;
+        }
+
+        /* Mobile adjustments */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                gap: 6px;
+                text-align: center;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .clock-container {
+                text-align: center;
+                font-size: 0.9rem;
+            }
+            .home-button {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
 <body>
-    <!-- Display ID Connect in the top-left corner -->
-    <!-- <div id="id-connect">
-        <strong>Market Data:</strong> <span id="id-connect-value">Loading...</span>
-    </div> -->
-    <!-- Local Time Display -->
-    <!-- <div id="local-time">Local Time: Loading...</div>
+    <!-- Header -->
+    <header>
+        <!-- Left: Home -->
+        <button class="home-button" onclick="window.location.href='/main';">Home</button>
 
-    <div id="time"></div> -->
+        <!-- Center: Title -->
+        <h1>P&L Dashboard</h1>
 
-    <h1>P&L Dashboard</h1>
+        <!-- Right: Clocks -->
+        <div class="clock-container">
+            <div id="time"></div>
+            <div id="local-time"></div>
+        </div>
+    </header>
 
-    <!-- Dropdown for selecting PDF -->
+    <!-- Dropdown -->
     <div class="dropdown-container">
         <label for="pdfSelect">Select Frequency: </label>
         <select id="pdfSelect" onchange="updatePDF()">
@@ -27,93 +147,65 @@
         </select>
     </div>
 
+    <!-- PDF.js container -->
+    <div id="pdf-container"></div>
 
-    <!-- Embed the PDF here -->
-    <embed id="pdfEmbed" src="{{ url_for('serve_pdf', filename='MTD.pdf') }}" type="application/pdf" width="1500" height="1000">
-
-    <!-- Back to Home Button at the top-right corner -->
-    <button class="back-to-home-button" onclick="window.location.href='/main';">Home</button>
-
-    <script>
-        function updatePDF() {
-            var selectedPDF = document.getElementById("pdfSelect").value;
-            var pdfEmbed = document.getElementById("pdfEmbed");
-
-            // Update the source of the embed tag based on the selection
-            pdfEmbed.src = "{{ url_for('serve_pdf', filename='') }}" + selectedPDF;
-        }
-
-        // fetch the id connect and diconnect
-        function fetchIDConnect() {
-            fetch('/get_id_connect')  // Flask route to get the ID Connect value
-                .then(response => response.json())
-                .then(data => {
-                    const idConnectValue = document.querySelector('#id-connect-value');
-                    let value = data.idConnect;  // Get the value from the response
-                    
-                    // Directly display the original value from the response
-                    idConnectValue.textContent = value;
-
-                    // Change the color based on the value
-                    if (value === "Live") {
-                        idConnectValue.style.color = "green";  // Set text color to green if live
-                    } else if (value === "Delayed") {
-                        idConnectValue.style.color = "red";  // Set text color to red if delayed
-                    } else {
-                        idConnectValue.style.color = "black";  // Default color if it's something else
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching ID Connect:', error);
-                    const idConnectValue = document.querySelector('#id-connect-value');
-                    idConnectValue.textContent = 'Error fetching data';
-                    idConnectValue.style.color = 'black';  // Set the color to black in case of error
-                });
-        }
-
-
-            // Call the function to fetch the value every 5 seconds (5000 ms)
-            setInterval(fetchIDConnect, 5000);
-            // Call the function to fetch the value
-            fetchIDConnect();
-
-        // for live Indian time
-        function updateTime() {
-            const currentTime = new Date();
-
-            // IST
-            const istFormatter = new Intl.DateTimeFormat('en-IN', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-                timeZone: 'Asia/Kolkata'
-            });
-
-            // Dubai
-            const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-                timeZone: 'Asia/Dubai'
-            });
-
-            document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
-            document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
-        }
-        updateTime();  // Run once on page load
-        setInterval(updateTime, 1000);  // Update every second
-        
-    </script>
-     <!-- Footer -->
+    <!-- Footer -->
     <footer class="footer">
         <div class="footer-container">
             <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
         </div>
     </footer>
 
-    
+    <script>
+        // Render PDF with PDF.js
+        async function renderPDF(url) {
+            const container = document.getElementById("pdf-container");
+            container.innerHTML = "";
 
+            try {
+                const pdf = await pdfjsLib.getDocument(url).promise;
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const canvas = document.createElement("canvas");
+                    const context = canvas.getContext("2d");
+                    const viewport = page.getViewport({ scale: 2.5 }); // High-res render
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+                    container.appendChild(canvas);
+                    await page.render({ canvasContext: context, viewport: viewport }).promise;
+                }
+            } catch (error) {
+                container.innerHTML = `<p style="color:red;">Failed to load PDF: ${error.message}</p>`;
+                console.error("PDF render error:", error);
+            }
+        }
+
+        // Dropdown change
+        function updatePDF() {
+            const selectedPDF = document.getElementById("pdfSelect").value;
+            renderPDF("/pdf/" + selectedPDF);
+        }
+
+        // Load default (MTD)
+        renderPDF("/pdf/MTD.pdf");
+
+        // Live clock (IST & Dubai)
+        function updateTime() {
+            const currentTime = new Date();
+            const istFormatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                hour12: false, timeZone: 'Asia/Kolkata'
+            });
+            const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                hour12: false, timeZone: 'Asia/Dubai'
+            });
+            document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
+            document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+    </script>
 </body>
 </html>

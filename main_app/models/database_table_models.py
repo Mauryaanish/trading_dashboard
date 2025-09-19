@@ -664,10 +664,12 @@ class ZN_Volume_Spike_60_Algo_Signal_log(db.Model):
     utc_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
     ist_time = Column(DateTime(timezone=True), unique=True, index=True, nullable=False)
 
+
     open_price = Column(Float, nullable=False)
     high_price = Column(Float, nullable=False)
     low_price = Column(Float, nullable=False)
     close_price = Column(Float, nullable=False)
+    volume = Column(Integer, nullable=False)
 
     volume_MA = Column(Float, nullable=False)
     spike = Column(Boolean, nullable=False)
