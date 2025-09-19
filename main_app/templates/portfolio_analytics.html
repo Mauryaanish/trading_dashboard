@@ -939,6 +939,23 @@
     </script>
 
 
+<!-- Account button dropdwon  -->
+<script id="dropdown-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const accountBtn = document.getElementById('account-btn');
+            const accountDropdown = document.getElementById('account-dropdown');
+            accountBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                accountDropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', function () {
+                accountDropdown.classList.add('hidden');
+            });
+            accountDropdown.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        });
+</script>
 
 
 </body>
