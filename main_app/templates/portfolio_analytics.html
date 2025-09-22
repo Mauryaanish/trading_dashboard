@@ -307,6 +307,11 @@
             class="lg:hidden hidden absolute top-16 inset-x-0 mx-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-40">
             <div class="py-4 divide-y divide-gray-200 dark:divide-gray-700">
                 
+                <a href="/main"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
+                🏠 Home
+                </a>                
+                
                 <a href="/orderplace"
                 class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
                 📊 Trade Panel
@@ -323,6 +328,7 @@
                 </a>
             </div>
         </div>
+
 
     </header>
 
@@ -588,37 +594,9 @@
             });
         });
     </script>
-    <!-- <script id="theme-toggle-script">
-    document.addEventListener('DOMContentLoaded', function () {
-        const themeToggle = document.getElementById('theme-toggle');
-        const html = document.documentElement;
-
-        // Load saved theme (default: dark)
-        const savedTheme = localStorage.getItem('theme') || 'dark';
-        html.classList.toggle('dark', savedTheme === 'dark');
-
-        themeToggle.addEventListener('click', function () {
-            // Small click animation
-            themeToggle.classList.add('scale-90');
-            setTimeout(() => themeToggle.classList.remove('scale-90'), 200);
-
-            // Toggle dark mode
-            html.classList.toggle('dark');
-
-            // Save preference
-            const isDark = html.classList.contains('dark');
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-
-            // Optional: update charts/tables dynamically if needed
-            if (typeof updateChart === 'function') {
-                updateChart();
-            }
-        });
-    });
-    </script> -->
 
 
-    <script id="mobile-menu-script">
+    <!-- <script id="mobile-menu-script">
         document.addEventListener('DOMContentLoaded', function () {
             const mobileMenuBtn = document.getElementById('mobile-menu-btn');
             const mobileMenu = document.getElementById('mobile-menu');
@@ -626,7 +604,21 @@
                 mobileMenu.classList.toggle('active');
             });
         });
+    </script> -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', function () {
+                mobileMenu.classList.toggle('hidden');
+            });
+        }
+    });
     </script>
+
+
     <script id="time-update-script">
         document.addEventListener('DOMContentLoaded', function () {
             function updateTime() {
