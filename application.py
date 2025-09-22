@@ -16,6 +16,7 @@ from copy import deepcopy
 from flask import Flask, render_template, request, jsonify, send_from_directory, redirect, url_for, Response, stream_with_context, flash
 import calendar
 from flask_sqlalchemy import SQLAlchemy
+import psycopg2
 from flask_migrate import Migrate
 from dotenv import load_dotenv
 from flask_login import UserMixin, LoginManager, login_user, logout_user, login_required, current_user
@@ -46,7 +47,7 @@ from flask import render_template
 from copy import deepcopy
 from main_app.dashboard_services.volume_distribution_chart import *
 from main_app.dashboard_services.portfolio_analytics_get_data import *
-
+from main_app.dashboard_services.db_connection import *
 
 
 # """System path to current folder"""
@@ -604,25 +605,7 @@ def place_order():
     return render_template('orderplace.html')
 
 
-# 4. Order Management Module
-# 2. Fetch Saved Orders
-@app.route('/save_orders')
-@login_required
-def save_order():
-    orders = SavedOrder.query.filter_by(save_active_order=True).all()
-    orders_data = [
-            {
-                "id": order.id,
-                "symbol": order.symbolname,
-                "action": order.action,
-                "quantity": order.qty,
-                "ordertype": order.order_type,
-                'limitprice': decimal_to_handle(float(order.enter_price)) if order.enter_price is not None else None,
-                'expiry' : order.expirymonth 
-            }
-            for order in orders
-        ]
-    return jsonify(orders_data)
+
 
 
 # 4. Order Management Module
@@ -632,6 +615,8 @@ def save_order():
 def save_order_place():
     data = request.get_json()
     order_id = data.get('id')
+
+    print('save order details  ' ,data )
     # print('save order place order id', order_id) debugging 
 
     try:
@@ -700,33 +685,7 @@ def save_order_place():
         return render_template('orderplace.html')
 
 #4. Order Management Module
-# 4. Save Order Delete
-@app.route('/save_order_delete', methods=['POST'])
-@login_required
-def save_order_delete():
-    data = request.get_json()
-    order_id = int(data.get('id'))
-    # print('save order delete order id ' , order_id)  debugging
-    try:
-        order = SavedOrder.query.filter_by(id=order_id).first()
 
-        if not order:
-            flash('Order not found' , 'danger')
-            return redirect('/orderplace')
-
-        # Update flags
-        order.save_active_order = False
-        order.order_place_delete_time = import_dubai_time()
-
-        # Commit changes
-        db.session.commit()
-        flash('Order Delete successfully' , 'success')
-        return redirect('/orderplace')
-
-    except SQLAlchemyError as e:
-        db.session.rollback()
-        flash("Error order delete:" ,'danger' )
-        return redirect('/orderplace')
     
 
 # 5. Accounts Management Module
@@ -1037,7 +996,165 @@ def deactivate_alert():
 
     return redirect(url_for('set_alert_form'))
 
+
+
+# Trading view style candle stick chart
+
+DB_CONFIG = {
+    "host": "40.172.109.175",
+    "database": "fi_trading",
+    "user": "postgres",
+    "password": "FiTrading!123"
+}
+
+def get_db_connection():
+    return psycopg2.connect(**DB_CONFIG)
+
+def get_ohlc_data(symbol, timeframe):
+    """Fetch historical OHLC data from database"""
+    conn = get_db_connection()
+    table_name = f"market_data_{symbol.lower()}_{timeframe}"
+    query = f"""
+        SELECT time_utc AS time,
+               open_price AS open,
+               high_price AS high,
+               low_price AS low,
+               close_price AS close
+        FROM {table_name}
+        ORDER BY time_utc ASC
+    """
+    df = pd.read_sql(query, conn)
+    conn.close()
+
+    if df.empty:
+        return []
+    
+    # Convert UTC to UNIX timestamp
+    df['time'] = pd.to_datetime(df['time'], utc=True)
+    df['time'] = df['time'].astype('int64') // 10**9
+    return df.to_dict(orient="records")
+
+
+
+@app.route("/ohlc_data")
+def data():
+    symbol = request.args.get("symbol", "zb")
+    timeframe = request.args.get("timeframe", "5min")
+
+    # Get finalized historical candles
+    ohlc = get_ohlc_data(symbol, timeframe)  # list of dicts
+    return jsonify(ohlc)
  
+
+
+#  New code for order save fucation
+@app.route('/save_order_details', methods=['POST'])
+@login_required
+def save_order_details():
+    try:
+        data = request.get_json()
+        print('data for save order' , data)
+        # Collect fields from request
+        action = data.get('action', '')
+        symbolname = data.get('symbolname', '')
+        expirymonth = data.get('expirymonth', '')
+        qty = int(data.get('qty', 0))
+        order_type = data.get('order_type', '')
+        enter_price = data.get('enter_price', '')
+        stop_limit_price = data.get('stop_limit_price', '')
+        take_profit = data.get('take_profit', '')
+        stop_loss = data.get('stop_loss', '')
+        time_in_force = data.get('time_in_force', '')
+        gtd_date = data.get('gtd_date', '')
+        gtd_time = data.get('gtd_time', '')
+
+        # Combine GTD date & time if provided
+        gtd_datetime = f"{gtd_date} {gtd_time}" if gtd_date and gtd_time else None
+
+        # Current timestamp
+        save_order_time = datetime.utcnow().strftime('%Y-%m-%d %H:%M:%S')
+
+        # Create SavedOrder object
+        new_order = SavedOrder(
+            action=action,
+            symbolname=symbolname,
+            expirymonth=expirymonth,
+            qty=qty,
+            order_type=order_type,
+            enter_price=enter_price,
+            stop_limit_price=stop_limit_price,
+            take_profit=take_profit,
+            stop_loss=stop_loss,
+            time_in_force=time_in_force,
+            gtd_datetime=gtd_datetime,
+            save_order_time=save_order_time,
+            save_active_order=True
+        )
+
+        # Add and commit
+        db.session.add(new_order)
+        db.session.commit()
+
+        return jsonify({"status": "success", "message": "Order saved successfully"})
+
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({"status": "error", "message": str(e)})
+
+
+
+# 2. Fetch Saved Orders
+@app.route('/get_save_orders')
+@login_required
+def save_order():
+    orders = SavedOrder.query.filter_by(save_active_order=True).all()
+    orders_data = [
+            {
+                "id": order.id,
+                "symbol": order.symbolname,
+                "action": order.action,
+                "quantity": order.qty,
+                "ordertype": order.order_type,
+                'limitprice': decimal_to_handle(float(order.enter_price)) if order.enter_price is not None else None,
+                'expiry' : order.expirymonth 
+            }
+            for order in orders
+        ]
+    return jsonify(orders_data)
+
+
+
+# 4. Save Order Delete
+@app.route('/save_order_delete', methods=['POST'])
+@login_required
+def save_order_delete():
+    data = request.get_json()
+    order_id = int(data.get('id'))
+    # print('save order delete order id ' , order_id)  debugging
+    try:
+        order = SavedOrder.query.filter_by(id=order_id).first()
+
+        if not order:
+            flash('Order not found' , 'danger')
+            return redirect('/orderplace')
+
+        # Update flags
+        order.save_active_order = False
+        order.order_place_delete_time = import_dubai_time()
+
+        # Commit changes
+        db.session.commit()
+        flash('Order Delete successfully' , 'success')
+        return redirect('/orderplace')
+
+    except SQLAlchemyError as e:
+        db.session.rollback()
+        flash("Error order delete:" ,'danger' )
+        return redirect('/orderplace')
+
+
+
+
 def run_ib_api():
     load_dotenv()
     current_datetime = import_dubai_time()
@@ -1045,7 +1162,7 @@ def run_ib_api():
     """Start IB API in a separate thread for live data"""
     print(f"Current Date Time: {current_datetime} | Starting IB API...inside run_ib_api")
     # loadenv()
-    ib_app.connect(ip, port, client_id)
+    #ib_app.connect(ip, port, client_id)
    
     #ib_app.connect('127.0.0.1', 4002, 2)
     #ib_app.connect(ip, port, client_id)
