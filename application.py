@@ -454,242 +454,76 @@ def order_place():
     return render_template('orderplace.html', orders=orders, user_role=user_role)
 
 
+from flask import request, jsonify
+from flask_login import current_user
 
-@app.route('/place_order', methods=['POST'])
-@login_required
+@app.route('/orderplace_new', methods=['POST'])
 def place_order():
-    form = request.form
-    submit_action = form.get('submit_action')
-    
-    # Extract basic order data
-    action = form['action']
-    symbol = form['symbolname']
-    expiry = form['expirymonth']
-    order_type = form['orderType']
-    qty = int(form['qty'])
-
-    # Optional prices
-    limit_price = handle_to_decimal(form.get('enter-price')) if form.get('enter-price') else None
-    stop_limit_price = handle_to_decimal(form.get('stop-limit-price')) if form.get('stop-limit-price') else None
-    profit_price = handle_to_decimal(form.get('takeProfitPrice')) if form.get('takeProfitPrice') else None
-    stop_loss_price = handle_to_decimal(form.get('stopLossPrice')) if form.get('stopLossPrice') else None
-
-    # ✅ Added for OCO support
-    if order_type == 'OCO-ORDER':
-        profit_price = handle_to_decimal(form.get('ocoTakeProfit')) if form.get('ocoTakeProfit') else None
-        stop_loss_price = handle_to_decimal(form.get('ocoStopLoss')) if form.get('ocoStopLoss') else None
-
-        print(f'order type is {order_type} | Target : {profit_price} | Stop loss : {stop_loss_price}')
-    # Time in force and GTD
-    time_in_force = form.get('time_in_force')
-    time_in_force = time_in_force.upper() if time_in_force else None
-    gtd_datetime = form.get('gtd_datetime')
-
-    # Print out form values for debugging
-    current_datetime = import_dubai_time()
-    print(f'Current Date Time : {current_datetime} | Symbol: {symbol} | Action: {action} | Order Type: {order_type} | Quantity: {qty} | Limit Price: {limit_price} | Stop limit : {stop_limit_price} | expiry : {expiry} | time in force : {time_in_force} | gtd_datetime : {gtd_datetime} | Target price : {profit_price} | stop loss : {stop_loss_price}')
-    
-    # Adjust quantity based on macro controller
-    macro_record = MacroController.query.filter_by(instrument=symbol).first()
-    if macro_record:
-        max_qty = int(macro_record.max_quantity)
-        qty = min(qty, max_qty)
-
-    # Save order
-    if submit_action == 'save':
-        if (order_type == 'MKT'):
-            try:
-                saved_order = SavedOrder(
-                    action=action,
-                    symbolname=symbol,
-                    expirymonth=expiry,
-                    qty=qty,
-                    order_type=order_type,
-                    enter_price=limit_price,
-                    stop_limit_price=stop_limit_price,
-                    take_profit=profit_price,
-                    stop_loss=stop_loss_price,
-                    time_in_force=time_in_force,
-                    gtd_datetime=gtd_datetime,
-                    save_order_time=import_dubai_time(),
-                    save_active_order=True,
-                    order_place_delete_time=''
-                )
-                db.session.add(saved_order)
-                db.session.commit()
-                flash('Order saved successfully!', 'success')
-            except Exception as e:
-                db.session.rollback()
-                flash(f"Error saving order: {e}", 'danger')
-
-            return redirect('/orderplace')
-        else:
-            if not limit_price:
-                flash('Limit Price is required. Please enter a value.')
-                return render_template('orderplace.html')
-            try:
-                saved_order = SavedOrder(
-                    action=action,
-                    symbolname=symbol,
-                    expirymonth=expiry,
-                    qty=qty,
-                    order_type=order_type,
-                    enter_price=limit_price,
-                    stop_limit_price=stop_limit_price,
-                    take_profit=profit_price,
-                    stop_loss=stop_loss_price,
-                    time_in_force=time_in_force,
-                    gtd_datetime=gtd_datetime,
-                    save_order_time=import_dubai_time(),
-                    save_active_order=True,
-                    order_place_delete_time=''
-                )
-                db.session.add(saved_order)
-                db.session.commit()
-                flash('Order saved successfully!', 'success')
-            except Exception as e:
-                db.session.rollback()
-                flash(f"Error saving order: {e}", 'danger')
-
-            return redirect('/orderplace')
-
-    # Place order
-    if order_type == 'BRACKETORDER':
-        if not limit_price:
-            flash('Limit Price is required. Please enter a value.')
-            return render_template('orderplace.html')
-
-        order_id = ib_app.place_bracket_order(
-            symbol=symbol, action=action, qty=qty, price=limit_price,
-            expiry=expiry, time_in_force=time_in_force, gtd_datetime=gtd_datetime,
-            profit_price=profit_price, stop_loss_price=stop_loss_price, session=session
-        )
-
-    elif order_type == 'MKT':
-        order_id = ib_app.place_order(
-            symbol=symbol, action=action, ordertype=order_type, qty=qty, price=limit_price,
-            expiry=expiry, time_in_force=time_in_force, gtd_datetime=gtd_datetime,
-            stop_limit_price=stop_limit_price, session=session
-        )
-
-    # for OCO Order place
-    elif order_type == 'OCO-ORDER':
-        if not profit_price and stop_loss_price:
-            flash('Target And Stop Price is required. Please enter a value.')
-            return render_template('orderplace.html')
-        
-        order_id = ib_app.place_oco_exit_orders( symbol=symbol, action=action, qty=qty, expiry=expiry, time_in_force=time_in_force, gtd_datetime= gtd_datetime,
-                            profit_price=profit_price, stop_loss_price = stop_loss_price, session=session)
-        
-    else:  # Limit/Stop orders
-        if not limit_price:
-            flash('Limit Price is required. Please enter a value.')
-            return render_template('orderplace.html')
-
-        order_id = ib_app.place_order(
-            symbol=symbol, action=action, ordertype=order_type, qty=qty, price=limit_price,
-            expiry=expiry, time_in_force=time_in_force, gtd_datetime=gtd_datetime,
-            stop_limit_price=stop_limit_price, session=session
-        )
-
-    # Check order status
-    time.sleep(3)
-    latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
-    status = latest_record.executed_order_status if latest_record else 'Unknown'
-
-    if status == 'Order Reject Duplicate id':
-        flash('Order Rejected: Duplicate ID', 'danger')
-    else: 
-        flash('Order Placed Successfully', 'success')
-
-    return render_template('orderplace.html')
-
-
-
-
-
-# 4. Order Management Module
-# 3. Save Order Place
-@app.route('/save_order_place', methods=['POST'])
-@login_required
-def save_order_place():
-    data = request.get_json()
-    order_id = data.get('id')
-
-    print('save order details  ' ,data )
-    # print('save order place order id', order_id) debugging 
-
     try:
-        order = SavedOrder.query.filter_by(id=order_id).first()
+        data = request.get_json()
 
-        if not order:
-            flash('Order Not Found!', 'danger')
-            return render_template('orderplace.html')
+        user = current_user.username
+        action = data.get('action')            # BUY or SELL
+        symbol = data.get('symbol')            # ZN, ZB, etc.
+        expiry = data.get('expiry')            # 12, 03, etc.
+        qty = int(data.get('qty', 0))
+        order_type = data.get('order_type')    # LIMIT, MKT, STOP-LIMIT, BRACKETORDER, OCO
+        limit_price = handle_to_decimal(data.get('price')) if data.get('price') else None           # may be None for MKT
+        time_in_force = data.get('tif').upper() if data.get('tif') else None                  # GTC, GTD, RTH
+        gtd_datetime = data.get('gtd_datetime')
+        take_profit = data.get('take_profit')
+        stop_loss = data.get('stop_loss')
+        stop_limit_price = handle_to_decimal(data.get('stop_limit_price')) if data.get('stop_limit_price') else None
 
-        symbol = order.symbolname
-        action = order.action
-        order_type = order.order_type
-        qty = order.qty
-        limit_price = order.enter_price
 
-        if limit_price:
-            limit_price = float(limit_price)
+        # # Validate required fields
+        if not limit_price and order_type != "MKT":
+           return jsonify({"status": "error", "message": "Missing required order fields"}), 400
 
-        expiry = order.expirymonth
-        time_in_force = order.time_in_force
-        gtd_datetime = order.gtd_datetime
-        stop_limit_price = order.stop_limit_price
-        profit_price = order.take_profit
-        stop_loss_price = order.stop_loss
+         # Adjust quantity based on macro controller
+        macro_record = MacroController.query.filter_by(instrument=symbol).first()
+        if macro_record:
+            max_qty = int(macro_record.max_quantity)
+            qty = min(qty, max_qty)
 
-        # Place the order
-        
-        if order_type == 'BRACKETORDER': 
-            ib_app.place_bracket_order(symbol=symbol, 
-                                       action=action,
-                                        qty=qty, 
-                                        price=limit_price,
-                                        expiry = expiry,
-                                        time_in_force = time_in_force,
-                                        gtd_datetime = gtd_datetime,
-                                        profit_price = handle_to_decimal(price = profit_price),
-                                        stop_loss_price = handle_to_decimal(price = stop_loss_price),
-                                        session = session)
-            
-        else:
-            ib_app.place_order(
-                symbol=symbol,
-                action=action,
-                ordertype=order_type,
-                qty=qty,
-                price=limit_price,
-                expiry=expiry,
-                time_in_force=time_in_force,
-                gtd_datetime=gtd_datetime,
-                stop_limit_price=stop_limit_price,
-                session=session
-            )
+        # if order_type in  ['MKT' 'LIMIT']:
+        #     order_id = ib_app.place_order(
+        #         symbol=symbol, action=action, ordertype=order_type, qty=qty, price=limit_price,
+        #         expiry=expiry, time_in_force=time_in_force, gtd_datetime=gtd_datetime,
+        #         stop_limit_price=stop_limit_price, session=session
+        #     )
 
-        # Update flags
-        order.save_active_order = False
-        order.order_place_delete_time = import_dubai_time()
 
-        # Commit changes
-        db.session.commit()
-        flash('Order placed and updated successfully' , 'success')
-        return render_template('orderplace.html')
+        # Construct order object (example)
+        order = {
+            "user": user,
+            "action": action,
+            "symbol": symbol,
+            "expiry": expiry,
+            "qty": qty,
+            "order_type": order_type,
+            "price": limit_price,
+            "time_in_force": time_in_force,
+            "gtd_datetime": gtd_datetime,
+            "stop_limit_price": stop_limit_price,
+            "take_profit" : take_profit,
+            "stop_loss" :stop_loss
+        }
 
-    except SQLAlchemyError as e:
-        db.session.rollback()
-        flash("Error placing order:" , 'danger')
-        return render_template('orderplace.html')
+        # TODO: Send to your broker API / save to DB
+        print("Order received:", order)
 
-#4. Order Management Module
+        return jsonify({"status": "success", "message": "Order placed successfully!"})
 
-    
+    except Exception as e:
+        print("Error placing order:", e)
+        return jsonify({"status": "error", "message": str(e)}), 500
 
-# 5. Accounts Management Module
-# 1. Account P&L from IBKR
+
+
+
+
+
 # portfolio page route
 @app.route('/p&l')
 @login_required
@@ -702,30 +536,6 @@ def next_page():
 def serve_pdf(filename):
     # Serve the PDF file from the pdf_data folder
     return send_from_directory(PDF_FOLDER, filename)
-
-# 5. Dashboard Module
-# 2. Live PnL from IBKR
-# @app.route('/live_pnl', methods=['GET', 'HEAD'])
-# def live_pnl():
-#     try:
-#         # Fetch latest PnL row
-#         pnl_record = LivePnlData.query.order_by(LivePnlData.id.desc()).first()
-
-#         if pnl_record:
-#             result = [{
-#                 "dailyPnL": float(pnl_record.dailyPnL or 0),
-#                 "realizedPnL": float(pnl_record.realizedPnL or 0),
-#                 "unrealizedPnL": float(pnl_record.unrealizedPnL or 0)
-#             }]
-#         else:
-#             # If no data exists, return empty
-#             result = []
-
-#         return jsonify(result)
-
-#     except Exception as e:
-#         print(f"Error in /live_pnl route: {e}")
-#         return jsonify([]), 500
 
 
 @app.route('/live_pnl', methods=['GET', 'HEAD'])
@@ -756,17 +566,6 @@ def account_value():
 
 @app.route('/market_data', methods=['GET', 'HEAD'])
 def market_data():
-    # data = {}
-    # records = (LiveBidAskData).query.all()
-    # for row in records:
-    #     dubai_time = row.datetime_utc.replace(tzinfo=utc).astimezone(timezone("Asia/Dubai")) if row.datetime_utc else None
-    #     data[row.symbol] = {
-    #         'bid': row.bid_price,
-    #         'ask': row.ask_price,
-    #         'Expiry': row.notice_day,
-    #         'datetime': dubai_time.strftime('%H:%M:%S') if dubai_time else None
-    #     }
-   
     return  jsonify(ib_app.market_data)
 
 
@@ -1045,7 +844,7 @@ def data():
     ohlc = get_ohlc_data(symbol, timeframe)  # list of dicts
     return jsonify(ohlc)
  
-
+# ===============================================Save Orders funcations Start============================================================
 
 #  New code for order save fucation
 @app.route('/save_order_details', methods=['POST'])
@@ -1060,14 +859,13 @@ def save_order_details():
         expirymonth = data.get('expirymonth', '')
         qty = int(data.get('qty', 0))
         order_type = data.get('order_type', '')
-        enter_price = data.get('enter_price', '')
-        stop_limit_price = data.get('stop_limit_price', '')
-        take_profit = data.get('take_profit', '')
-        stop_loss = data.get('stop_loss', '')
-        time_in_force = data.get('time_in_force', '')
+        enter_price = handle_to_decimal(data.get('enter_price')) if data.get('enter_price') else None
+        stop_limit_price = handle_to_decimal(data.get('stop_limit_price')) if data.get('stop_limit_price') else None
+        take_profit = handle_to_decimal(data.get('take_profit')) if data.get('take_profit') else None 
+        stop_loss = handle_to_decimal(data.get('stop_loss')) if data.get('stop_loss') else None 
+        time_in_force = data.get('time_in_force').upper() if data.get('time_in_force') else None
         gtd_date = data.get('gtd_date', '')
         gtd_time = data.get('gtd_time', '')
-
         # Combine GTD date & time if provided
         gtd_datetime = f"{gtd_date} {gtd_time}" if gtd_date and gtd_time else None
 
@@ -1151,8 +949,84 @@ def save_order_delete():
         db.session.rollback()
         flash("Error order delete:" ,'danger' )
         return redirect('/orderplace')
+    
 
+# 3. Save Order Place
+@app.route('/save_order_place', methods=['POST'])
+@login_required
+def save_order_place():
+    data = request.get_json()
+    order_id = data.get('id')
 
+    print('save order details  ' ,data )
+    # print('save order place order id', order_id) debugging 
+
+    try:
+        order = SavedOrder.query.filter_by(id=order_id).first()
+
+        if not order:
+            flash('Order Not Found!', 'danger')
+            return render_template('orderplace.html')
+
+        symbol = order.symbolname
+        action = order.action
+        order_type = order.order_type
+        qty = order.qty
+        limit_price = order.enter_price
+
+        if limit_price:
+            limit_price = float(limit_price)
+
+        expiry = order.expirymonth
+        time_in_force = order.time_in_force
+        gtd_datetime = order.gtd_datetime
+        stop_limit_price = order.stop_limit_price
+        profit_price = order.take_profit
+        stop_loss_price = order.stop_loss
+
+        # Place the order
+        
+        if order_type == 'BRACKETORDER': 
+            ib_app.place_bracket_order(symbol=symbol, 
+                                       action=action,
+                                        qty=qty, 
+                                        price=limit_price,
+                                        expiry = expiry,
+                                        time_in_force = time_in_force,
+                                        gtd_datetime = gtd_datetime,
+                                        profit_price = handle_to_decimal(price = profit_price),
+                                        stop_loss_price = handle_to_decimal(price = stop_loss_price),
+                                        session = session)
+            
+        else:
+            ib_app.place_order(
+                symbol=symbol,
+                action=action,
+                ordertype=order_type,
+                qty=qty,
+                price=limit_price,
+                expiry=expiry,
+                time_in_force=time_in_force,
+                gtd_datetime=gtd_datetime,
+                stop_limit_price=stop_limit_price,
+                session=session
+            )
+
+        # Update flags
+        order.save_active_order = False
+        order.order_place_delete_time = import_dubai_time()
+
+        # Commit changes
+        db.session.commit()
+        flash('Order placed and updated successfully' , 'success')
+        return render_template('orderplace.html')
+
+    except SQLAlchemyError as e:
+        db.session.rollback()
+        flash("Error placing order:" , 'danger')
+        return render_template('orderplace.html')
+
+# =============================================== Save Orders funcations End ============================================================
 
 
 def run_ib_api():
@@ -1162,7 +1036,7 @@ def run_ib_api():
     """Start IB API in a separate thread for live data"""
     print(f"Current Date Time: {current_datetime} | Starting IB API...inside run_ib_api")
     # loadenv()
-    #ib_app.connect(ip, port, client_id)
+    ib_app.connect(ip, port, client_id)
    
     #ib_app.connect('127.0.0.1', 4002, 2)
     #ib_app.connect(ip, port, client_id)
@@ -2441,7 +2315,7 @@ def get_last_user_session():
 
 
 
-@app.route('/get_charts', methods=['POST'])
+@app.route('/get_volume_dis_charts', methods=['POST'])
 def get_charts():
     try:
         data = request.get_json()
@@ -2449,8 +2323,7 @@ def get_charts():
         custom_start = data.get("custom_start")
         custom_end = data.get("custom_end")
         user_name = current_user.username
-
-        # 🟡 UPDATE existing or create one session record per user
+        # Update or create session record
         existing = UserSessionVolumeDistribution.query.filter_by(user=user_name).first()
         if existing:
             existing.session_country = session_selected
@@ -2464,13 +2337,15 @@ def get_charts():
 
         engine = create_db_engine()
         if session_selected == 'custom' and custom_start and custom_end:
-            charts = generate_all_charts_for_session(engine, session_selected, custom_start, custom_end)
+            volume_data = generate_all_charts_for_session(engine, session_selected, custom_start, custom_end)
         elif session_selected in ['asia', 'london', 'us']:
-            charts = generate_all_charts_for_session(engine, session_selected)
-        else:
-            charts = {}
+            volume_data = generate_all_charts_for_session(engine, session_selected)
+        # else:
+        #     volume_data = {}
 
-        return jsonify(charts)
+        # Return JSON instead of rendering template
+        return jsonify(volume_data)
+
     except Exception as e:
         print("Error generating charts:", e)
         return jsonify({}), 500

@@ -45,3 +45,4 @@ wsproto
 zipp
 matplotlib
 redis
+kaleido

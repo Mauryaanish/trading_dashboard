@@ -12,6 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
     <!-- <link href="css/remixicon.min.css" rel="stylesheet"> -->
     <script src="js/echarts.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
@@ -341,13 +342,14 @@
                             <label class="block text-sm font-medium text-gray-700 mb-2">Action</label>
                             <div class="flex rounded-full bg-gray-100 p-1">
                                 <div class="flex-1">
-                                    <input type="radio" id="buy" name="action" class="custom-radio hidden" checked="">
-                                    <label for="buy"
+                                    <input type="radio" id="BUY" name="action" value="BUY" class="custom-radio hidden" checked>
+                                    <label for="BUY"
                                         class="block text-center py-2 px-4 text-sm rounded-full cursor-pointer transition-colors hover:bg-white hover:shadow-sm tif-label">Buy</label>
                                 </div>
+
                                 <div class="flex-1">
-                                    <input type="radio" id="sell" name="action" class="custom-radio hidden">
-                                    <label for="sell"
+                                    <input type="radio" id="SELL" name="action" value="SELL" class="custom-radio hidden">
+                                    <label for="SELL"
                                         class="block text-center py-2 px-4 text-sm rounded-full cursor-pointer transition-colors hover:bg-white hover:shadow-sm tif-label">Sell</label>
                                 </div>
                             </div>
@@ -356,6 +358,7 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Symbol Name</label>
                                 <div class="grid grid-cols-2 gap-2" id="symbol-buttons">
+                                    <input type="hidden" id="selected-symbol">
                                     <button type="button" data-symbol="ZN" class="px-4 py-2 bg-primary text-white text-sm rounded-button hover:bg-blue-600 transition-colors whitespace-nowrap">ZN-(10Y)</button>
                                     <button type="button" data-symbol="ZT" class="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap">ZT-(2Y)</button>
                                     <button type="button" data-symbol="ZB" class="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap">ZB-(30Y)</button>
@@ -365,8 +368,8 @@
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Expiry Month</label>
+                                <input type="hidden" id="selected-expiry">
                                 <div class="grid grid-cols-3 gap-2" id = "expiry-buttons">
-                                   
                                     <button type="button" data-expiry = "12" class="px-4 py-2 bg-primary text-white text-sm rounded-button hover:bg-blue-600 transition-colors whitespace-nowrap">DEC</button>
                                     <button type="button" data-expiry = "03" class="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap">MAR</button>
                                     <button type="button" data-expiry = "06"   class="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap">JUN</button>
@@ -389,26 +392,16 @@
                                     </button>
                                 </div>
                                 <p id="max-qty-msg" class="text-sm mt-1 text-red-500"></p> <!-- for showing messages -->
-                            </div>
-
                            <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Order Type</label>
+                                <input type="hidden" id="selected-order-type">
                                 <div class="grid grid-cols-3 gap-2" id="order-type-buttons">
                                     <button type="button" data-order="LIMIT" class="px-4 py-2 bg-primary text-white text-sm rounded-button hover:bg-blue-600 transition-colors whitespace-nowrap">LIMIT</button>
                                     <button type="button" data-order="MKT" class="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap">MARKET</button>
-                                    <div class="relative">
-                                        <button type="button" id="advanced-order-btn" class="w-full px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button flex items-center justify-between">
-                                            <span>Advanced</span>
-                                            <i class="ri-arrow-down-s-line"></i>
-                                        </button>
-                                        <div id="advanced-order-menu" class="hidden absolute z-10 mt-1 w-full bg-white border border-gray-200 rounded-md shadow-lg">
-                                            <button type="button" data-order="STOP-LIMIT" class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Stop</button>
-                                            <button type="button" data-order="BRACKETORDER" class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">Bracket</button>
-                                            <button type="button" data-order="OCO" class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">OCO</button>
-                                        </div>
-                                    </div>
+                                    <button type="button" data-order="STOP-LIMIT" class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">STOP</button>
+                                    <button type="button" data-order="BRACKETORDER" class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">BRACKET</button>
+                                    <button type="button" data-order="OCO" class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">OCO</button>
                                 </div>
-
                                 <!-- Main Limit Price Input -->
                                 <div id="main-limit-price-container" class="flex items-center mt-2 relative">
                                     <input type="text" id="price-input" class="flex-1 px-3 py-2 border border-gray-300 rounded-l-md text-sm" placeholder="Select price" readonly>
@@ -421,8 +414,6 @@
                                         </button>
                                     </div>
                                 </div>
-
-
                                     <!-- Price Dropdown Table -->
                                     <div id="price-dropdown" class="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-md shadow-lg hidden z-20 max-h-60 overflow-y-auto mt-1">
                                         <table class="w-full text-sm">
@@ -440,7 +431,14 @@
                                 </div>
 
                                 <!-- Container for Advanced Inputs -->
-                                <div id="dynamic-order-inputs" class="flex flex-col mt-2 gap-2"></div>
+                                <!-- Inputs for dynamic orders -->
+                                <div id="dynamic-order-inputs" class="flex flex-col gap-2 mt-2">
+                                    <input type="text" id="take-profit" placeholder="Take Profit" class="hidden border px-2 py-1">
+                                    <input type="text" id="stop-loss" placeholder="Stop Loss" class="hidden border px-2 py-1">
+                                    <input type="text" id="stop-limit-price" placeholder="Stop Limit Price" class="hidden border px-2 py-1">
+                                </div>
+
+
                             </div>
 
                         </div>
@@ -472,9 +470,11 @@
                             </div>
                         </div>
                         
-                        <button type="submit"
-                            class="w-full px-4 py-2 bg-primary text-white rounded-button hover:bg-blue-600 transition-colors text-sm whitespace-nowrap">Place
-                            Order</button>
+                        <!-- Place Order Button -->
+                        <button id="place-order-btn" type="button"
+                            class="w-full px-4 py-2 bg-primary text-white rounded-button hover:bg-blue-600 transition-colors text-sm whitespace-nowrap">
+                            Place Order
+                        </button>
                         <div class="flex space-x-2">
                             <button type="button"
                                 class="flex-1 px-4 py-2 bg-green-600 text-white rounded-button hover:bg-green-700 transition-colors text-sm whitespace-nowrap">Save</button>
@@ -493,153 +493,11 @@
 
                 <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">Live Positions</h2>
-                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        <div class="border border-gray-200 rounded-lg p-4 bg-green-50">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-lg font-medium text-gray-900">ZT</span>
-                                <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Long</span>
-                            </div>
-                            <div class="space-y-2">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Expiry:</span>
-                                    <span class="font-medium">31 DEC 25</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Quantity:</span>
-                                    <span class="font-medium">4</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Avg Price:</span>
-                                    <span class="font-medium">104-12.0</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">P&L:</span>
-                                    <span class="font-medium text-green-600">+2.5%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="border border-gray-200 rounded-lg p-4 bg-red-50">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-lg font-medium text-gray-900">ZN</span>
-                                <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">Short</span>
-                            </div>
-                            <div class="space-y-2">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Expiry:</span>
-                                    <span class="font-medium">31 DEC 25</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Quantity:</span>
-                                    <span class="font-medium">2</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Avg Price:</span>
-                                    <span class="font-medium">113-18.5</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">P&L:</span>
-                                    <span class="font-medium text-red-600">-1.2%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="border border-gray-200 rounded-lg p-4 bg-green-50">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-lg font-medium text-gray-900">ZB</span>
-                                <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Long</span>
-                            </div>
-                            <div class="space-y-2">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Expiry:</span>
-                                    <span class="font-medium">31 DEC 25</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Quantity:</span>
-                                    <span class="font-medium">3</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Avg Price:</span>
-                                    <span class="font-medium">118-06.0</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">P&L:</span>
-                                    <span class="font-medium text-green-600">+1.8%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="border border-gray-200 rounded-lg p-4 bg-red-50">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-lg font-medium text-gray-900">ZF</span>
-                                <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">Short</span>
-                            </div>
-                            <div class="space-y-2">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Expiry:</span>
-                                    <span class="font-medium">31 DEC 25</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Quantity:</span>
-                                    <span class="font-medium">5</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Avg Price:</span>
-                                    <span class="font-medium">109-28.5</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">P&L:</span>
-                                    <span class="font-medium text-red-600">-0.8%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="border border-gray-200 rounded-lg p-4 bg-green-50">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-lg font-medium text-gray-900">ZQ</span>
-                                <span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded-full">Long</span>
-                            </div>
-                            <div class="space-y-2">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Expiry:</span>
-                                    <span class="font-medium">31 DEC 25</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Quantity:</span>
-                                    <span class="font-medium">6</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Avg Price:</span>
-                                    <span class="font-medium">96-24.5</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">P&L:</span>
-                                    <span class="font-medium text-green-600">+3.2%</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="border border-gray-200 rounded-lg p-4 bg-red-50">
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-lg font-medium text-gray-900">ZE</span>
-                                <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">Short</span>
-                            </div>
-                            <div class="space-y-2">
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Expiry:</span>
-                                    <span class="font-medium">31 DEC 25</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Quantity:</span>
-                                    <span class="font-medium">4</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">Avg Price:</span>
-                                    <span class="font-medium">99-16.0</span>
-                                </div>
-                                <div class="flex justify-between text-sm">
-                                    <span class="text-gray-600">P&L:</span>
-                                    <span class="font-medium text-red-600">-1.5%</span>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="live-positions-container">
+                        <!-- Dynamic live positions will be inserted here -->
                     </div>
                 </div>
+
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                 <div class="xl:col-span-4 bg-white rounded-lg shadow-sm border border-gray-200 p-4">
@@ -659,27 +517,52 @@
                                 id="time-filter-custom">Custom</button>
                         </div>
                         <div class="hidden items-center space-x-2" id="time-filter-custom-inputs">
-                            <input type="date" class="px-2 py-1.5 text-sm border border-gray-200 rounded-md">
-                            <input type="time" class="px-2 py-1.5 text-sm border border-gray-200 rounded-md">
+                            <!-- Start Date & Time -->
+                            <div class="flex space-x-1">
+                                <label class="text-sm text-gray-700">Start:</label>
+                                <input type="date" id="custom-start-date"
+                                    class="px-2 py-1.5 text-sm border border-gray-300 rounded-md bg-white text-black">
+                                <input type="time" id="custom-start-time"
+                                    class="px-2 py-1.5 text-sm border border-gray-300 rounded-md bg-white text-black">
+                            </div>
+
+                            <!-- End Date & Time -->
+                            <div class="flex space-x-1">
+                                <label class="text-sm text-gray-700">End:</label>
+                                <input type="date" id="custom-end-date"
+                                    class="px-2 py-1.5 text-sm border border-gray-300 rounded-md bg-white text-black">
+                                <input type="time" id="custom-end-time"
+                                    class="px-2 py-1.5 text-sm border border-gray-300 rounded-md bg-white text-black">
+                            </div>
+
+                            <!-- Apply Button -->
+                            <button id="apply-custom-session"
+                                class="px-4 py-1.5 bg-primary text-white text-sm rounded-md hover:bg-primary-dark">Apply</button>
                         </div>
+
+
                     </div>
                 </div>
                 <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">ZN Volume Analysis</h3>
                     <div id="zn-chart" class="w-full h-64"></div>
                 </div>
+
                 <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">ZB Volume Analysis</h3>
                     <div id="zb-chart" class="w-full h-64"></div>
                 </div>
+
                 <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">ZF Volume Analysis</h3>
                     <div id="zf-chart" class="w-full h-64"></div>
                 </div>
+
                 <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h3 class="text-lg font-semibold text-gray-900 mb-4">ZT Volume Analysis</h3>
                     <div id="zt-chart" class="w-full h-64"></div>
                 </div>
+
             </div>
         </div>
     </main>
@@ -900,8 +783,8 @@
 
 <script src="js/share.js"></script>
 
-<!--===================================================================== -->
-<!-- Market data and set alert form script code -->
+
+<!--======================================== Market data and set alert form script code start ===========================================================-->
 <script>
     function fetchMarketData() {
         fetch('/market_data')
@@ -1000,8 +883,10 @@
     }
 
 </script>
+<!--======================================== Market data and set alert form script code end ===========================================================-->
 
-<!-- Fetch Qty to allowed -->
+
+<!-- ========================================Fetch Qty to allowed start ==================================================================-->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     function fetchMaxQuantities() {
@@ -1095,37 +980,31 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
 </script>
+<!-- ========================================Fetch Qty to allowed end ==================================================================-->
 
-<!-- Order Type Input box  -->
+<!-- ================================= Trade panel Order Type and enter price Input box start ================================================= -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
     const orderButtons = document.querySelectorAll('#order-type-buttons > button[data-order]');
-    const advancedBtn = document.getElementById('advanced-order-btn');
-    const advancedMenu = document.getElementById('advanced-order-menu');
-    const menuButtons = advancedMenu.querySelectorAll('button[data-order]');
     const dynamicInputsContainer = document.getElementById('dynamic-order-inputs');
     const mainLimitPriceContainer = document.getElementById('main-limit-price-container');
+    const hiddenOrderType = document.getElementById('selected-order-type');
 
-    // Toggle advanced menu
-    advancedBtn.addEventListener('click', function() {
-        advancedMenu.classList.toggle('hidden');
-    });
-
-    // Clear dynamic inputs
+    // Function to clear dynamic inputs
     function clearDynamicInputs() {
         dynamicInputsContainer.innerHTML = '';
-        mainLimitPriceContainer.style.display = 'flex';
     }
 
-    // Create input box
-    function createInputBox(labelText, placeholder) {
+    // Function to create an input box
+    function createInputBox(labelText, placeholder, type='text') {
         const div = document.createElement('div');
         div.className = 'flex flex-col mb-2';
         const label = document.createElement('label');
         label.className = 'block text-sm font-medium text-gray-700 mb-1';
         label.textContent = labelText;
         const input = document.createElement('input');
-        input.type = 'number';
+        input.type = type;
+        input.name = labelText.toLowerCase().replace(/\s/g, '_');
         input.className = 'border px-2 py-1 w-full';
         input.placeholder = placeholder;
         div.appendChild(label);
@@ -1133,87 +1012,43 @@ document.addEventListener("DOMContentLoaded", function () {
         return div;
     }
 
-    // Handle main order type buttons (LIMIT, MARKET)
+    // Handle all order type buttons
     orderButtons.forEach(button => {
         button.addEventListener('click', function() {
-            // Reset dynamic inputs
-            clearDynamicInputs();
+            const orderType = button.dataset.order;
+            hiddenOrderType.value = orderType;
 
-            // Highlight active button
+            // Highlight selected button
             orderButtons.forEach(btn => btn.classList.remove('bg-primary', 'text-white'));
             orderButtons.forEach(btn => btn.classList.add('bg-gray-100', 'text-gray-700'));
             button.classList.add('bg-primary', 'text-white');
-            button.classList.remove('bg-gray-100', 'text-gray-700');
 
-            const orderType = button.getAttribute('data-order');
-
-            if(orderType === 'LIMIT') {
-                mainLimitPriceContainer.style.display = 'flex';
-            } else if(orderType === 'MARKET') {
-                mainLimitPriceContainer.style.display = 'flex';
-            }
-        });
-    });
-
-    // Handle advanced menu selection
-    menuButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const orderType = button.getAttribute('data-order');
+            // Reset inputs
             clearDynamicInputs();
+            mainLimitPriceContainer.style.display = 'flex';
 
-            // Highlight Advanced button
-            orderButtons.forEach(btn => btn.classList.remove('bg-primary', 'text-white'));
-            orderButtons.forEach(btn => btn.classList.add('bg-gray-100', 'text-gray-700'));
-            advancedBtn.classList.add('bg-primary', 'text-white');
-            advancedBtn.classList.remove('bg-gray-100', 'text-gray-700');
-
+            // Show/hide inputs based on order type
             if(orderType === 'STOP-LIMIT') {
-                dynamicInputsContainer.appendChild(createInputBox('Enter Stop Limit Price', 'Stop Limit Price'));
+                dynamicInputsContainer.appendChild(createInputBox('Stop Limit Price', 'Enter Stop Limit Price', 'number'));
             } 
             else if(orderType === 'BRACKETORDER') {
-                // dynamicInputsContainer.appendChild(createInputBox('Enter Limit Price', 'Limit Price'));
-                dynamicInputsContainer.appendChild(createInputBox('Take Profit', 'Take Profit'));
-                dynamicInputsContainer.appendChild(createInputBox('Stop Loss', 'Stop Loss'));
+                dynamicInputsContainer.appendChild(createInputBox('Take Profit', 'Take Profit', 'number'));
+                dynamicInputsContainer.appendChild(createInputBox('Stop Loss', 'Stop Loss', 'number'));
             } 
             else if(orderType === 'OCO') {
-                dynamicInputsContainer.appendChild(createInputBox('Take Profit', 'Take Profit'));
-                dynamicInputsContainer.appendChild(createInputBox('Stop Loss', 'Stop Loss'));
-                mainLimitPriceContainer.style.display = 'none';
+                dynamicInputsContainer.appendChild(createInputBox('Take Profit', 'Take Profit', 'number'));
+                dynamicInputsContainer.appendChild(createInputBox('Stop Loss', 'Stop Loss', 'number'));
+                mainLimitPriceContainer.style.display = 'none'; // hide main price box
             }
-
-            advancedMenu.classList.add('hidden'); // Hide menu after selection
+            // LIMIT and MARKET show the main price box only
         });
     });
-
-    // Hide menu when clicking outside
-    document.addEventListener('click', function(event) {
-        if(!advancedBtn.contains(event.target) && !advancedMenu.contains(event.target)) {
-            advancedMenu.classList.add('hidden');
-        }
-    });
-});
-</script>
-<!-- Advance Order type dropwown -->
-<script>
-document.addEventListener("DOMContentLoaded", function() {
-    const advancedBtn = document.getElementById("advanced-order-btn");
-    const advancedMenu = document.getElementById("advanced-order-menu");
-
-    // Toggle menu visibility
-    advancedBtn.addEventListener("click", function(e) {
-        advancedMenu.classList.toggle("hidden");
-    });
-
-    // Close menu if clicking outside
-    document.addEventListener("click", function(e) {
-        if (!advancedBtn.contains(e.target) && !advancedMenu.contains(e.target)) {
-            advancedMenu.classList.add("hidden");
-        }
-    });
 });
 </script>
 
-<!-- Fetch Market Depth -->
+
+
+<!-- ========================================== Fetch Market Depth start =============================================================-->
 <script>
 function updateMarketDepth(symbol = currentSymbol) {
     fetch('/get_market_depth')
@@ -1291,7 +1126,7 @@ setInterval(() => updateMarketDepth(currentSymbol), 5000);
 // Initial load
 updateMarketDepth(currentSymbol);
 </script>
-
+<!-- ========================================== Fetch Market Depth end =============================================================-->
 
 <!--  close price dropdown ladder  -->
 <script>
@@ -1417,7 +1252,12 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<!-- Save Order details  -->
+<!-- ================================= Trade panel Order Type and enter price Input box end  ================================================= -->
+
+
+
+<!-- ======================================== save order funcations start ================================================================= -->
+<!-- Save Order details send to backend  -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -1529,7 +1369,7 @@ fetchSavedOrders();
 setInterval(fetchSavedOrders, 10000);
 </script>
 
-
+<!-- Save Order Delete -->
 <script>
 // Delegate click event to dynamically added Delete buttons
 document.getElementById('saved-orders-container').addEventListener('click', function(e) {
@@ -1556,6 +1396,385 @@ document.getElementById('saved-orders-container').addEventListener('click', func
     }
 });
 </script>
+
+<!-- Save order place  -->
+<script>
+// Delegate click event to dynamically added Place buttons
+document.getElementById('saved-orders-container').addEventListener('click', function(e) {
+    if(e.target.closest('button') && e.target.closest('button').textContent.includes('Place')) {
+        const card = e.target.closest('.border');
+        const orderId = card.dataset.id;  // we need to set data-id when generating cards
+
+        if(!orderId) return;
+
+        fetch('/save_order_place', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({id: orderId})
+        })
+        .then(res => {
+            if(res.ok) {
+                fetchSavedOrders(); // refresh the list
+            } else {
+                alert('Error Place order');
+            }
+        });
+    }
+});
+</script>
+
+<!-- ======================================== save order funcations end ================================================================= -->
+
+
+<!-- ========================================== Live Position fetch  start ==========================================================================-->
+<script>
+function formatExpiry(expiry) {
+    // Convert "20251231" -> "31 DEC 25"
+    if (!expiry) return "";
+    const year = expiry.slice(2, 4);
+    const month = expiry.slice(4, 6);
+    const day = expiry.slice(6, 8);
+
+    const months = {
+        "01": "JAN", "02": "FEB", "03": "MAR", "04": "APR",
+        "05": "MAY", "06": "JUN", "07": "JUL", "08": "AUG",
+        "09": "SEP", "10": "OCT", "11": "NOV", "12": "DEC"
+    };
+
+    return `${day} ${months[month]} ${year}`;
+}
+
+function fetchLivePositions() {
+    fetch('/live_positions')
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById("live-positions-container");
+            container.innerHTML = ""; // Clear old cards
+
+            data.forEach(pos => {
+                const card = document.createElement("div");
+                card.className = `border border-gray-200 rounded-lg p-4 ${pos.Position === 'Long' ? 'bg-green-50' : 'bg-red-50'}`;
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-lg font-medium text-gray-900">${pos.Symbol}</span>
+                        <span class="px-2 py-1 ${pos.Position === 'Long' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} text-xs rounded-full">${pos.Position}</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Expiry:</span>
+                            <span class="font-medium">${formatExpiry(pos.Expiry)}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Quantity:</span>
+                            <span class="font-medium">${pos.Qty}</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Avg Price:</span>
+                            <span class="font-medium">${pos.Avg_Cost}</span>
+                        </div>
+                        <!-- P&L section commented because backend does not send it -->
+                        <!--
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">P&L:</span>
+                            <span class="font-medium text-green-600">+2.5%</span>
+                        </div>
+                        -->
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        });
+}
+
+// Fetch every 10 seconds
+setInterval(fetchLivePositions, 10000);
+fetchLivePositions();
+</script>
+<!-- ========================================== Live Position fetch end  ==========================================================================-->
+
+
+<!-- ==================================== Volume Distribution charts  start ========================================================================= -->
+<script>
+async function fetchVolumeCharts(session, customStart = null, customEnd = null) {
+    try {
+        const response = await fetch('/get_volume_dis_charts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                session: session,
+                custom_start: customStart,
+                custom_end: customEnd
+            })
+        });
+
+        const volume_data = await response.json();
+
+        const symbols = ['zn', 'zb', 'zf', 'zt'];
+        const colors = [
+            'rgba(87, 181, 231, 1)',
+            'rgba(141, 211, 199, 1)',
+            'rgba(251, 191, 114, 1)',
+            'rgba(252, 141, 98, 1)'
+        ];
+
+        symbols.forEach((symbol, index) => {
+            const chartDom = document.getElementById(`${symbol}-chart`);
+            if (!chartDom) return;
+
+            // Clear previous chart
+            if (chartDom.echartsInstance) {
+                chartDom.echartsInstance.dispose();
+            }
+            chartDom.innerHTML = '';
+
+            const data = volume_data[symbol];
+
+            if (!data || data.length === 0) {
+                chartDom.innerHTML = `
+                    <div class="text-center text-gray-500 mt-12 font-medium">
+                        ${session.charAt(0).toUpperCase() + session.slice(1)} session data is not available
+                    </div>`;
+                return; // skip rendering chart
+            }
+
+            // Render chart
+            const myChart = echarts.init(chartDom);
+            chartDom.echartsInstance = myChart; // store instance to dispose later
+
+            const option = {
+                animation: false,
+                grid: { top: 10, bottom: 20, left: 30, right: 10 },
+                xAxis: {
+                    type: 'category',
+                    data: data.map(item => item.name),
+                    axisLine: { lineStyle: { color: '#d1d5db' } },
+                    axisLabel: { color: '#6b7280', fontSize: 9 }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#d1d5db' } },
+                    axisLabel: { color: '#6b7280', fontSize: 9 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    borderColor: '#d1d5db',
+                    textStyle: { color: '#1f2937' }
+                },
+                series: [{
+                    type: 'bar',
+                    data: data.map(item => item.value),
+                    itemStyle: {
+                        color: colors[index],
+                        borderRadius: [4, 4, 0, 0]
+                    }
+                }]
+            };
+
+            myChart.setOption(option);
+            // Resize chart when window resizes
+            window.addEventListener('resize', () => myChart.resize());
+        });
+
+    } catch (err) {
+        console.error("Error fetching volume charts:", err);
+    }
+}
+
+// Fetch initial session charts on page load
+document.addEventListener('DOMContentLoaded', () => {
+    fetchVolumeCharts('asia');
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const timeFilterButtons = document.querySelectorAll('[id^="time-filter-"]');
+    const customInputs = document.getElementById('time-filter-custom-inputs');
+    const applyCustomBtn = document.getElementById('apply-custom-session');
+
+    // Function to handle button styling
+    function setActiveButton(activeButton) {
+        timeFilterButtons.forEach(btn => {
+            btn.classList.remove('bg-primary', 'text-white');
+            btn.classList.add('text-gray-600');
+        });
+        activeButton.classList.remove('text-gray-600');
+        activeButton.classList.add('bg-primary', 'text-white');
+    }
+
+    // Handle session button clicks
+    timeFilterButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            setActiveButton(button);
+
+            if (button.id === 'time-filter-custom') {
+                customInputs.classList.remove('hidden');
+                customInputs.classList.add('flex');
+            } else {
+                customInputs.classList.remove('flex');
+                customInputs.classList.add('hidden');
+
+                // Call fetchVolumeCharts for selected session
+                const session = button.id.replace('time-filter-', '');
+                fetchVolumeCharts(session);
+            }
+        });
+    });
+
+    // Handle custom session apply
+    applyCustomBtn.addEventListener('click', () => {
+        const startDate = document.getElementById('custom-start-date').value;
+        const startTime = document.getElementById('custom-start-time').value;
+        const endDate = document.getElementById('custom-end-date').value;
+        const endTime = document.getElementById('custom-end-time').value;
+
+        if (!startDate || !startTime || !endDate || !endTime) {
+            alert('Please enter start and end date/time for custom session.');
+            return;
+        }
+
+        const customStart = `${startDate}T${startTime}`;
+        const customEnd = `${endDate}T${endTime}`;
+        fetchVolumeCharts('custom', customStart, customEnd);
+    });
+
+    // Load default session on page load
+    fetchVolumeCharts('asia');
+});
+</script>
+<!-- ==================================== Volume Distribution charts  end ========================================================================= -->
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // Toggle buttons and show/hide dynamic inputs
+    function setupToggleButtons(containerId, hiddenInputId, dataAttr) {
+        const container = document.getElementById(containerId);
+        const hiddenInput = hiddenInputId ? document.getElementById(hiddenInputId) : null;
+        if (!container) return;
+
+        const buttons = container.querySelectorAll("button");
+        if (!buttons.length) return;
+
+        // Set default active button
+        let activeBtn = container.querySelector(".bg-primary") || buttons[0];
+        activeBtn.classList.add("bg-primary","text-white");
+        activeBtn.classList.remove("bg-gray-100","text-gray-700");
+        if(hiddenInput) hiddenInput.value = activeBtn.dataset[dataAttr];
+
+        buttons.forEach(btn => {
+            btn.addEventListener("click", () => {
+                // Reset all buttons
+                buttons.forEach(b => {
+                    b.classList.remove("bg-primary","text-white");
+                    b.classList.add("bg-gray-100","text-gray-700");
+                });
+                // Activate clicked button
+                btn.classList.add("bg-primary","text-white");
+                btn.classList.remove("bg-gray-100","text-gray-700");
+                if(hiddenInput) hiddenInput.value = btn.dataset[dataAttr];
+
+                // Show/hide dynamic inputs only for order type buttons
+                if(containerId === "order-type-buttons") {
+                    const tp = document.getElementById("take-profit");
+                    const sl = document.getElementById("stop-loss");
+                    const slp = document.getElementById("stop-limit-price");
+                    const mainPrice = document.getElementById("main-limit-price-container");
+
+                    // Hide all inputs by default
+                    tp.classList.add("hidden");
+                    sl.classList.add("hidden");
+                    slp.classList.add("hidden");
+                    mainPrice.classList.remove("hidden");
+
+                    const orderType = btn.dataset[dataAttr];
+                    if(orderType === "BRACKETORDER" || orderType === "OCO") {
+                        tp.classList.remove("hidden");
+                        sl.classList.remove("hidden");
+                        if(orderType === "OCO") {
+                            mainPrice.classList.add("hidden"); // hide main price for OCO
+                        }
+                    } else if(orderType === "STOP-LIMIT") {
+                        slp.classList.remove("hidden");
+                    }
+                }
+            });
+        });
+    }
+
+    // Initialize buttons
+    setupToggleButtons("symbol-buttons", "selected-symbol", "symbol");
+    setupToggleButtons("expiry-buttons", "selected-expiry", "expiry");
+    setupToggleButtons("order-type-buttons", "selected-order-type", "order");
+
+    // Place Order
+    document.getElementById('place-order-btn').addEventListener('click', async () => {
+        const action = document.querySelector('input[name="action"]:checked')?.value || '';
+        const symbol = document.getElementById('selected-symbol')?.value || '';
+        const expiry = document.getElementById('selected-expiry')?.value || '';
+        const order_type = document.getElementById('selected-order-type')?.value || '';
+        const price = document.getElementById('price-input')?.value || '';
+        const qty = document.getElementById('qty')?.value || 1;
+        const tif = document.querySelector('input[name="tif"]:checked')?.id || 'GTC';
+
+        let gtd_datetime = null;
+        if(tif === 'gtd'){
+            const date = document.getElementById('gtd-date')?.value;
+            const time = document.getElementById('gtd-time')?.value;
+            if(date && time) gtd_datetime = `${date} ${time}`;
+        }
+
+        // Correctly fetch dynamic inputs only if visible
+        const take_profit = document.getElementById("take-profit")?.value || null;
+        const stop_loss = document.getElementById("stop-loss")?.value || null;
+        const stop_limit_price = document.getElementById("stop-limit-price")?.value || null;
+
+        const payload = {
+            action,
+            symbol,
+            expiry,
+            order_type,
+            price,
+            qty,
+            time_in_force: tif,
+            gtd_datetime,
+            take_profit: take_profit !== "" ? take_profit : null,
+            stop_loss: stop_loss !== "" ? stop_loss : null,
+            stop_limit_price: stop_limit_price !== "" ? stop_limit_price : null
+        };
+
+        console.log("Order Payload:", payload);
+
+        try {
+            const response = await fetch('/orderplace_new', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            alert(result.message || "Order placed successfully!");
+        } catch(err){
+            console.error("Failed to place order:", err);
+            alert("Failed to place order");
+        }
+    });
+
+});
+</script>
+
+
+
+
+
+
+
+
 
 </body>
 
