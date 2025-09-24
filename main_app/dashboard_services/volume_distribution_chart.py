@@ -11,7 +11,11 @@ import os
 from dotenv import load_dotenv
 from datetime import datetime, timedelta
 import pytz
-
+# Assign a colormap per symbol
+import matplotlib.cm as cm
+import matplotlib.colors as mcolors
+import plotly.graph_objects as go
+from dashboard_services.instruement_price_converter import *
 load_dotenv()
 
 # ------------------ DB ENGINE ------------------
@@ -46,42 +50,7 @@ def bond_price_formatter(x, _):
     small = ((x - big) * 32)
     return f"{big}-{small}"
 
-# ------------------ PLOT VOLUME HISTOGRAM ------------------
-def plot_volume_histogram_base64(df: pd.DataFrame, symbol: str, session_name: str) -> str:
-    grouped = df.groupby('close_price', as_index=False)['volume'].sum()
-    grouped.sort_values(by='close_price', inplace=True)
 
-    fig, ax = plt.subplots(figsize=(10, 5))
-
-    # Dynamically calculate bar width
-    close_prices = grouped['close_price'].astype(float).values
-    if len(close_prices) > 1:
-        diffs = pd.Series(close_prices).diff().dropna()
-        bar_width = diffs.min() * 0.8  # 80% of minimum spacing to leave gap
-    else:
-        bar_width = 0.015  # fallback for single data point
-
-    # Plot bars with dynamic width
-    ax.bar(close_prices, grouped['volume'], width=bar_width, color='skyblue', edgecolor='black')
-
-    # Labels & titles
-    ax.set_xlabel('Close Price')
-    ax.set_ylabel('Total Volume')
-    ax.set_title(f'{symbol.upper()} - Volume by Close Price ({session_name.upper()} Session)', pad=20)
-
-    # X ticks with bond-style labels
-    ax.set_xticks(close_prices)
-    ax.set_xticklabels([bond_price_formatter(x, None) for x in close_prices], rotation=45)
-    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(bond_price_formatter))
-
-    # Tight layout and export to base64
-    plt.tight_layout(rect=[0, 0, 1, 0.95])
-    buf = io.BytesIO()
-    plt.savefig(buf, format='png')
-    buf.seek(0)
-    image_base64 = base64.b64encode(buf.getvalue()).decode('utf-8')
-    plt.close(fig)
-    return image_base64
 
 
 def get_session_utc_datetime(session_name , custom_start , custom_end):
@@ -126,26 +95,41 @@ def get_session_utc_datetime(session_name , custom_start , custom_end):
         end_utc = end_ist.astimezone(UTC)
         return start_utc, end_utc
 
-# ------------------ GENERATE CHARTS ------------------
+
+
+def convert_df_to_volume_data(df):
+    """
+    Converts a DataFrame with 'close_price' and 'volume' columns
+    into the format required by ECharts.
+    """
+    # Group by close price and sum the volume
+    grouped = df.groupby('close_price', as_index=False)['volume'].sum()
+    
+    # Sort by close price
+    grouped = grouped.sort_values('close_price')
+    
+    # Convert to list of dicts
+    volume_list = [{'name': f"{decimal_to_handle(float(row['close_price']))}", 'value': int(row['volume'])} 
+                   for _, row in grouped.iterrows()]
+    return volume_list
+
 def generate_all_charts_for_session(engine, session_name: str, custom_start=None, custom_end=None) -> dict:
     symbols = ['zb', 'zn', 'zf', 'zt']
-    charts_base64 = {}
-    for symbol in symbols:
-        if session_name == 'custom':
-            if not custom_start or not custom_end:
-                continue
-            start_utc, end_utc = get_session_utc_datetime(session_name =session_name , custom_start = custom_start ,custom_end =  custom_end)
-            df = fetch_intraday_data(engine, symbol, start_utc, end_utc)
-           
+    volume_data = {}
 
-        else:
-            start_utc, end_utc = get_session_utc_datetime(session_name =session_name , custom_start = custom_start ,custom_end =  custom_end)
-            df = fetch_intraday_data(engine, symbol, start_utc, end_utc)
+    for symbol in symbols:
+        start_utc, end_utc = get_session_utc_datetime(
+            session_name=session_name,
+            custom_start=custom_start,
+            custom_end=custom_end
+        )
+        df = fetch_intraday_data(engine, symbol, start_utc, end_utc)
+        
         if df.empty:
             print(f"No data found for {symbol.upper()} in {session_name} session.")
-            continue
-
-        img_base64 = plot_volume_histogram_base64(df, symbol, session_name)
-        charts_base64[symbol] = img_base64
-
-    return charts_base64
+            return volume_data
+        
+        # Convert df to chart-ready format
+        volume_data[symbol] = convert_df_to_volume_data(df)
+    
+    return volume_data
