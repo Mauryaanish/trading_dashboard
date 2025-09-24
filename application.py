@@ -846,7 +846,7 @@ def get_ohlc_data(symbol, timeframe):
 
 @app.route("/ohlc_data")
 def data():
-    symbol = request.args.get("symbol", "zb")
+    symbol = request.args.get("symbol", "zn")
     timeframe = request.args.get("timeframe", "5min")
 
     # Get finalized historical candles
