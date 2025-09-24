@@ -17,6 +17,7 @@
     <script src="js/echarts.min.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
     <style>
         :where([class^="ri-"])::before {
             content: "\f3c2";
@@ -202,6 +203,21 @@
             font-weight: 600;
         }
 
+        #ohlcBar {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            margin-bottom: 5px;
+            padding: 6px 12px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            display: inline-block;
+            min-width: 220px;
+        }
+        .bullish { background-color: #d4f8d4; color: green; font-weight: bold; }
+        .bearish { background-color: #f8d4d4; color: red; font-weight: bold; }
+        select { padding: 4px 8px; margin-right: 10px; border-radius: 4px; border: 1px solid #ccc; }
+
     </style>
 </head>
 
@@ -336,9 +352,28 @@
            
 
                 <div class="xl:col-span-3">
-                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full">
-                        <h2 class="text-lg font-semibold text-gray-900 mb-4">Price Chart</h2>
-                        <iframe src="/candlestick/" style="width:100%; height:700px; border:none;"></iframe>
+                    <!-- <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 h-full"> -->
+                        <h2>Price Chart</h2>
+                        <label>Symbol:</label>
+                        <select id="symbolSelect">
+                        <option value="zn" selected>ZN</option>
+                        <option value="zb">ZB</option>
+                        <option value="zt">ZT</option>
+                        <option value="zf">ZF</option>
+                        </select>
+
+                        <label>Timeframe:</label>
+                        <select id="timeframeSelect">
+                        <option value="5min">5 Min</option>
+                        <option value="15min">15 Min</option>
+                        <option value="30min">30 Min</option>
+                        <option value="1day">1 Day</option>
+                        <option value="60min" selected>60 Min</option>
+                        </select>
+
+                        <div id="ohlcBar">O: -  H: -  L: -  C: -</div>
+                        <div id="chart" style="width:100%; height:800px; margin-top:10px"></div>
+
                     </div>
                 </div>
 
@@ -1841,7 +1876,146 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
+<script>
+let chart, candleSeries;
+// let currentSymbol = 'zn';
+let currentTimeframe = '60min';
+let lastClosedCandle = null;
+let currentCandle = null;
+let liveInterval = null;
+let historyInterval = null;
 
+const pollingInterval = 1000; // live candle update
+const historyIntervalMs = 5000; // historical candle polling
+const tickSizes = { zb: 1/32, zn: 0.5/32, zf: 0.25/32, zt: 0.125/32 };
+
+// Price formatting helpers
+function snapPrice(price) {
+    return Math.round(price / tickSizes[currentSymbol]) * tickSizes[currentSymbol];
+}
+function formatPrice(price) {
+    const tickSize = tickSizes[currentSymbol];
+    const handle = Math.floor(price);
+    const remainder = price - handle;
+    const ticks = Math.round(remainder / tickSize);
+
+    if (currentSymbol === 'zb') return `${handle}'${ticks}`;
+    if (currentSymbol === 'zn') { const base=Math.floor(ticks/2); const half=ticks%2?"'5":""; return `${handle}'${base}${half}`; }
+    if (currentSymbol === 'zf') { const base=Math.floor(ticks/4); const frac=(ticks%4)*25; return `${handle}'${base}${frac?'.'+frac:''}`; }
+    if (currentSymbol === 'zt') { const base=Math.floor(ticks/8); const frac=(ticks%8)*125; return `${handle}'${base}${frac?'.'+frac:''}`; }
+    return price.toFixed(2);
+}
+
+// Update OHLC bar
+function setOhlcBar(candle) {
+    if (!candle) return;
+    const ohlcBar = document.getElementById("ohlcBar");
+    const isBullish = candle.close >= candle.open;
+    ohlcBar.className = isBullish ? "bullish" : "bearish";
+    ohlcBar.innerHTML = `O: ${formatPrice(candle.open)}  H: ${formatPrice(candle.high)}  L: ${formatPrice(candle.low)}  C: ${formatPrice(candle.close)}`;
+}
+
+// Align candle start time
+function getCandleStartTime(date, timeframe) {
+    const d = new Date(date);
+    switch(timeframe){
+        case '5min': d.setMinutes(Math.floor(d.getMinutes()/5)*5,0,0); break;
+        case '15min': d.setMinutes(Math.floor(d.getMinutes()/15)*15,0,0); break;
+        case '30min': d.setMinutes(Math.floor(d.getMinutes()/30)*30,0,0); break;
+        case '60min': d.setMinutes(0,0,0); break;
+        case '1day': d.setHours(0,0,0); break;
+        default: d.setMinutes(Math.floor(d.getMinutes()/5)*5,0,0);
+    }
+    return Math.floor(d.getTime()/1000);
+}
+
+// Fetch historical data from backend
+async function fetchHistoricalData() {
+    const response = await fetch(`/ohlc_data?symbol=${currentSymbol}&timeframe=${currentTimeframe}`);
+    const data = await response.json();
+    return data.map(d => ({
+        time: d.time,
+        open: snapPrice(d.open),
+        high: snapPrice(d.high),
+        low: snapPrice(d.low),
+        close: snapPrice(d.close)
+    }));
+}
+
+// Update historical candles
+async function updateHistoricalData() {
+    const ohlcData = await fetchHistoricalData();
+    if (!ohlcData.length || !candleSeries) return;
+
+    for (const candle of ohlcData) {
+        if (!lastClosedCandle || candle.time > lastClosedCandle.time) {
+            candleSeries.update(candle);
+            lastClosedCandle = candle;
+            const nowUnix = getCandleStartTime(new Date(), currentTimeframe);
+            if (!currentCandle || currentCandle.time < nowUnix) currentCandle = { ...lastClosedCandle };
+            setOhlcBar(lastClosedCandle);
+        }
+    }
+}
+
+// Load chart
+async function loadChart(symbol = 'zn', timeframe = '60min') {
+    currentSymbol = symbol;
+    currentTimeframe = timeframe;
+
+    if (liveInterval) clearInterval(liveInterval);
+    if (historyInterval) clearInterval(historyInterval);
+
+    // Create chart if not exists
+    if (!chart) {
+        chart = LightweightCharts.createChart(document.getElementById('chart'), {
+            width: document.getElementById('chart').clientWidth,
+            height: 700,
+            layout: { background: { color: '#fff' }, textColor: '#000' },
+            grid: { vertLines: { color: '#e1e1e1' }, horzLines: { color: '#e1e1e1' } },
+            timeScale: { timeVisible: true, secondsVisible: false },
+            rightPriceScale: { borderVisible: true, priceFormatter: formatPrice }
+        });
+
+        candleSeries = chart.addCandlestickSeries({ priceFormat: { type:'custom', formatter: formatPrice } });
+
+        chart.subscribeCrosshairMove(param => {
+            if (!param || !param.time) {
+                setOhlcBar(currentCandle);
+                return;
+            }
+            const hoveredCandle = param.seriesData.get(candleSeries);
+            setOhlcBar(hoveredCandle || currentCandle);
+        });
+    }
+
+    const initialData = await fetchHistoricalData();
+    if (!initialData.length) return;
+
+    candleSeries.setData(initialData);
+    lastClosedCandle = initialData[initialData.length-1];
+    currentCandle = { ...lastClosedCandle };
+    setOhlcBar(lastClosedCandle);
+
+    // Start historical update polling
+    historyInterval = setInterval(updateHistoricalData, historyIntervalMs);
+}
+
+// Dropdown listeners
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('symbolSelect').addEventListener('change', async () => {
+        await loadChart(document.getElementById('symbolSelect').value,
+                        document.getElementById('timeframeSelect').value);
+    });
+    document.getElementById('timeframeSelect').addEventListener('change', async () => {
+        await loadChart(document.getElementById('symbolSelect').value,
+                        document.getElementById('timeframeSelect').value);
+    });
+
+    // Initialize chart
+    loadChart();
+});
+</script>
 
 
 </body>
