@@ -35,3 +35,5 @@ myvenv/
 raw_data_continuous_utc/historical_data_zf.csv
 raw_data_continuous_utc/historical_data_zn.csv
 /pdf_data
+/logs
+smaple data_5min
