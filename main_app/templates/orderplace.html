@@ -202,22 +202,32 @@
             font-weight: 600;
         }
 
-
-
     </style>
 </head>
 
 <body class="bg-gray-50 min-h-screen">
     <header class="fixed top-0 left-0 right-0 bg-white shadow-sm border-b border-gray-200 z-50">
+       <!-- Processing Overlay -->
+        <div id="order-processing-overlay" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 hidden">
+            <div class="flex flex-col items-center gap-3">
+                <div class="w-16 h-16 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+                <p class="text-white font-semibold text-lg">Processing your order...</p>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="fixed inset-0 flex items-center justify-center z-50 pointer-events-none flex-col gap-3"></div>
+
+
         <div class="px-4 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 <div class="flex items-center space-x-8">
                     <div class="font-['Pacifico'] text-xl text-primary">logo</div>
                     <nav class="hidden lg:flex items-center space-x-6">
-                        <a href="#" class="text-gray-900 hover:text-primary transition-colors">Home</a>
-                        <a href="#" class="text-gray-900 hover:text-primary transition-colors">Trade Panel</a>
-                        <a href="#" class="text-gray-900 hover:text-primary transition-colors">Activity</a>
-                        <a href="#" class="text-gray-900 hover:text-primary transition-colors">Controller</a>
+                        <a href="/main" class="text-gray-900 hover:text-primary transition-colors">Home</a>
+                        <a href="/orderplace" class="text-gray-900 hover:text-primary transition-colors">Trade Panel</a>
+                        <a href="/activity" class="text-gray-900 hover:text-primary transition-colors">Activity</a>
+                        <a href="/controller" class="text-gray-900 hover:text-primary transition-colors">Controller</a>
                         <a href="#" class="text-gray-900 hover:text-primary transition-colors">MarketData</a>
                     </nav>
                 </div>
@@ -239,10 +249,10 @@
         </div>
         <div class="mobile-menu fixed top-16 left-0 w-64 h-full bg-white shadow-lg z-40" id="mobile-menu">
             <nav class="p-4 space-y-4">
-                <a href="#" class="block text-gray-900 hover:text-primary transition-colors">Home</a>
-                <a href="#" class="block text-gray-900 hover:text-primary transition-colors">Trade Panel</a>
-                <a href="#" class="block text-gray-900 hover:text-primary transition-colors">Activity</a>
-                <a href="#" class="block text-gray-900 hover:text-primary transition-colors">Controller</a>
+                <a href="/main" class="block text-gray-900 hover:text-primary transition-colors">Home</a>
+                <a href="/orderplace" class="block text-gray-900 hover:text-primary transition-colors">Trade Panel</a>
+                <a href="/activity" class="block text-gray-900 hover:text-primary transition-colors">Activity</a>
+                <a href="/controller" class="block text-gray-900 hover:text-primary transition-colors">Controller</a>
                 <a href="#" class="block text-gray-900 hover:text-primary transition-colors">MarketData</a>
             </nav>
         </div>
@@ -379,7 +389,7 @@
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Quantity</label>
-                                <div class="flex items-center">
+                                <div class="flex items-center w-90">
                                     <button type="button"
                                         class="px-3 py-2 bg-gray-100 text-gray-700 rounded-l-button hover:bg-gray-200 transition-colors">
                                         <i class="ri-subtract-line"></i>
@@ -395,14 +405,17 @@
                            <div>
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Order Type</label>
                                 <input type="hidden" id="selected-order-type">
-                                <div class="grid grid-cols-3 gap-2" id="order-type-buttons">
-                                    <button type="button" data-order="LIMIT" class="px-4 py-2 bg-primary text-white text-sm rounded-button hover:bg-blue-600 transition-colors whitespace-nowrap">LIMIT</button>
-                                    <button type="button" data-order="MKT" class="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap">MARKET</button>
-                                    <button type="button" data-order="STOP-LIMIT" class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">STOP</button>
-                                    <button type="button" data-order="BRACKETORDER" class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">BRACKET</button>
-                                    <button type="button" data-order="OCO" class="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50">OCO</button>
+                                <div id="order-type-buttons" class="flex gap-2">
+                                    <button type="button" data-order="LIMIT" class="flex-1 px-4 py-2 bg-primary text-white text-sm rounded-button hover:bg-blue-600 transition-colors whitespace-nowrap text-center">LIMIT</button>
+                                    <button type="button" data-order="MKT" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap text-center">MARKET</button>
+                                    <button type="button" data-order="STOP-LIMIT" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap text-center">STOP</button>
+                                    <button type="button" data-order="BRACKETORDER" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap text-center">BRACKET</button>
+                                    <button type="button" data-order="OCO" class="flex-1 px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded-button hover:bg-gray-200 transition-colors whitespace-nowrap text-center">OCO</button>
                                 </div>
+
+
                                 <!-- Main Limit Price Input -->
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Limit Price</label>
                                 <div id="main-limit-price-container" class="flex items-center mt-2 relative">
                                     <input type="text" id="price-input" class="flex-1 px-3 py-2 border border-gray-300 rounded-l-md text-sm" placeholder="Select price" readonly>
                                     <div class="flex flex-col border-t border-r border-b border-gray-300 rounded-r-md">
@@ -414,21 +427,29 @@
                                         </button>
                                     </div>
                                 </div>
-                                    <!-- Price Dropdown Table -->
-                                    <div id="price-dropdown" class="absolute top-full left-0 right-0 bg-white border border-gray-200 rounded-md shadow-lg hidden z-20 max-h-60 overflow-y-auto mt-1">
-                                        <table class="w-full text-sm">
-                                            <thead class="bg-gray-100">
+                                <!-- Container wrapping the reference element (price input, etc.) -->
+                                <div class="relative w-80">
+                                    <!-- Trigger element: can be price input or button
+                                    <input type="text" id="price-input" placeholder="Select Price" 
+                                        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"/> -->
+
+                                    <!-- Market Depth Panel -->
+                                    <div id="price-dropdown" 
+                                        class="absolute bottom-full mb-2 left-0 bg-white rounded-lg shadow-lg border border-gray-200 p-2 w-full max-h-96 overflow-y-auto z-50 hidden">
+                                        <table class="w-full text-sm border-collapse">
+                                            <thead class="bg-gray-100 sticky top-0 z-10">
                                                 <tr>
-                                                    <th class="px-3 py-1 text-left">Price</th>
-                                                    <th class="px-3 py-1 text-left">Qty</th>
+                                                    <th class="px-4 py-2 text-left">Price</th>
+                                                    <th class="px-4 py-2 text-left">Qty</th>
                                                 </tr>
                                             </thead>
-                                            <tbody id="price-table">
+                                            <tbody id="price-table" class="divide-y divide-gray-200 text-lg">
                                                 <!-- Dynamic rows from market depth -->
                                             </tbody>
                                         </table>
                                     </div>
                                 </div>
+                            </div>
 
                                 <!-- Container for Advanced Inputs -->
                                 <!-- Inputs for dynamic orders -->
@@ -983,69 +1004,6 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- ========================================Fetch Qty to allowed end ==================================================================-->
 
 <!-- ================================= Trade panel Order Type and enter price Input box start ================================================= -->
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const orderButtons = document.querySelectorAll('#order-type-buttons > button[data-order]');
-    const dynamicInputsContainer = document.getElementById('dynamic-order-inputs');
-    const mainLimitPriceContainer = document.getElementById('main-limit-price-container');
-    const hiddenOrderType = document.getElementById('selected-order-type');
-
-    // Function to clear dynamic inputs
-    function clearDynamicInputs() {
-        dynamicInputsContainer.innerHTML = '';
-    }
-
-    // Function to create an input box
-    function createInputBox(labelText, placeholder, type='text') {
-        const div = document.createElement('div');
-        div.className = 'flex flex-col mb-2';
-        const label = document.createElement('label');
-        label.className = 'block text-sm font-medium text-gray-700 mb-1';
-        label.textContent = labelText;
-        const input = document.createElement('input');
-        input.type = type;
-        input.name = labelText.toLowerCase().replace(/\s/g, '_');
-        input.className = 'border px-2 py-1 w-full';
-        input.placeholder = placeholder;
-        div.appendChild(label);
-        div.appendChild(input);
-        return div;
-    }
-
-    // Handle all order type buttons
-    orderButtons.forEach(button => {
-        button.addEventListener('click', function() {
-            const orderType = button.dataset.order;
-            hiddenOrderType.value = orderType;
-
-            // Highlight selected button
-            orderButtons.forEach(btn => btn.classList.remove('bg-primary', 'text-white'));
-            orderButtons.forEach(btn => btn.classList.add('bg-gray-100', 'text-gray-700'));
-            button.classList.add('bg-primary', 'text-white');
-
-            // Reset inputs
-            clearDynamicInputs();
-            mainLimitPriceContainer.style.display = 'flex';
-
-            // Show/hide inputs based on order type
-            if(orderType === 'STOP-LIMIT') {
-                dynamicInputsContainer.appendChild(createInputBox('Stop Limit Price', 'Enter Stop Limit Price', 'number'));
-            } 
-            else if(orderType === 'BRACKETORDER') {
-                dynamicInputsContainer.appendChild(createInputBox('Take Profit', 'Take Profit', 'number'));
-                dynamicInputsContainer.appendChild(createInputBox('Stop Loss', 'Stop Loss', 'number'));
-            } 
-            else if(orderType === 'OCO') {
-                dynamicInputsContainer.appendChild(createInputBox('Take Profit', 'Take Profit', 'number'));
-                dynamicInputsContainer.appendChild(createInputBox('Stop Loss', 'Stop Loss', 'number'));
-                mainLimitPriceContainer.style.display = 'none'; // hide main price box
-            }
-            // LIMIT and MARKET show the main price box only
-        });
-    });
-});
-</script>
-
 
 
 <!-- ========================================== Fetch Market Depth start =============================================================-->
@@ -1301,11 +1259,17 @@ document.addEventListener('DOMContentLoaded', () => {
         })
         .then(res => res.json())
         .then(data => {
-            alert(data.message || 'Order saved successfully!');
+            if (data.status === "success") {
+                showToast(data.message || "Order Save successfully", "success");
+                fetchSavedOrders(); // refresh the list
+            } else {
+                showToast(data.message || "Failed to Save order", "error");
+            }
         })
         .catch(err => {
-            console.error('Error saving order:', err);
-            alert('Error saving order');
+            console.error(err);
+            showToast("Failed to Save order", "error");
+     
         });
     });
 
@@ -1313,7 +1277,7 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 
-<!-- Get Save Order Details  -->
+<!-- Fetch Save Orders Details  -->
 <script>
 function fetchSavedOrders() {
     fetch('/get_save_orders')
@@ -1381,25 +1345,29 @@ document.getElementById('saved-orders-container').addEventListener('click', func
 
         fetch('/save_order_delete', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({id: orderId})
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: orderId })
         })
-        .then(res => {
-            if(res.ok) {
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast(data.message || "Order deleted successfully", "success");
                 fetchSavedOrders(); // refresh the list
             } else {
-                alert('Error deleting order');
+                showToast(data.message || "Failed to delete order", "error");
             }
+        })
+        .catch(err => {
+            console.error(err);
+            showToast("Failed to delete order", "error");
         });
-    }
-});
+
+        }
+    });
 </script>
 
 <!-- Save order place  -->
 <script>
-// Delegate click event to dynamically added Place buttons
 document.getElementById('saved-orders-container').addEventListener('click', function(e) {
     if(e.target.closest('button') && e.target.closest('button').textContent.includes('Place')) {
         const card = e.target.closest('.border');
@@ -1409,18 +1377,25 @@ document.getElementById('saved-orders-container').addEventListener('click', func
 
         fetch('/save_order_place', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({id: orderId})
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id: orderId })
         })
-        .then(res => {
-            if(res.ok) {
+        .then(res => res.json())
+        .then(data => {
+            hideProcessingOverlay();
+            if (data.status === "success") {
+                showToast(data.message || "Order placed successfully", "success");
                 fetchSavedOrders(); // refresh the list
             } else {
-                alert('Error Place order');
+                showToast(data.message || "Failed to place order", "error");
             }
+        })
+        .catch(err => {
+            console.error(err);
+            hideProcessingOverlay();
+            showToast("Failed to place order", "error");
         });
+
     }
 });
 </script>
@@ -1649,11 +1624,10 @@ document.addEventListener('DOMContentLoaded', function() {
 <!-- ==================================== Volume Distribution charts  end ========================================================================= -->
 
 
-
+<!-- Order Place payload and input box target and stop loss and stop limit  -->
 <script>
 document.addEventListener('DOMContentLoaded', () => {
 
-    // Toggle buttons and show/hide dynamic inputs
     function setupToggleButtons(containerId, hiddenInputId, dataAttr) {
         const container = document.getElementById(containerId);
         const hiddenInput = hiddenInputId ? document.getElementById(hiddenInputId) : null;
@@ -1662,7 +1636,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const buttons = container.querySelectorAll("button");
         if (!buttons.length) return;
 
-        // Set default active button
         let activeBtn = container.querySelector(".bg-primary") || buttons[0];
         activeBtn.classList.add("bg-primary","text-white");
         activeBtn.classList.remove("bg-gray-100","text-gray-700");
@@ -1670,24 +1643,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         buttons.forEach(btn => {
             btn.addEventListener("click", () => {
-                // Reset all buttons
                 buttons.forEach(b => {
                     b.classList.remove("bg-primary","text-white");
                     b.classList.add("bg-gray-100","text-gray-700");
                 });
-                // Activate clicked button
                 btn.classList.add("bg-primary","text-white");
                 btn.classList.remove("bg-gray-100","text-gray-700");
                 if(hiddenInput) hiddenInput.value = btn.dataset[dataAttr];
 
-                // Show/hide dynamic inputs only for order type buttons
                 if(containerId === "order-type-buttons") {
                     const tp = document.getElementById("take-profit");
                     const sl = document.getElementById("stop-loss");
                     const slp = document.getElementById("stop-limit-price");
                     const mainPrice = document.getElementById("main-limit-price-container");
 
-                    // Hide all inputs by default
                     tp.classList.add("hidden");
                     sl.classList.add("hidden");
                     slp.classList.add("hidden");
@@ -1697,9 +1666,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if(orderType === "BRACKETORDER" || orderType === "OCO") {
                         tp.classList.remove("hidden");
                         sl.classList.remove("hidden");
-                        if(orderType === "OCO") {
-                            mainPrice.classList.add("hidden"); // hide main price for OCO
-                        }
+                        if(orderType === "OCO") mainPrice.classList.add("hidden");
                     } else if(orderType === "STOP-LIMIT") {
                         slp.classList.remove("hidden");
                     }
@@ -1708,13 +1675,61 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Initialize buttons
     setupToggleButtons("symbol-buttons", "selected-symbol", "symbol");
     setupToggleButtons("expiry-buttons", "selected-expiry", "expiry");
     setupToggleButtons("order-type-buttons", "selected-order-type", "order");
 
-    // Place Order
+    // Reset trading panel inputs/buttons to defaults
+    function resetTradingPanel() {
+        // Action -> BUY
+        document.getElementById("BUY").checked = true;
+
+        // Symbol -> ZN
+        document.getElementById("selected-symbol").value = "ZN";
+        document.querySelectorAll("#symbol-buttons button").forEach(btn => {
+            btn.classList.remove("bg-primary","text-white");
+            btn.classList.add("bg-gray-100","text-gray-700");
+            if(btn.dataset.symbol === "ZN") btn.classList.add("bg-primary","text-white");
+        });
+
+        // Expiry -> first button
+        const expiryButtons = document.querySelectorAll("#expiry-buttons button");
+        expiryButtons.forEach(btn => {
+            btn.classList.remove("bg-primary","text-white");
+            btn.classList.add("bg-gray-100","text-gray-700");
+        });
+        expiryButtons[0].classList.add("bg-primary","text-white");
+        document.getElementById("selected-expiry").value = expiryButtons[0].dataset.expiry;
+
+        // Order type -> LIMIT
+        document.getElementById("selected-order-type").value = "LIMIT";
+        document.querySelectorAll("#order-type-buttons button").forEach(btn => {
+            btn.classList.remove("bg-primary","text-white");
+            btn.classList.add("bg-gray-100","text-gray-700");
+            if(btn.dataset.order === "LIMIT") btn.classList.add("bg-primary","text-white");
+        });
+
+        // Qty -> 1
+        document.getElementById("qty").value = 1;
+
+        // Clear price and advanced inputs
+        ["price-input","take-profit","stop-loss","stop-limit-price"].forEach(id => {
+            const el = document.getElementById(id);
+            if(el) el.value = "";
+            if(el && (id === "take-profit" || id === "stop-loss" || id === "stop-limit-price")) el.classList.add("hidden");
+        });
+
+        // Show main price container
+        document.getElementById("main-limit-price-container").classList.remove("hidden");
+
+        // TIF -> GTC
+        document.getElementById("gtc").checked = true;
+        document.getElementById("gtd-picker")?.classList.add("hidden");
+    }
+
     document.getElementById('place-order-btn').addEventListener('click', async () => {
+        // Show overlay immediately
+        showProcessingOverlay();
         const action = document.querySelector('input[name="action"]:checked')?.value || '';
         const symbol = document.getElementById('selected-symbol')?.value || '';
         const expiry = document.getElementById('selected-expiry')?.value || '';
@@ -1730,10 +1745,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if(date && time) gtd_datetime = `${date} ${time}`;
         }
 
-        // Correctly fetch dynamic inputs only if visible
-        const take_profit = document.getElementById("take-profit")?.value || null;
-        const stop_loss = document.getElementById("stop-loss")?.value || null;
-        const stop_limit_price = document.getElementById("stop-limit-price")?.value || null;
+        const tpInput = document.getElementById("take-profit");
+        const slInput = document.getElementById("stop-loss");
+        const slpInput = document.getElementById("stop-limit-price");
+
+        const take_profit = (tpInput && !tpInput.classList.contains("hidden") && tpInput.value.trim() !== "")
+            ? tpInput.value.trim() : null;
+        const stop_loss = (slInput && !slInput.classList.contains("hidden") && slInput.value.trim() !== "")
+            ? slInput.value.trim() : null;
+        const stop_limit_price = (slpInput && !slpInput.classList.contains("hidden") && slpInput.value.trim() !== "")
+            ? slpInput.value.trim() : null;
 
         const payload = {
             action,
@@ -1744,9 +1765,9 @@ document.addEventListener('DOMContentLoaded', () => {
             qty,
             time_in_force: tif,
             gtd_datetime,
-            take_profit: take_profit !== "" ? take_profit : null,
-            stop_loss: stop_loss !== "" ? stop_loss : null,
-            stop_limit_price: stop_limit_price !== "" ? stop_limit_price : null
+            take_profit,
+            stop_loss,
+            stop_limit_price
         };
 
         console.log("Order Payload:", payload);
@@ -1758,10 +1779,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify(payload)
             });
             const result = await response.json();
-            alert(result.message || "Order placed successfully!");
+            hideProcessingOverlay(); // hide overlay once API responds
+            showToast(result.message || "Order placed successfully!", result.status === "error" ? "error" : "success");
+
+            // Reset trading panel only, no full page refresh
+            resetTradingPanel();
+
         } catch(err){
             console.error("Failed to place order:", err);
-            alert("Failed to place order");
+            hideProcessingOverlay();
+            showToast("Failed to place order", "error");
         }
     });
 
@@ -1770,7 +1797,48 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+<!-- Massage and Loading spining  -->
+<script>
+    // Show processing overlay
+    function showProcessingOverlay() {
+        document.getElementById("order-processing-overlay").classList.remove("hidden");
+    }
 
+    // Hide processing overlay
+    function hideProcessingOverlay() {
+        document.getElementById("order-processing-overlay").classList.add("hidden");
+    }
+
+    // Toast function
+    function showToast(message, type="success", duration=3000) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+
+        const toast = document.createElement("div");
+        toast.className = `
+            max-w-md w-full px-6 py-4 rounded-lg shadow-xl text-white font-semibold text-lg
+            transform transition-all duration-300 pointer-events-auto
+            ${type === "success" ? "bg-green-600" :
+            type === "error"   ? "bg-red-600" :
+            "bg-blue-600"}
+        `;
+        toast.textContent = message;
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-20px)";
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+            toast.style.opacity = "1";
+            toast.style.transform = "translateY(0)";
+        });
+
+        setTimeout(() => {
+            toast.style.opacity = "0";
+            toast.style.transform = "translateY(-20px)";
+            toast.addEventListener("transitionend", () => toast.remove());
+        }, duration);
+    }
+</script>
 
 
 
