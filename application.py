@@ -796,7 +796,7 @@ def live_positions():
 @app.route('/account_value')
 def account_value():
     account_data = ib_app.account_values
-
+    print("📊 ",account_data)
     # ✅ Debug print to console
     print("📊 Account Values:")
     for key, data in account_data.items():

@@ -699,18 +699,38 @@ class IBApp(EWrapper, EClient):
             print(f'{current_date_obj} | error in position part: {e}')
 
 
+    # def updateAccountValue(self, key: str, val: str, currency: str, accountName: str):
+    #     """Handle account value updates"""
+    #     try:
+    #         if key in self.required_keys:
+    #             self.account_values[key] = {
+    #                 'value': val,
+    #                 'currency': currency,
+    #                 'account': accountName
+    #             }
+    #     except Exception as e:
+    #         current_datetime = import_dubai_time()
+    #         print(f'{current_datetime} | error in updateAccountValue : {e}')
+
     def updateAccountValue(self, key: str, val: str, currency: str, accountName: str):
         """Handle account value updates"""
         try:
+            print(f"🔔 updateAccountValue called: {key} = {val} {currency} (Account: {accountName})")
+
             if key in self.required_keys:
                 self.account_values[key] = {
                     'value': val,
                     'currency': currency,
                     'account': accountName
                 }
+                print(f"✅ Saved: {key}")
+            else:
+                print(f"⚠️ Skipped (not in required_keys): {key}")
+
         except Exception as e:
             current_datetime = import_dubai_time()
             print(f'{current_datetime} | error in updateAccountValue : {e}')
+
 
     def accountDownloadEnd(self, accountName: str):
         """Called when account download ends"""
