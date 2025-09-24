@@ -788,11 +788,21 @@ def live_positions():
     
     return jsonify(ib_app.live_position_data)
 
+# @app.route('/account_value')
+# def account_value():
+#     account_data = ib_app.account_values
+#     return render_template('account_value.html', account_values=account_data)
+
 @app.route('/account_value')
 def account_value():
     account_data = ib_app.account_values
-    return render_template('account_value.html', account_values=account_data)
 
+    # ✅ Debug print to console
+    print("📊 Account Values:")
+    for key, data in account_data.items():
+        print(f"{key}: {data['value']} {data['currency']} (Account: {data['account']})")
+
+    return render_template('account_value.html', account_values=account_data)
 
 
 @app.route('/market_data', methods=['GET', 'HEAD'])
