@@ -715,7 +715,7 @@ class IBApp(EWrapper, EClient):
     def updateAccountValue(self, key: str, val: str, currency: str, accountName: str):
         """Handle account value updates"""
         try:
-            print(f"🔔 updateAccountValue called: {key} = {val} {currency} (Account: {accountName})")
+            # print(f"🔔 updateAccountValue called: {key} = {val} {currency} (Account: {accountName})")
 
             if key in self.required_keys:
                 self.account_values[key] = {
@@ -723,9 +723,10 @@ class IBApp(EWrapper, EClient):
                     'currency': currency,
                     'account': accountName
                 }
-                print(f"✅ Saved: {key}")
+                # print(f"✅ Saved: {key}")
             else:
-                print(f"⚠️ Skipped (not in required_keys): {key}")
+                pass
+                # print(f"⚠️ Skipped (not in required_keys): {key}")
 
         except Exception as e:
             current_datetime = import_dubai_time()

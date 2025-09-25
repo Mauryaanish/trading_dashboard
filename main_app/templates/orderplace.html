@@ -18,6 +18,8 @@
     <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
     <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <style>
         :where([class^="ri-"])::before {
             content: "\f3c2";
@@ -218,6 +220,18 @@
         .bearish { background-color: #f8d4d4; color: red; font-weight: bold; }
         select { padding: 4px 8px; margin-right: 10px; border-radius: 4px; border: 1px solid #ccc; }
 
+        /* BUY selected */
+        #BUY:checked + label {
+            background-color: #047857; /* dark green */
+            color: white;
+        }
+
+        /* SELL selected */
+        #SELL:checked + label {
+            background-color: #991B1B; /* dark red */
+            color: white;
+        }
+
     </style>
 </head>
 
@@ -380,22 +394,22 @@
 
             </div>
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <div id="trading-panel" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <h2 class="text-lg font-semibold text-gray-900 mb-4">Trading Panel</h2>
                     <form class="space-y-6">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Action</label>
-                            <div class="flex rounded-full bg-gray-100 p-1">
+                            <div id="action-group" class="flex rounded-full bg-gray-100 p-1">
                                 <div class="flex-1">
                                     <input type="radio" id="BUY" name="action" value="BUY" class="custom-radio hidden" checked>
                                     <label for="BUY"
-                                        class="block text-center py-2 px-4 text-sm rounded-full cursor-pointer transition-colors hover:bg-white hover:shadow-sm tif-label">Buy</label>
+                                        class="block text-center py-2 px-4 text-sm rounded-full cursor-pointer transition-colors hover:bg-green-200">Buy</label>
                                 </div>
 
                                 <div class="flex-1">
                                     <input type="radio" id="SELL" name="action" value="SELL" class="custom-radio hidden">
                                     <label for="SELL"
-                                        class="block text-center py-2 px-4 text-sm rounded-full cursor-pointer transition-colors hover:bg-white hover:shadow-sm tif-label">Sell</label>
+                                        class="block text-center py-2 px-4 text-sm rounded-full cursor-pointer transition-colors hover:bg-red-200">Sell</label>
                                 </div>
                             </div>
                         </div>
@@ -528,13 +542,13 @@
                         
                         <!-- Place Order Button -->
                         <button id="place-order-btn" type="button"
-                            class="w-full px-4 py-2 bg-primary text-white rounded-button hover:bg-blue-600 transition-colors text-sm whitespace-nowrap">
-                            Place Order
+                            class="w-full px-4 py-2 bg-primary text-white rounded-button hover:bg-blue-600 transition-colors text-sm whitespace-nowrap" style="background-color: #047857;">
+                            Place Buy Order
                         </button>
                         <div class="flex space-x-2">
                             <button type="button"
                                 class="flex-1 px-4 py-2 bg-green-600 text-white rounded-button hover:bg-green-700 transition-colors text-sm whitespace-nowrap">Save</button>
-                            <button type="button"
+                            <button id="reset-price-btn" type="button"
                                 class="flex-1 px-4 py-2 bg-red-600 text-white rounded-button hover:bg-red-700 transition-colors text-sm whitespace-nowrap">Reset
                                 Price</button>
                         </div>
@@ -621,6 +635,7 @@
 
             </div>
         </div>
+
     </main>
     <footer class="bg-white border-t border-gray-200 py-6 mt-12">
         <div class="px-4 lg:px-8">
@@ -1714,6 +1729,20 @@ document.addEventListener('DOMContentLoaded', () => {
     setupToggleButtons("expiry-buttons", "selected-expiry", "expiry");
     setupToggleButtons("order-type-buttons", "selected-order-type", "order");
 
+    function updateUI() {
+        const selected = document.querySelector("input[name='action']:checked").value;
+
+        // Panel background
+        const panel = document.getElementById("trading-panel");
+        panel.classList.remove("bg-green-50","bg-red-50");
+        panel.classList.add(selected === "BUY" ? "bg-green-50" : "bg-red-50");
+
+        // Order button text and color
+        const orderBtn = document.getElementById("place-order-btn");
+        orderBtn.textContent = `Place ${selected.charAt(0) + selected.slice(1).toLowerCase()} Order`;
+        orderBtn.style.backgroundColor = selected === "BUY" ? "#047857" : "#991B1B";
+    }
+
     // Reset trading panel inputs/buttons to defaults
     function resetTradingPanel() {
         // Action -> BUY
@@ -1760,11 +1789,35 @@ document.addEventListener('DOMContentLoaded', () => {
         // TIF -> GTC
         document.getElementById("gtc").checked = true;
         document.getElementById("gtd-picker")?.classList.add("hidden");
+
+        // Finally, update panel and button UI
+        updateUI(); // <-- this function should update panel bg + button text/color
+
     }
 
     document.getElementById('place-order-btn').addEventListener('click', async () => {
-        // Show overlay immediately
+        const orderType = document.getElementById('selected-order-type')?.value || 'LIMIT';
+        // Show confirmation first
+        const result = await Swal.fire({
+            title: 'Confirm Order',
+            text: `Are you sure you want to place a ${orderType} order?`,
+            icon: undefined, // ✅ removes the default icon
+            showCancelButton: true,
+            confirmButtonText: 'OK',
+            cancelButtonText: 'Cancel',
+            customClass: {
+                popup: 'rounded-lg shadow-lg p-4' // optional: make it look nicer
+            }
+        });
+
+        if (!result.isConfirmed) {
+            // User cancelled → do nothing
+            return;
+        }
+
+        // ✅ Only run this if user confirmed
         showProcessingOverlay();
+        
         const action = document.querySelector('input[name="action"]:checked')?.value || '';
         const symbol = document.getElementById('selected-symbol')?.value || '';
         const expiry = document.getElementById('selected-expiry')?.value || '';
@@ -1878,7 +1931,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 <script>
 let chart, candleSeries;
-// let currentSymbol = 'zn';
+let currentSymbol_chart = 'zn';
 let currentTimeframe = '60min';
 let lastClosedCandle = null;
 let currentCandle = null;
@@ -1891,18 +1944,18 @@ const tickSizes = { zb: 1/32, zn: 0.5/32, zf: 0.25/32, zt: 0.125/32 };
 
 // Price formatting helpers
 function snapPrice(price) {
-    return Math.round(price / tickSizes[currentSymbol]) * tickSizes[currentSymbol];
+    return Math.round(price / tickSizes[currentSymbol_chart]) * tickSizes[currentSymbol_chart];
 }
-function formatPrice(price) {
-    const tickSize = tickSizes[currentSymbol];
+function formatchartPrice(price) {
+    const tickSize = tickSizes[currentSymbol_chart];
     const handle = Math.floor(price);
     const remainder = price - handle;
     const ticks = Math.round(remainder / tickSize);
 
-    if (currentSymbol === 'zb') return `${handle}'${ticks}`;
-    if (currentSymbol === 'zn') { const base=Math.floor(ticks/2); const half=ticks%2?"'5":""; return `${handle}'${base}${half}`; }
-    if (currentSymbol === 'zf') { const base=Math.floor(ticks/4); const frac=(ticks%4)*25; return `${handle}'${base}${frac?'.'+frac:''}`; }
-    if (currentSymbol === 'zt') { const base=Math.floor(ticks/8); const frac=(ticks%8)*125; return `${handle}'${base}${frac?'.'+frac:''}`; }
+    if (currentSymbol_chart === 'zb') return `${handle}'${ticks}`;
+    if (currentSymbol_chart === 'zn') { const base=Math.floor(ticks/2); const half=ticks%2?"'5":""; return `${handle}'${base}${half}`; }
+    if (currentSymbol_chart === 'zf') { const base=Math.floor(ticks/4); const frac=(ticks%4)*25; return `${handle}'${base}${frac?'.'+frac:''}`; }
+    if (currentSymbol_chart === 'zt') { const base=Math.floor(ticks/8); const frac=(ticks%8)*125; return `${handle}'${base}${frac?'.'+frac:''}`; }
     return price.toFixed(2);
 }
 
@@ -1912,7 +1965,7 @@ function setOhlcBar(candle) {
     const ohlcBar = document.getElementById("ohlcBar");
     const isBullish = candle.close >= candle.open;
     ohlcBar.className = isBullish ? "bullish" : "bearish";
-    ohlcBar.innerHTML = `O: ${formatPrice(candle.open)}  H: ${formatPrice(candle.high)}  L: ${formatPrice(candle.low)}  C: ${formatPrice(candle.close)}`;
+    ohlcBar.innerHTML = `O: ${formatchartPrice(candle.open)}  H: ${formatchartPrice(candle.high)}  L: ${formatchartPrice(candle.low)}  C: ${formatchartPrice(candle.close)}`;
 }
 
 // Align candle start time
@@ -1931,7 +1984,7 @@ function getCandleStartTime(date, timeframe) {
 
 // Fetch historical data from backend
 async function fetchHistoricalData() {
-    const response = await fetch(`/ohlc_data?symbol=${currentSymbol}&timeframe=${currentTimeframe}`);
+    const response = await fetch(`/ohlc_data?symbol=${currentSymbol_chart}&timeframe=${currentTimeframe}`);
     const data = await response.json();
     return data.map(d => ({
         time: d.time,
@@ -1960,7 +2013,7 @@ async function updateHistoricalData() {
 
 // Load chart
 async function loadChart(symbol = 'zn', timeframe = '60min') {
-    currentSymbol = symbol;
+    currentSymbol_chart = symbol;
     currentTimeframe = timeframe;
 
     if (liveInterval) clearInterval(liveInterval);
@@ -1974,10 +2027,10 @@ async function loadChart(symbol = 'zn', timeframe = '60min') {
             layout: { background: { color: '#fff' }, textColor: '#000' },
             grid: { vertLines: { color: '#e1e1e1' }, horzLines: { color: '#e1e1e1' } },
             timeScale: { timeVisible: true, secondsVisible: false },
-            rightPriceScale: { borderVisible: true, priceFormatter: formatPrice }
+            rightPriceScale: { borderVisible: true, priceFormatter: formatchartPrice }
         });
 
-        candleSeries = chart.addCandlestickSeries({ priceFormat: { type:'custom', formatter: formatPrice } });
+        candleSeries = chart.addCandlestickSeries({ priceFormat: { type:'custom', formatter: formatchartPrice } });
 
         chart.subscribeCrosshairMove(param => {
             if (!param || !param.time) {
@@ -2016,6 +2069,83 @@ document.addEventListener('DOMContentLoaded', () => {
     loadChart();
 });
 </script>
+
+
+<!-- Trade panel background color change accordingly BUY and SEll  -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const panel = document.getElementById("trading-panel");
+    const radios = document.querySelectorAll("input[name='action']");
+    
+    function updatePanelBackground() {
+        const selected = document.querySelector("input[name='action']:checked").value;
+        if (selected === "BUY") {
+            panel.classList.remove("bg-red-50");
+            panel.classList.add("bg-green-50");  // light green background
+        } else {
+            panel.classList.remove("bg-green-50");
+            panel.classList.add("bg-red-50");    // light red background
+        }
+    }
+
+    // Initial state (default BUY)
+    updatePanelBackground();
+
+    // Listen for changes
+    radios.forEach(radio => {
+        radio.addEventListener("change", updatePanelBackground);
+    });
+});
+</script>
+
+<!-- Price reset Button  -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const priceInput = document.getElementById("price-input");
+    const resetBtn = document.getElementById("reset-price-btn");
+
+    resetBtn.addEventListener("click", function () {
+        priceInput.value = "";   // clears the input box
+    });
+});
+</script>
+
+
+<!-- Place order button text and background color -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const radios = document.querySelectorAll("input[name='action']");
+    const orderBtn = document.getElementById("place-order-btn");
+
+    function updateButton() {
+        // Get the selected action
+        const selected = document.querySelector("input[name='action']:checked").value;
+
+        // Reset button text and background
+        orderBtn.textContent = ""; // clear previous text
+        orderBtn.style.backgroundColor = ""; // remove previous color
+
+        // Set new text and color
+        const actionName = selected.charAt(0) + selected.slice(1).toLowerCase();
+        orderBtn.textContent = `Place ${actionName} Order`;
+
+        if (selected === "BUY") {
+            orderBtn.style.backgroundColor = "#047857"; // dark green
+        } else if (selected === "SELL") {
+            orderBtn.style.backgroundColor = "#991B1B"; // dark red
+        }
+    }
+
+    // Initial state
+    updateButton();
+
+    // Listen for changes
+    radios.forEach(radio => {
+        radio.addEventListener("change", updateButton);
+    });
+});
+</script>
+
 
 
 </body>

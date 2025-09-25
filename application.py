@@ -1061,9 +1061,9 @@ def run_ib_api():
     """Start IB API in a separate thread for live data"""
     print(f"Current Date Time: {current_datetime} | Starting IB API...inside run_ib_api")
     # loadenv()
-    ib_app.connect(ip, port, client_id)
+    #ib_app.connect(ip, port, client_id)
    
-    #ib_app.connect('127.0.0.1', 4002, 2)
+    ib_app.connect('127.0.0.1', 4002, 2)
     #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 5002 , 15)
     time.sleep(10)
@@ -1323,7 +1323,7 @@ def index_new():
                 week_dates.append(datetime(year, month, day))
         calendar_matrix.append(week_dates)
 
-    print("Derived Calendar Matrix (datetime objects):")
+    # print("Derived Calendar Matrix (datetime objects):")
     for w in calendar_matrix:
         print([d.strftime("%Y-%m-%d") if d else None for d in w])
 
@@ -1359,15 +1359,17 @@ def index_new():
 
     loop_date = start_date  # use separate variable for looping
     while loop_date <= end_date:
-        date_str = loop_date.strftime('%Y-%m-%d')
-        labels.append(loop_date.strftime('%d-%b'))
+       # Skip Saturday (5) and Sunday (6)
+        if loop_date.weekday() < 5:
+            date_str = loop_date.strftime('%Y-%m-%d')
+            labels.append(loop_date.strftime('%d-%b'))
 
-        if date_str in summary:
-            cumulative_sum += summary[date_str]
-            started = True
+            if date_str in summary:
+                cumulative_sum += summary[date_str]
+                started = True
+            
+            cumulative_data.append(round(cumulative_sum if started else 0, 2))
         
-        cumulative_data.append(round(cumulative_sum if started else 0, 2))
-
         loop_date += timedelta(days=1)
 
     # Fetch monthly row data
