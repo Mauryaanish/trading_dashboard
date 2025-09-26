@@ -621,6 +621,12 @@ def openorder():
     return render_template('activity.html')
 
 
+@app.route('/activity_new')
+@login_required
+def openorder_new():
+    """Serve the open order page."""
+    return render_template('activity_new.html')
+
 @app.route('/activity_orders')
 def activity_orders():
     session = Session()
@@ -660,21 +666,80 @@ def activity_orders():
         session.close()
 
 
+@app.route('/activity-route', methods=['GET'])
+def receive_dates():
+    # Get dates from query parameters
+    from_date_str = request.args.get('from_date')
+    to_date_str = request.args.get('to_date')
+
+    # Optional: Convert to datetime objects
+    try:
+        from_date = datetime.strptime(from_date_str, '%Y-%m-%d')
+        to_date = datetime.strptime(to_date_str, '%Y-%m-%d')
+    except (ValueError, TypeError):
+        return jsonify({'status': 'error', 'message': 'Invalid date format'}), 400
+
+    session = Session()
+    try:
+        # Filter using SQLAlchemy
+        orders = (
+            session.query(orderDetails)
+            .filter(
+                cast(orderDetails.order_time, Date) >= from_date,
+                cast(orderDetails.order_time, Date) <= to_date
+            )
+            .order_by(orderDetails.id.desc())
+            .all()
+        )
+
+        orders_data = [
+            {
+                "order_id": order.order_id,
+                "symbol": order.symbol,
+                "action": order.action,
+                "ordertype": order.ordertype,
+                "limitprice": order.limitprice,
+                "quantity": order.quantity,
+                "order_ref": order.orderref,
+                "order_time": utc_to_dubai_datetime(order.order_time),
+                "order_executed_price": order.executed_price,
+                "order_executed_time": (
+                    utc_to_dubai_datetime(order.executed_order_time)
+                    if order.executed_order_time and str(order.executed_order_time).strip() not in ['None', '']
+                    else None
+                ),
+                "executed_order_status": order.executed_order_status,
+            }
+            for order in orders
+        ]
+        # print('data in actitvity' , orders_data)
+        return jsonify(orders_data)
+
+    except Exception as e:
+        session.rollback()
+        return jsonify({"error": str(e)}), 500
+    finally:
+        session.close()
+
+
+
+
 @app.route('/update_limit_price', methods=['POST'])
 def update_limit_price():
     data = request.get_json()
     order_id = data.get('orderId')
-    new_limit_price = data.get('newLimitPrice')
-    symbol = data.get('symbol')
-    qty = data.get('qty')
-    order_ref = data.get('orderRef')
-    action = data.get('action')
+    new_limit_price = data.get('limitprice')
+
+    db_session = Session()
+    order = db_session.query(orderDetails).filter_by(order_id=order_id).first()
+    symbol = order.symbol
+    qty = order.quantity
+    order_ref = order.orderref
+    action = order.action
+
     print(f"Received data: order_id={order_id}, new_limit_price={new_limit_price}, symbol={symbol}, qty={qty}, order_ref={order_ref}, action={action}")
-
     if order_ref != "Macro_Order":
-        db_session = Session()
-        order = db_session.query(orderDetails).filter_by(order_id=order_id).first()
-
+        
 
         modify_order_url = f"http://localhost:6000/modify_order"
 
@@ -1061,11 +1126,13 @@ def run_ib_api():
     """Start IB API in a separate thread for live data"""
     print(f"Current Date Time: {current_datetime} | Starting IB API...inside run_ib_api")
     # loadenv()
-    #ib_app.connect(ip, port, client_id)
+    ib_app.connect(ip, port, client_id)
    
     # ib_app.connect('127.0.0.1', 4002, 2)
     print(f"Current Date Time:{current_datetime} | Starting IB API... Ip : {ip} | Port: {port} | Client ID: {client_id}")
     ib_app.connect(ip, port, client_id)
+    #ib_app.connect('127.0.0.1', 4002, 2)
+    #ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 5002 , 15)
     time.sleep(10)
     threading.Thread(target=ib_app.run).start()
@@ -1082,7 +1149,7 @@ def cancel_order_endpoint():
     data = request.get_json()
     order_id = int(data.get('orderId'))
     order_ref = data.get('order_ref')
-    print('orderref : ------------------', order_ref)
+    # print('orderref : ------------------', order_ref)
 
     if not order_id:
         return jsonify({'success': False, 'message': 'Invalid order ID'})

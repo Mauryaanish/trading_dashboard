@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='activity.css') }}">
+    <title>Activity</title>
+</head>
+<body>
+    <!-- Main container for Logo, Navigation Buttons, ID & Time, and Account/Logout -->
+    <div class="id-time-button-container">
+            
+        <!-- Left Section: Logo & Navigation Buttons -->
+        <div class="logo-nav-container">
+            <img src="/static/logo.png" alt="Logo" class="logo">  <!-- Change path if needed -->
+            
+            <button class="back-home-button" onclick="window.location.href='/main';">Home</button>
+            <button class="trade-panel-button" onclick="window.location.href='/orderplace';">Trade Panel</button>
+            <!-- <button class="error-log-button" onclick="window.location.href='/errorlog';">Error Log</button> -->
+        </div>
+
+        <!-- Middle Section: ID Connect & Time Container -->
+        <div class="id-time-container">
+            <div class="id-connect-box">
+                <strong>Market Data:</strong> <span id="id-connect-value">Loading...</span>
+            </div>
+            <div class="time-box" id="local-time">Local Time: Loading...</div>
+            <div class="time-box" id="time"></div>
+        </div>  
+    </div>
+    
+
+    <h1>Daily Trade Log</h1>
+
+    <!-- Filter Dropdown for Order Types -->
+    <!-- Filter Container -->
+    <div class="filter-container">
+        
+        <!-- Filter by Order Ref -->
+        <label for="order-type-filter">Order Ref:</label>
+        <select id="order-type-filter" onchange="filterOrders()">
+            <option value="all">All Orders</option>
+        </select>
+
+        <!-- Filter by Executed Order Status -->
+        <label for="executed-status-filter">Executed Status:</label>
+        <select id="executed-status-filter" onchange="filterOrders()">
+            <option value="all">All Status</option>
+        </select>
+
+        <!-- Filter by Order Time Range (From and To Date Picker) -->
+        <label for="order-time-from-filter">From Order Time:</label>
+        <input type="date" id="order-time-from-filter" onchange="filterOrders()">
+
+        <label for="order-time-to-filter">To Order Time:</label>
+        <input type="date" id="order-time-to-filter" onchange="filterOrders()">
+    </div>
+    
+    <table id="orders-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Symbol</th>
+                <th>Action</th>
+                <th>Quantity</th>
+                <th>Limit Price</th>
+                <th>Order Type</th>
+                <th>Order Time</th>
+                <th>Order Executed Price</th>
+                <th>OrderRef</th>
+                <th>Order Status</th>
+                <th> Order Executed Time </th>
+                <th>Order Cancel</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Orders will be dynamically populated here -->
+        </tbody>
+    </table>
+    
+    <script>
+        // Store the current filter value globally
+        // Store current filter values globally
+        let currentFilterValues = {
+            orderRef: 'all',
+            executedStatus: 'all',
+            orderTimeFrom: new Date().toISOString().split('T')[0],  // Default to today
+            orderTimeTo: new Date().toISOString().split('T')[0]     // Default to today
+        };
+
+        // Populate dropdown filters
+        function populateFilterDropdowns() {
+            const orderRefDropdown = document.getElementById('order-type-filter');
+            const statusDropdown = document.getElementById('executed-status-filter');
+            const rows = document.querySelectorAll('#orders-table tbody tr');
+            
+            const orderRefs = new Set();
+            const executedStatuses = new Set();
+
+            // Extract unique values from table rows
+            rows.forEach(row => {
+                const orderRef = row.cells[8]?.textContent.trim();  // OrderRef (9th column)
+                const executedStatus = row.cells[9]?.textContent.trim(); // Executed Order Status (10th column)
+
+                if (orderRef) orderRefs.add(orderRef);
+                if (executedStatus) executedStatuses.add(executedStatus);
+            });
+
+            // Populate OrderRef dropdown
+            orderRefDropdown.innerHTML = '<option value="all">All Orders</option>';
+            orderRefs.forEach(ref => {
+                const option = document.createElement('option');
+                option.value = ref;
+                option.textContent = ref;
+                orderRefDropdown.appendChild(option);
+            });
+
+            // Populate Executed Order Status dropdown
+            statusDropdown.innerHTML = '<option value="all">All Status</option>';
+            executedStatuses.forEach(status => {
+                const option = document.createElement('option');
+                option.value = status;
+                option.textContent = status;
+                statusDropdown.appendChild(option);
+            });
+
+            // Retain previously selected values
+            orderRefDropdown.value = currentFilterValues.orderRef;
+            statusDropdown.value = currentFilterValues.executedStatus;
+            document.getElementById('order-time-from-filter').value = currentFilterValues.orderTimeFrom;
+            document.getElementById('order-time-to-filter').value = currentFilterValues.orderTimeTo;
+        }
+
+        // Apply filtering
+        function filterOrders() {
+            const orderRefFilter = currentFilterValues.orderRef.toLowerCase();
+            const statusFilter = (currentFilterValues.executedStatus || 'all').toLowerCase();
+            const orderTimeFromFilter = currentFilterValues.orderTimeFrom;
+            const orderTimeToFilter = currentFilterValues.orderTimeTo;
+
+            const rows = document.querySelectorAll('#orders-table tbody tr');
+
+            rows.forEach(row => {
+                const orderRefText = (row.cells[8]?.textContent || '').trim().toLowerCase();
+                // Normalize executed status for reliable checks
+                const executedStatusText = (row.cells[9]?.textContent || '').trim().toLowerCase();
+                const orderTimeText = (row.cells[6]?.textContent || '').split(' ')[0] || '';
+
+                // OrderRef filter (simple contains match)
+                const matchOrderRef = (orderRefFilter === 'all' || orderRefText.includes(orderRefFilter));
+
+                // Detect open orders robustly (matches "open", "open order", etc.)
+                const isOpenOrder = executedStatusText.indexOf('open') !== -1;
+
+                let showRow = false;
+
+                if (isOpenOrder) {
+                    // OPEN ORDERS: ignore date filter entirely.
+                    // Still respect the status filter: show only when user selected "all" or "open".
+                    const statusAllowsOpen = (statusFilter === 'all' || statusFilter === 'open' || statusFilter === 'open order');
+                    showRow = matchOrderRef && statusAllowsOpen;
+                } else {
+                    // NON-OPEN ORDERS: apply strict status matching (if a status other than 'all' is chosen)
+                    const matchStatus = (statusFilter === 'all' || executedStatusText === statusFilter);
+                    // Apply date-range filtering for non-open orders (only if user supplied dates)
+                    const matchOrderTime = (
+                        orderTimeFromFilter === "" ||
+                        orderTimeToFilter === "" ||
+                        (orderTimeText >= orderTimeFromFilter && orderTimeText <= orderTimeToFilter)
+                    );
+                    showRow = matchOrderRef && matchStatus && matchOrderTime;
+                }
+
+                row.style.display = showRow ? '' : 'none';
+            });
+        }
+
+        // Fetch and update live orders
+        // Fetch and update live orders
+        let isEditingLimitPrice = false;  // Track if the user is editing limit price
+
+        function fetchLiveOrders() {
+            // Skip fetching data if the user is editing a limit price
+            if (isEditingLimitPrice) {
+                return;
+            }
+
+            fetch('/activity_orders')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.querySelector("#orders-table tbody");
+                    tableBody.innerHTML = '';  // Clear table
+
+                    data.forEach(order => {
+                        const actionText = 
+                            order.action === 'BUY' || order.action === 'BOT' ? 'Long' : 
+                            order.action === 'SELL' || order.action === 'SLD' ? 'Short' : 
+                            order.action;
+
+                        const actionColor = 
+                            order.action === 'BUY' || order.action === 'BOT' ? 'green' : 
+                            order.action === 'SELL' || order.action === 'SLD' ? 'red' : 
+                            'black';
+
+                        const isOpenOrder = order.executed_order_status === 'Open Order';
+                        const orderTime = order.order_time ? order.order_time.split(' ')[0] : '-';
+                        const limitPrice = order.limitprice ?? '-';
+                        const orderType = order.ordertype ?? '-';
+
+                        // ✅ check if this is a TWS order
+                        const isTwsOrder = order.order_ref && order.order_ref.trim() === 'TWS_Order';
+
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${order.order_id}</td>
+                            <td>${order.symbol}</td>
+                            <td style="color: ${actionColor};">${actionText}</td>
+                            <td>${order.quantity}</td>
+                            <td class="limit-price-cell" data-order-id="${order.order_id}">
+                                ${isOpenOrder && !isTwsOrder ? 
+                                    `<span class="limit-price" title="Update Limit Price">${limitPrice}</span>
+                                    <input type="text" class="limit-price-input" style="display:none;" value="${limitPrice}" />` 
+                                    : limitPrice}
+                            </td>
+                            <td>${orderType}</td>
+                            <td>${order.order_time || '-'}</td>
+                            <td>${order.order_executed_price}</td>
+                            <td>${order.order_ref}</td>
+                            <td>${order.executed_order_status}</td>
+                            <td>${order.order_executed_time}</td>
+                            <td>
+                                ${isOpenOrder && !isTwsOrder ? 
+                                    `<button class="cancel-btn" data-order-id="${order.order_id}">Cancel</button>
+                                    <button class="update-btn" data-order-id="${order.order_id}" style="display:none; background-color: #e0f7fa; color: #333; border: 1px solid #00796b; padding: 5px 10px;">Price Update</button>` 
+                                    : ''}
+                            </td>
+                        `;
+                        tableBody.appendChild(row);
+
+                        // ✅ Only attach handlers if open and NOT TWS_Order
+                        if (isOpenOrder && !isTwsOrder) {
+                            const limitPriceCell = row.querySelector('.limit-price-cell');
+                            const limitPriceSpan = limitPriceCell.querySelector('.limit-price');
+                            const limitPriceInput = limitPriceCell.querySelector('.limit-price-input');
+                            const updateButton = row.querySelector('.update-btn');
+
+                            // Highlight editable cell
+                            limitPriceCell.style.backgroundColor = '#e0f7fa';
+
+                            // Toggle input field
+                            limitPriceSpan.addEventListener('click', () => {
+                                limitPriceSpan.style.display = 'none';
+                                limitPriceInput.style.display = 'inline';
+                                limitPriceInput.focus();
+                                isEditingLimitPrice = true;
+                            });
+
+                            // Show update button on change
+                            limitPriceInput.addEventListener('input', () => {
+                                updateButton.style.display = 'inline';
+                            });
+
+                            // Restore span on blur
+                            limitPriceInput.addEventListener('blur', () => {
+                                limitPriceSpan.style.display = 'inline';
+                                limitPriceInput.style.display = 'none';
+                                isEditingLimitPrice = false;
+                            });
+
+                            // Cancel button
+                            row.querySelector('.cancel-btn').addEventListener('click', function() {
+                                cancelOrder(order.order_id, order.order_ref);
+                            });
+
+                            // Update button
+                            updateButton.addEventListener('click', function() {
+                                const newLimitPrice = limitPriceInput.value.trim();
+                                if (newLimitPrice && newLimitPrice !== limitPrice) {
+                                    updateLimitPrice(order.order_id, newLimitPrice, order.symbol, order.quantity, order.order_ref, order.action);
+                                    limitPriceSpan.textContent = newLimitPrice;
+                                    limitPriceInput.style.display = 'none';
+                                    limitPriceSpan.style.display = 'inline';
+                                    updateButton.style.display = 'none';
+                                    isEditingLimitPrice = false;
+                                }
+                            });
+                        }
+                    });
+
+                    populateFilterDropdowns();
+                    filterOrders();
+                    // ✅ Apply mobile abbreviation **after table is rendered**
+                    updateMobileOrderRef();
+                })
+                .catch(error => console.error('Error fetching live orders:', error));
+        }
+
+
+
+
+
+
+        // Event listeners
+        document.getElementById('order-type-filter').addEventListener('change', function() {
+            currentFilterValues.orderRef = this.value;
+            filterOrders();
+        });
+        document.getElementById('executed-status-filter').addEventListener('change', function() {
+            currentFilterValues.executedStatus = this.value;
+            filterOrders();
+        });
+        document.getElementById('order-time-from-filter').addEventListener('change', function() {
+            currentFilterValues.orderTimeFrom = this.value;
+            filterOrders();
+        });
+        document.getElementById('order-time-to-filter').addEventListener('change', function() {
+            currentFilterValues.orderTimeTo = this.value;
+            filterOrders();
+        });
+        
+        // Fetch orders every 5 seconds
+        // Start the interval after the initial fetch
+        setInterval(() => {
+            if (!isEditingLimitPrice) {
+                fetchLiveOrders(); // Only fetch data if not editing
+            }
+        }, 15000);
+        fetchLiveOrders();
+
+        // fetch the id connect and diconnect
+        function fetchIDConnect() {
+            fetch('/get_id_connect')  // Flask route to get the ID Connect value
+                .then(response => response.json())
+                .then(data => {
+                    const idConnectValue = document.querySelector('#id-connect-value');
+                    let value = data.idConnect;  // Get the value from the response
+                    
+                    // Directly display the original value from the response
+                    idConnectValue.textContent = value;
+
+                    // Change the color based on the value
+                    if (value === "Live") {
+                        idConnectValue.style.color = "green";  // Set text color to green if live
+                    } else if (value === "Delayed") {
+                        idConnectValue.style.color = "red";  // Set text color to red if delayed
+                    } else {
+                        idConnectValue.style.color = "black";  // Default color if it's something else
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching ID Connect:', error);
+                    const idConnectValue = document.querySelector('#id-connect-value');
+                    idConnectValue.textContent = 'Error fetching data';
+                    idConnectValue.style.color = 'black';  // Set the color to black in case of error
+                });
+        }
+
+            // Call the function to fetch the value every 5 seconds (5000 ms)
+            setInterval(fetchIDConnect, 5000);
+            // Call the function to fetch the value
+            fetchIDConnect();
+
+        // for live Indian time
+        function updateTime() {
+            const currentTime = new Date();
+
+            // IST
+            const istFormatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+                timeZone: 'Asia/Kolkata'
+            });
+
+            // Dubai
+            const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+                timeZone: 'Asia/Dubai'
+            });
+
+            document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
+            document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
+        }
+        updateTime();  // Run once on page load
+        setInterval(updateTime, 1000);  // Update every second
+
+
+        // Function to cancel an order by sending orderId to the server
+        function cancelOrder(orderId,order_ref) {
+                if (confirm('Are you sure you want to cancel this order?')) {
+                    // Send the orderId to Flask for cancellation
+                    fetch('/cancel_order', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ orderId: orderId,order_ref : order_ref})
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('Order canceled successfully');
+                            fetchLiveOrders();  // Refresh the live orders list after successful cancellation
+                        } else {
+                            // return
+                            alert('Failed to cancel order');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error during order cancellation:', error);
+                
+                    });
+                }
+                }
+
+
+        // Function to update the limit price on the server
+        // Function to update the limit price on the server with additional data
+        function updateLimitPrice(orderId, newLimitPrice, symbol, qty, orderRef, action) {
+            fetch('/update_limit_price', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    orderId: orderId,         // Include order ID
+                    newLimitPrice: newLimitPrice,  // New limit price
+                    symbol: symbol,           // Include symbol
+                    qty: qty,                 // Quantity
+                    orderRef: orderRef,       // Include order reference
+                    action: action            // Action (Buy/Sell/Etc.)
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success SweetAlert2 popup
+                    Swal.fire({
+                        title: 'Success!',
+                        text: 'Limit price updated successfully',
+                        icon: 'success',
+                        confirmButtonText: 'Ok',
+                    });
+                } else {
+                    // Show error SweetAlert2 popup
+                    Swal.fire({
+                        title: 'Failed!',
+                        text: 'Failed to update limit price',
+                        icon: 'error',
+                        confirmButtonText: 'Retry',
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error during limit price update:', error);
+                // Show error SweetAlert2 popup in case of network or other issues
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'An error occurred during the limit price update.',
+                    icon: 'error',
+                    confirmButtonText: 'Close',
+                });
+            });
+        }
+        
+        // Rename "Quantity" -> "Qty" and "Symbol" -> "Sym" on mobile
+        function updateMobileColumnNames() {
+            const ths = document.querySelectorAll('#orders-table th');
+            if (window.innerWidth <= 768) {
+                ths.forEach(th => {
+                    const text = th.textContent.trim();
+                    if (text === 'Quantity') {
+                        th.textContent = 'Qty';
+                    } else if (text === 'Symbol') {
+                        th.textContent = 'Sym';
+                    }
+                });
+            } else {
+                // Reset back to original on larger screens
+                ths.forEach(th => {
+                    const text = th.textContent.trim();
+                    if (text === 'Qty') {
+                        th.textContent = 'Quantity';
+                    } else if (text === 'Sym') {
+                        th.textContent = 'Symbol';
+                    }
+                });
+            }
+        }
+
+        // Run on page load and window resize
+        window.addEventListener('load', updateMobileColumnNames);
+        window.addEventListener('resize', updateMobileColumnNames);
+
+
+        
+
+        // Update OrderRef column for mobile view
+        function updateMobileOrderRef() {
+            if (window.innerWidth <= 768) {
+                const rows = document.querySelectorAll('#orders-table tbody tr');
+                rows.forEach(row => {
+                    const orderRefCell = row.cells[8]; // OrderRef is 9th column (index 8)
+                    if (orderRefCell) {
+                        const originalText = orderRefCell.getAttribute('data-original') || orderRefCell.textContent.trim();
+
+                        // Store the original text in a data attribute to reset later
+                        orderRefCell.setAttribute('data-original', originalText);
+
+                        // Modify the text for mobile
+                        if (originalText === 'Macro_Order') {
+                            orderRefCell.textContent = 'Macro';
+                        } else if (originalText === 'TWS_Order') {
+                            orderRefCell.textContent = 'TWS';
+                        } else {
+                            orderRefCell.textContent = 'Algo';
+                        }
+                    }
+                });
+            } else {
+                // Reset to original text on desktop
+                const rows = document.querySelectorAll('#orders-table tbody tr');
+                rows.forEach(row => {
+                    const orderRefCell = row.cells[8];
+                    if (orderRefCell && orderRefCell.getAttribute('data-original')) {
+                        orderRefCell.textContent = orderRefCell.getAttribute('data-original');
+                    }
+                });
+            }
+        }
+
+        // Run on page load and window resize
+        // window.addEventListener('load', updateMobileOrderRef);
+        window.addEventListener('resize', updateMobileOrderRef);
+
+    
+    </script>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
+        </div>
+    </footer>
+
+    
+</body>
+</html>
