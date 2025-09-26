@@ -737,6 +737,7 @@ class IBApp(EWrapper, EClient):
         """Called when account download ends"""
         # print("Account download complete.")
         # Optionally trigger the Flask API to send live data at this point
+        
     def request_pnL(self):
         """Request PnL data for the current account with a unique ticker_id"""
         try:

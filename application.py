@@ -566,21 +566,21 @@ def live_positions():
     
     return jsonify(ib_app.live_position_data)
 
-@app.route('/account_value')
-def account_value():
-    account_data = ib_app.account_values
-    return render_template('account_value.html', account_values=account_data)
-
 # @app.route('/account_value')
 # def account_value():
 #     account_data = ib_app.account_values
-#     print("📊 ",account_data)
-#     # ✅ Debug print to console
-#     print("📊 Account Values:")
-#     for key, data in account_data.items():
-#         print(f"{key}: {data['value']} {data['currency']} (Account: {data['account']})")
-
 #     return render_template('account_value.html', account_values=account_data)
+
+@app.route('/account_value')
+def account_value():
+    account_data = ib_app.account_values
+    # print("📊 ",account_data)
+    # ✅ Debug print to console
+    print("📊 Account Values:")
+    # for key, data in account_data.items():
+        # print(f"{key}: {data['value']} {data['currency']} (Account: {data['account']})")
+
+    return render_template('account_value.html', account_values=account_data)
 
 
 @app.route('/market_data', methods=['GET', 'HEAD'])
@@ -1063,12 +1063,13 @@ def run_ib_api():
     # loadenv()
     #ib_app.connect(ip, port, client_id)
    
-    ib_app.connect('127.0.0.1', 4002, 2)
-    #ib_app.connect(ip, port, client_id)
+    # ib_app.connect('127.0.0.1', 4002, 2)
+    print(f"Current Date Time:{current_datetime} | Starting IB API... Ip : {ip} | Port: {port} | Client ID: {client_id}")
+    ib_app.connect(ip, port, client_id)
     #ib_app.connect('192.168.52.139' , 5002 , 15)
     time.sleep(10)
     threading.Thread(target=ib_app.run).start()
-    print(f"Current Date Time:{current_datetime} | Starting IB API... Ip : {ip} | Port: {port} | Client ID: {client_id}")
+
 
     print(f"Current Date Time : {current_datetime} | IB API Thread started. proceeding for continuous requests")
     time.sleep(1)  # Allow time for connection
@@ -1289,10 +1290,6 @@ def error_log():
 
 
 
-@app.route('/account-values')
-@login_required
-def account_values_page():
-    return render_template('account-values.html')
 
 
 
