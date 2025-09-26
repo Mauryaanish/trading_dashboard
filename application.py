@@ -614,18 +614,18 @@ def client_wise_position():
 
 
 ## For Open Order Position
+# @app.route('/activity')
+# @login_required
+# def openorder():
+#     """Serve the open order page."""
+#     return render_template('activity.html')
+
+
 @app.route('/activity')
-@login_required
-def openorder():
-    """Serve the open order page."""
-    return render_template('activity.html')
-
-
-@app.route('/activity_new')
 @login_required
 def openorder_new():
     """Serve the open order page."""
-    return render_template('activity_new.html')
+    return render_template('activity.html')
 
 @app.route('/activity_orders')
 def activity_orders():

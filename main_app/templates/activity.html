@@ -1,557 +1,765 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
+
 <head>
+    <script type="text/javascript" crossorigin="anonymous" async="" src="js/array.js"></script>
+    <script src="js/e.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='activity.css') }}">
-    <title>Activity</title>
+    <title>Portfolio Trade Log - Quant FI Trading</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        :where([class^="ri-"])::before {
+            content: "\f3c2";
+        }
+
+        .filter-button {
+            padding: 0.75rem 1.25rem;         /* px-5 py-3 */
+            border-radius: 0.75rem;           /* rounded-button */
+            background: linear-gradient(to right, #74a2e8, #44609c); /* blue gradient */
+            color: white;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            border: none;
+            }
+
+            .filter-button:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            transform: scale(1.05);
+            }
+
+            .filter-button.active {
+            background: linear-gradient(to right, #0a45e6, #08268b); /* darker blue */
+            box-shadow: 0 0 0 2px rgba(147, 197, 253, 0.8);          /* ring effect */
+            }
+
+            /* Common button styles (for structure) */
+            .filter-status {
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            transition: all 0.2s ease-in-out;
+            color: white;
+            }
+
+            /* Status-specific gradient */
+            .filter-status {
+            background: linear-gradient(to right,  #50ed9c, #16b696); /* orange gradient */
+            }
+
+            .filter-status:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+            transform: scale(1.05);
+            }
+
+            /* Active state */
+            .filter-status.active {
+            background: linear-gradient(to right, #064e3b, #134e4a); /* darker orange */
+            box-shadow: 0 0 0 2px rgba(253, 186, 116, 0.8);          /* ring effect */
+            }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#6366f1'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
 </head>
-<body>
-    <!-- Main container for Logo, Navigation Buttons, ID & Time, and Account/Logout -->
-    <div class="id-time-button-container">
-            
-        <!-- Left Section: Logo & Navigation Buttons -->
-        <div class="logo-nav-container">
-            <img src="/static/logo.png" alt="Logo" class="logo">  <!-- Change path if needed -->
-            
-            <button class="back-home-button" onclick="window.location.href='/main';">Home</button>
-            <button class="trade-panel-button" onclick="window.location.href='/orderplace';">Trade Panel</button>
-            <!-- <button class="error-log-button" onclick="window.location.href='/errorlog';">Error Log</button> -->
+
+<body class="dark bg-gray-900 text-white min-h-screen">
+    <header class="fixed top-0 left-0 right-0 z-50 bg-gray-800 dark:bg-gray-800 border-b border-gray-700 shadow-lg">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-6">
+                    <!-- <div class="font-['Pacifico'] text-xl text-primary">logo</div> -->
+                    
+                <div class="flex items-center flex-shrink-0">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="h-10 w-auto rounded-sm">
+                </div>
+                    <div
+                        class="text-white dark:text-white font-semibold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                        Portfolio Trade Log</div>
+                </div>
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="/main"
+                        class="text-blue-300 dark:text-blue-300 hover:text-blue-100 dark:hover:text-blue-100 transition-colors">Home</a>
+                    <a href="/orderplace"
+                        class="text-purple-300 dark:text-purple-300 hover:text-purple-100 dark:hover:text-purple-100 transition-colors">Trade
+                        Panel</a>
+                    <a href="/activity"
+                        class="text-pink-300 dark:text-pink-300 hover:text-pink-100 dark:hover:text-pink-100 transition-colors">Activity</a>
+                    <a href="/controller"
+                        class="text-indigo-300 dark:text-indigo-300 hover:text-indigo-100 dark:hover:text-indigo-100 transition-colors">Controller</a>
+                    <div class="flex items-center space-x-4 text-sm">
+                        <div id="id-connect-value" class="font-medium">MarketData: --</div>
+                        <div id="dubai-time" class="text-orange-400 dark:text-orange-400">Dubai: --:--:--</div>
+                        <div id="ist-time" class="text-cyan-400 dark:text-cyan-400">IST: --:--:--</div>
+                    </div>
+                </nav>
+                <div class="flex items-center space-x-4">
+                    <button id="themeToggle"
+                        class="w-10 h-10 flex items-center justify-center rounded-button bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 transition-all duration-300">
+                        <i class="ri-sun-line text-lg text-white"></i>
+                    </button>
+                    <button id="mobileMenuToggle"
+                        class="md:hidden w-10 h-10 flex items-center justify-center rounded-button bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all duration-300">
+                        <i class="ri-menu-line text-lg text-white"></i>
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <!-- Middle Section: ID Connect & Time Container -->
-        <div class="id-time-container">
-            <div class="id-connect-box">
-                <strong>Market Data:</strong> <span id="id-connect-value">Loading...</span>
+        <div id="mobileMenu" class="md:hidden hidden bg-gray-800 border-t border-gray-700">
+            <div class="px-4 py-4 space-y-3">
+                <a href="/main" class="block text-gray-300 hover:text-white transition-colors">Home</a>
+                <a href="/orderplace" class="block text-gray-300 hover:text-white transition-colors">Trade Panel</a>
+                <a href="/activity" class="block text-gray-300 hover:text-white transition-colors">Activity</a>
+                <a href="/controller" class="block text-gray-300 hover:text-white transition-colors">Controller</a>
+                <div class="pt-2 border-t border-gray-700">
+                    <div class="text-green-400 font-medium text-sm">MarketData: Live</div>
+                    <div class="text-gray-400 text-sm">Dubai: 16:04:39</div>
+                    <div class="text-gray-400 text-sm">IST: 17:34:39</div>
+                </div>
             </div>
-            <div class="time-box" id="local-time">Local Time: Loading...</div>
-            <div class="time-box" id="time"></div>
-        </div>  
-    </div>
-    
+        </div>
+    </header>
+    <main class="pt-16 min-h-screen">
+        <div class="px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
 
-    <h1>Daily Trade Log</h1>
+                <div class="lg:col-span-2">
+                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 dark:bg-gradient-to-br dark:from-purple-900 dark:to-pink-900 rounded-lg p-6 shadow-lg border-2 border-purple-300 dark:border-purple-600 h-full flex flex-col">
+                        <h2 class="text-xl font-bold mb-6 bg-gradient-to-r from-purple-700 to-pink-700 bg-clip-text text-transparent dark:from-purple-300 dark:to-pink-300 flex items-center">
+                            <i class="ri-filter-3-line text-purple-600 dark:text-purple-400 mr-2 w-6 h-6 flex items-center justify-center"></i>
+                            Filters
+                        </h2>
+                        <div class="space-y-6 flex-1 flex flex-col justify-between">
+                            <div class="flex justify-between"> <!-- Added flex and justify-between here -->
+                                <div>
+                                    <label class="block text-sm font-bold text-purple-800 dark:text-purple-300 mb-3">Order Type</label>
+                                    <!-- HTML Buttons -->
+                                    <div class="flex flex-wrap gap-3">
+                                        <button class="filter-button active">All Orders</button>
+                                        <button class="filter-button">Macro Order</button>
+                                        <button class="filter-button">ZN Momentum</button>
+                                        <button class="filter-button">ZN Volume</button>
+                                        <button class="filter-button">ZN Chop</button>
+                                        <button class="filter-button">ZN Trend</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-purple-800 dark:text-purple-300 mb-3">Order Status</label>
+                                    <div class="flex flex-wrap gap-3">
+                                        <button class="filter-status active">All Status</button>
+                                        <button class="filter-status">Open Order</button>
+                                        <button class="filter-status">Cancelled Order</button>
+                                        <button class="filter-status">Completed Order</button>
+                                        <button class="filter-status">Rejected Order</button>
+                                    </div>
+                                </div>
+                            </div>
 
-    <!-- Filter Dropdown for Order Types -->
-    <!-- Filter Container -->
-    <div class="filter-container">
-        
-        <!-- Filter by Order Ref -->
-        <label for="order-type-filter">Order Ref:</label>
-        <select id="order-type-filter" onchange="filterOrders()">
-            <option value="all">All Orders</option>
-        </select>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-purple-800 dark:text-purple-300 mb-3 flex items-center">
+                                        <i class="ri-calendar-line text-purple-600 dark:text-purple-400 mr-2 w-4 h-4 flex items-center justify-center"></i>
+                                        From Date
+                                    </label>
+                                    <div class="relative">
+                                        <input id="fromDate" name="from_date" type="date" class="w-full px-4 py-3 bg-white dark:bg-gray-800 border-2 border-purple-300 dark:border-purple-600 rounded-button text-purple-900 dark:text-white focus:outline-none focus:ring-4 focus:ring-purple-200 dark:focus:ring-purple-800 focus:border-purple-500 dark:focus:border-purple-400 shadow-md">
+                                    </div>
+                                </div>
 
-        <!-- Filter by Executed Order Status -->
-        <label for="executed-status-filter">Executed Status:</label>
-        <select id="executed-status-filter" onchange="filterOrders()">
-            <option value="all">All Status</option>
-        </select>
-
-        <!-- Filter by Order Time Range (From and To Date Picker) -->
-        <label for="order-time-from-filter">From Order Time:</label>
-        <input type="date" id="order-time-from-filter" onchange="filterOrders()">
-
-        <label for="order-time-to-filter">To Order Time:</label>
-        <input type="date" id="order-time-to-filter" onchange="filterOrders()">
-    </div>
-    
-    <table id="orders-table">
-        <thead>
-            <tr>
-                <th>Order ID</th>
-                <th>Symbol</th>
-                <th>Action</th>
-                <th>Quantity</th>
-                <th>Limit Price</th>
-                <th>Order Type</th>
-                <th>Order Time</th>
-                <th>Order Executed Price</th>
-                <th>OrderRef</th>
-                <th>Order Status</th>
-                <th> Order Executed Time </th>
-                <th>Order Cancel</th>
-            </tr>
-        </thead>
-        <tbody>
-            <!-- Orders will be dynamically populated here -->
-        </tbody>
-    </table>
-    
-    <script>
-        // Store the current filter value globally
-        // Store current filter values globally
-        let currentFilterValues = {
-            orderRef: 'all',
-            executedStatus: 'all',
-            orderTimeFrom: new Date().toISOString().split('T')[0],  // Default to today
-            orderTimeTo: new Date().toISOString().split('T')[0]     // Default to today
-        };
-
-        // Populate dropdown filters
-        function populateFilterDropdowns() {
-            const orderRefDropdown = document.getElementById('order-type-filter');
-            const statusDropdown = document.getElementById('executed-status-filter');
-            const rows = document.querySelectorAll('#orders-table tbody tr');
-            
-            const orderRefs = new Set();
-            const executedStatuses = new Set();
-
-            // Extract unique values from table rows
-            rows.forEach(row => {
-                const orderRef = row.cells[8]?.textContent.trim();  // OrderRef (9th column)
-                const executedStatus = row.cells[9]?.textContent.trim(); // Executed Order Status (10th column)
-
-                if (orderRef) orderRefs.add(orderRef);
-                if (executedStatus) executedStatuses.add(executedStatus);
-            });
-
-            // Populate OrderRef dropdown
-            orderRefDropdown.innerHTML = '<option value="all">All Orders</option>';
-            orderRefs.forEach(ref => {
-                const option = document.createElement('option');
-                option.value = ref;
-                option.textContent = ref;
-                orderRefDropdown.appendChild(option);
-            });
-
-            // Populate Executed Order Status dropdown
-            statusDropdown.innerHTML = '<option value="all">All Status</option>';
-            executedStatuses.forEach(status => {
-                const option = document.createElement('option');
-                option.value = status;
-                option.textContent = status;
-                statusDropdown.appendChild(option);
-            });
-
-            // Retain previously selected values
-            orderRefDropdown.value = currentFilterValues.orderRef;
-            statusDropdown.value = currentFilterValues.executedStatus;
-            document.getElementById('order-time-from-filter').value = currentFilterValues.orderTimeFrom;
-            document.getElementById('order-time-to-filter').value = currentFilterValues.orderTimeTo;
-        }
-
-        // Apply filtering
-        function filterOrders() {
-            const orderRefFilter = currentFilterValues.orderRef.toLowerCase();
-            const statusFilter = (currentFilterValues.executedStatus || 'all').toLowerCase();
-            const orderTimeFromFilter = currentFilterValues.orderTimeFrom;
-            const orderTimeToFilter = currentFilterValues.orderTimeTo;
-
-            const rows = document.querySelectorAll('#orders-table tbody tr');
-
-            rows.forEach(row => {
-                const orderRefText = (row.cells[8]?.textContent || '').trim().toLowerCase();
-                // Normalize executed status for reliable checks
-                const executedStatusText = (row.cells[9]?.textContent || '').trim().toLowerCase();
-                const orderTimeText = (row.cells[6]?.textContent || '').split(' ')[0] || '';
-
-                // OrderRef filter (simple contains match)
-                const matchOrderRef = (orderRefFilter === 'all' || orderRefText.includes(orderRefFilter));
-
-                // Detect open orders robustly (matches "open", "open order", etc.)
-                const isOpenOrder = executedStatusText.indexOf('open') !== -1;
-
-                let showRow = false;
-
-                if (isOpenOrder) {
-                    // OPEN ORDERS: ignore date filter entirely.
-                    // Still respect the status filter: show only when user selected "all" or "open".
-                    const statusAllowsOpen = (statusFilter === 'all' || statusFilter === 'open' || statusFilter === 'open order');
-                    showRow = matchOrderRef && statusAllowsOpen;
-                } else {
-                    // NON-OPEN ORDERS: apply strict status matching (if a status other than 'all' is chosen)
-                    const matchStatus = (statusFilter === 'all' || executedStatusText === statusFilter);
-                    // Apply date-range filtering for non-open orders (only if user supplied dates)
-                    const matchOrderTime = (
-                        orderTimeFromFilter === "" ||
-                        orderTimeToFilter === "" ||
-                        (orderTimeText >= orderTimeFromFilter && orderTimeText <= orderTimeToFilter)
-                    );
-                    showRow = matchOrderRef && matchStatus && matchOrderTime;
-                }
-
-                row.style.display = showRow ? '' : 'none';
-            });
-        }
-
-        // Fetch and update live orders
-        // Fetch and update live orders
-        let isEditingLimitPrice = false;  // Track if the user is editing limit price
-
-        function fetchLiveOrders() {
-            // Skip fetching data if the user is editing a limit price
-            if (isEditingLimitPrice) {
-                return;
-            }
-
-            fetch('/activity_orders')
-                .then(response => response.json())
-                .then(data => {
-                    const tableBody = document.querySelector("#orders-table tbody");
-                    tableBody.innerHTML = '';  // Clear table
-
-                    data.forEach(order => {
-                        const actionText = 
-                            order.action === 'BUY' || order.action === 'BOT' ? 'Long' : 
-                            order.action === 'SELL' || order.action === 'SLD' ? 'Short' : 
-                            order.action;
-
-                        const actionColor = 
-                            order.action === 'BUY' || order.action === 'BOT' ? 'green' : 
-                            order.action === 'SELL' || order.action === 'SLD' ? 'red' : 
-                            'black';
-
-                        const isOpenOrder = order.executed_order_status === 'Open Order';
-                        const orderTime = order.order_time ? order.order_time.split(' ')[0] : '-';
-                        const limitPrice = order.limitprice ?? '-';
-                        const orderType = order.ordertype ?? '-';
-
-                        // ✅ check if this is a TWS order
-                        const isTwsOrder = order.order_ref && order.order_ref.trim() === 'TWS_Order';
-
-                        const row = document.createElement('tr');
-                        row.innerHTML = `
-                            <td>${order.order_id}</td>
-                            <td>${order.symbol}</td>
-                            <td style="color: ${actionColor};">${actionText}</td>
-                            <td>${order.quantity}</td>
-                            <td class="limit-price-cell" data-order-id="${order.order_id}">
-                                ${isOpenOrder && !isTwsOrder ? 
-                                    `<span class="limit-price" title="Update Limit Price">${limitPrice}</span>
-                                    <input type="text" class="limit-price-input" style="display:none;" value="${limitPrice}" />` 
-                                    : limitPrice}
-                            </td>
-                            <td>${orderType}</td>
-                            <td>${order.order_time || '-'}</td>
-                            <td>${order.order_executed_price}</td>
-                            <td>${order.order_ref}</td>
-                            <td>${order.executed_order_status}</td>
-                            <td>${order.order_executed_time}</td>
-                            <td>
-                                ${isOpenOrder && !isTwsOrder ? 
-                                    `<button class="cancel-btn" data-order-id="${order.order_id}">Cancel</button>
-                                    <button class="update-btn" data-order-id="${order.order_id}" style="display:none; background-color: #e0f7fa; color: #333; border: 1px solid #00796b; padding: 5px 10px;">Price Update</button>` 
-                                    : ''}
-                            </td>
-                        `;
-                        tableBody.appendChild(row);
-
-                        // ✅ Only attach handlers if open and NOT TWS_Order
-                        if (isOpenOrder && !isTwsOrder) {
-                            const limitPriceCell = row.querySelector('.limit-price-cell');
-                            const limitPriceSpan = limitPriceCell.querySelector('.limit-price');
-                            const limitPriceInput = limitPriceCell.querySelector('.limit-price-input');
-                            const updateButton = row.querySelector('.update-btn');
-
-                            // Highlight editable cell
-                            limitPriceCell.style.backgroundColor = '#e0f7fa';
-
-                            // Toggle input field
-                            limitPriceSpan.addEventListener('click', () => {
-                                limitPriceSpan.style.display = 'none';
-                                limitPriceInput.style.display = 'inline';
-                                limitPriceInput.focus();
-                                isEditingLimitPrice = true;
-                            });
-
-                            // Show update button on change
-                            limitPriceInput.addEventListener('input', () => {
-                                updateButton.style.display = 'inline';
-                            });
-
-                            // Restore span on blur
-                            limitPriceInput.addEventListener('blur', () => {
-                                limitPriceSpan.style.display = 'inline';
-                                limitPriceInput.style.display = 'none';
-                                isEditingLimitPrice = false;
-                            });
-
-                            // Cancel button
-                            row.querySelector('.cancel-btn').addEventListener('click', function() {
-                                cancelOrder(order.order_id, order.order_ref);
-                            });
-
-                            // Update button
-                            updateButton.addEventListener('click', function() {
-                                const newLimitPrice = limitPriceInput.value.trim();
-                                if (newLimitPrice && newLimitPrice !== limitPrice) {
-                                    updateLimitPrice(order.order_id, newLimitPrice, order.symbol, order.quantity, order.order_ref, order.action);
-                                    limitPriceSpan.textContent = newLimitPrice;
-                                    limitPriceInput.style.display = 'none';
-                                    limitPriceSpan.style.display = 'inline';
-                                    updateButton.style.display = 'none';
-                                    isEditingLimitPrice = false;
-                                }
-                            });
-                        }
-                    });
-
-                    populateFilterDropdowns();
-                    filterOrders();
-                    // ✅ Apply mobile abbreviation **after table is rendered**
-                    updateMobileOrderRef();
-                })
-                .catch(error => console.error('Error fetching live orders:', error));
-        }
+                                <div>
+                                    <label class="block text-sm font-bold text-purple-800 dark:text-purple-300 mb-3 flex items-center">
+                                        <i class="ri-calendar-check-line text-purple-600 dark:text-purple-400 mr-2 w-4 h-4 flex items-center justify-center"></i>
+                                        To Date
+                                    </label>
+                                    <div class="relative">
+                                        <input id="toDate" name="to_date" type="date" class="w-full px-4 py-3 bg-white dark:bg-gray-800 border-2 border-purple-300 dark:border-purple-600 rounded-button text-purple-900 dark:text-white focus:outline-none focus:ring-4 focus:ring-purple-200 dark:focus:ring-purple-800 focus:border-purple-500 dark:focus:border-purple-400 shadow-md">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
 
+                <div>
+                    <div
+                        class="bg-gradient-to-br from-blue-50 to-cyan-50 dark:bg-gradient-to-br dark:from-blue-900 dark:to-cyan-900 rounded-lg p-6 shadow-lg border-2 border-blue-300 dark:border-blue-600 h-full flex flex-col">
+                        <h2
+                            class="text-xl font-bold mb-6 bg-gradient-to-r from-blue-700 to-cyan-700 bg-clip-text text-transparent dark:from-blue-300 dark:to-cyan-300 flex items-center">
+                            <i
+                                class="ri-pie-chart-line text-blue-600 dark:text-blue-400 mr-2 w-6 h-6 flex items-center justify-center"></i>
+                            Instrument Summary
+                        </h2>
+                        <div class="space-y-4 flex-1 flex flex-col">
+                            <div
+                                class="flex justify-between items-center py-3 px-4 bg-gradient-to-r from-blue-100 to-cyan-100 dark:from-blue-800 dark:to-cyan-800 rounded-lg border-b-2 border-blue-300 dark:border-blue-600">
+                                <span class="font-bold text-blue-800 dark:text-blue-200 flex items-center">
+                                    <i
+                                        class="ri-stock-line text-blue-600 dark:text-blue-400 mr-2 w-4 h-4 flex items-center justify-center"></i>
+                                    Instrument
+                                </span>
+                                <span class="font-bold text-blue-800 dark:text-blue-200 flex items-center">
+                                    <i
+                                        class="ri-calculator-line text-blue-600 dark:text-blue-400 mr-2 w-4 h-4 flex items-center justify-center"></i>
+                                    Quantity
+                                </span>
+                            </div>
+                            <div class="flex-1 space-y-4 flex flex-col justify-center">
+                                <div class="flex justify-between items-center py-3 px-4 bg-gradient-to-r from-emerald-100 to-teal-100 dark:from-emerald-800 dark:to-teal-800 rounded-lg hover:shadow-md transition-all duration-200">
+                                    <span class="text-emerald-800 dark:text-emerald-200 font-semibold">ZB</span>
+                                    <span id="zbCount" class="text-emerald-800 dark:text-emerald-200 font-bold bg-emerald-200 dark:bg-emerald-700 px-3 py-1 rounded-full">0</span>
+                                </div>
+                                <div class="flex justify-between items-center py-3 px-4 bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-800 dark:to-pink-800 rounded-lg hover:shadow-md transition-all duration-200">
+                                    <span class="text-purple-800 dark:text-purple-200 font-semibold">ZN</span>
+                                    <span id="znCount" class="text-purple-800 dark:text-purple-200 font-bold bg-purple-200 dark:bg-purple-700 px-3 py-1 rounded-full">0</span>
+                                </div>
+                                <div class="flex justify-between items-center py-3 px-4 bg-gradient-to-r from-orange-100 to-red-100 dark:from-orange-800 dark:to-red-800 rounded-lg hover:shadow-md transition-all duration-200">
+                                    <span class="text-orange-800 dark:text-orange-200 font-semibold">ZF</span>
+                                    <span id="zfCount" class="text-orange-800 dark:text-orange-200 font-bold bg-orange-200 dark:bg-orange-700 px-3 py-1 rounded-full">0</span>
+                                </div>
+                                <div class="flex justify-between items-center py-3 px-4 bg-gradient-to-r from-indigo-100 to-blue-100 dark:from-indigo-800 dark:to-blue-800 rounded-lg hover:shadow-md transition-all duration-200">
+                                    <span class="text-indigo-800 dark:text-indigo-200 font-semibold">ZT</span>
+                                    <span id="ztCount" class="text-indigo-800 dark:text-indigo-200 font-bold bg-indigo-200 dark:bg-indigo-700 px-3 py-1 rounded-full">0</span>
+                                </div>
+                            </div>
+                                                    </div>
+                    </div>
+                </div>
+            </div>
+            <div
+                class="bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden border border-indigo-200 dark:border-indigo-700">
+                <div
+                    class="px-6 py-4 border-b border-indigo-200 dark:border-indigo-700 bg-gradient-to-r from-indigo-50 to-purple-50 dark:from-indigo-900 dark:to-purple-900">
+                    <h2
+                        class="text-lg font-semibold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent dark:from-indigo-400 dark:to-purple-400">
+                        Trade Log</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead
+                        class="bg-gradient-to-r from-indigo-500 to-purple-600 dark:from-indigo-600 dark:to-purple-700">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Order ID</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Symbol</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Action</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Quantity</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Limit Price</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Order Type</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Order Time(IST)</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Executed Price</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">OrderRef</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Status</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Executed Time(IST)</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Action</th>
+                        </tr>
+                        </thead>
+                        <tbody id="ordersTableBody"
+                            class="divide-y divide-gray-200 dark:divide-gray-700 bg-white dark:bg-gray-800">
+                        <!-- Rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
 
-
-
-
-        // Event listeners
-        document.getElementById('order-type-filter').addEventListener('change', function() {
-            currentFilterValues.orderRef = this.value;
-            filterOrders();
-        });
-        document.getElementById('executed-status-filter').addEventListener('change', function() {
-            currentFilterValues.executedStatus = this.value;
-            filterOrders();
-        });
-        document.getElementById('order-time-from-filter').addEventListener('change', function() {
-            currentFilterValues.orderTimeFrom = this.value;
-            filterOrders();
-        });
-        document.getElementById('order-time-to-filter').addEventListener('change', function() {
-            currentFilterValues.orderTimeTo = this.value;
-            filterOrders();
-        });
-        
-        // Fetch orders every 5 seconds
-        // Start the interval after the initial fetch
-        setInterval(() => {
-            if (!isEditingLimitPrice) {
-                fetchLiveOrders(); // Only fetch data if not editing
-            }
-        }, 15000);
-        fetchLiveOrders();
-
-        // fetch the id connect and diconnect
-        function fetchIDConnect() {
-            fetch('/get_id_connect')  // Flask route to get the ID Connect value
-                .then(response => response.json())
-                .then(data => {
-                    const idConnectValue = document.querySelector('#id-connect-value');
-                    let value = data.idConnect;  // Get the value from the response
-                    
-                    // Directly display the original value from the response
-                    idConnectValue.textContent = value;
-
-                    // Change the color based on the value
-                    if (value === "Live") {
-                        idConnectValue.style.color = "green";  // Set text color to green if live
-                    } else if (value === "Delayed") {
-                        idConnectValue.style.color = "red";  // Set text color to red if delayed
-                    } else {
-                        idConnectValue.style.color = "black";  // Default color if it's something else
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching ID Connect:', error);
-                    const idConnectValue = document.querySelector('#id-connect-value');
-                    idConnectValue.textContent = 'Error fetching data';
-                    idConnectValue.style.color = 'black';  // Set the color to black in case of error
-                });
-        }
-
-            // Call the function to fetch the value every 5 seconds (5000 ms)
-            setInterval(fetchIDConnect, 5000);
-            // Call the function to fetch the value
-            fetchIDConnect();
-
-        // for live Indian time
-        function updateTime() {
-            const currentTime = new Date();
-
-            // IST
-            const istFormatter = new Intl.DateTimeFormat('en-IN', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-                timeZone: 'Asia/Kolkata'
-            });
-
-            // Dubai
-            const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-                timeZone: 'Asia/Dubai'
-            });
-
-            document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
-            document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
-        }
-        updateTime();  // Run once on page load
-        setInterval(updateTime, 1000);  // Update every second
-
-
-        // Function to cancel an order by sending orderId to the server
-        function cancelOrder(orderId,order_ref) {
-                if (confirm('Are you sure you want to cancel this order?')) {
-                    // Send the orderId to Flask for cancellation
-                    fetch('/cancel_order', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({ orderId: orderId,order_ref : order_ref})
-                    })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.success) {
-                            alert('Order canceled successfully');
-                            fetchLiveOrders();  // Refresh the live orders list after successful cancellation
-                        } else {
-                            // return
-                            alert('Failed to cancel order');
-                        }
-                    })
-                    .catch(error => {
-                        console.error('Error during order cancellation:', error);
-                
-                    });
-                }
-                }
-
-
-        // Function to update the limit price on the server
-        // Function to update the limit price on the server with additional data
-        function updateLimitPrice(orderId, newLimitPrice, symbol, qty, orderRef, action) {
-            fetch('/update_limit_price', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({
-                    orderId: orderId,         // Include order ID
-                    newLimitPrice: newLimitPrice,  // New limit price
-                    symbol: symbol,           // Include symbol
-                    qty: qty,                 // Quantity
-                    orderRef: orderRef,       // Include order reference
-                    action: action            // Action (Buy/Sell/Etc.)
-                })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    // Show success SweetAlert2 popup
-                    Swal.fire({
-                        title: 'Success!',
-                        text: 'Limit price updated successfully',
-                        icon: 'success',
-                        confirmButtonText: 'Ok',
-                    });
-                } else {
-                    // Show error SweetAlert2 popup
-                    Swal.fire({
-                        title: 'Failed!',
-                        text: 'Failed to update limit price',
-                        icon: 'error',
-                        confirmButtonText: 'Retry',
-                    });
-                }
-            })
-            .catch(error => {
-                console.error('Error during limit price update:', error);
-                // Show error SweetAlert2 popup in case of network or other issues
-                Swal.fire({
-                    title: 'Error!',
-                    text: 'An error occurred during the limit price update.',
-                    icon: 'error',
-                    confirmButtonText: 'Close',
-                });
-            });
-        }
-        
-        // Rename "Quantity" -> "Qty" and "Symbol" -> "Sym" on mobile
-        function updateMobileColumnNames() {
-            const ths = document.querySelectorAll('#orders-table th');
-            if (window.innerWidth <= 768) {
-                ths.forEach(th => {
-                    const text = th.textContent.trim();
-                    if (text === 'Quantity') {
-                        th.textContent = 'Qty';
-                    } else if (text === 'Symbol') {
-                        th.textContent = 'Sym';
-                    }
-                });
-            } else {
-                // Reset back to original on larger screens
-                ths.forEach(th => {
-                    const text = th.textContent.trim();
-                    if (text === 'Qty') {
-                        th.textContent = 'Quantity';
-                    } else if (text === 'Sym') {
-                        th.textContent = 'Symbol';
-                    }
-                });
-            }
-        }
-
-        // Run on page load and window resize
-        window.addEventListener('load', updateMobileColumnNames);
-        window.addEventListener('resize', updateMobileColumnNames);
-
-
-        
-
-        // Update OrderRef column for mobile view
-        function updateMobileOrderRef() {
-            if (window.innerWidth <= 768) {
-                const rows = document.querySelectorAll('#orders-table tbody tr');
-                rows.forEach(row => {
-                    const orderRefCell = row.cells[8]; // OrderRef is 9th column (index 8)
-                    if (orderRefCell) {
-                        const originalText = orderRefCell.getAttribute('data-original') || orderRefCell.textContent.trim();
-
-                        // Store the original text in a data attribute to reset later
-                        orderRefCell.setAttribute('data-original', originalText);
-
-                        // Modify the text for mobile
-                        if (originalText === 'Macro_Order') {
-                            orderRefCell.textContent = 'Macro';
-                        } else if (originalText === 'TWS_Order') {
-                            orderRefCell.textContent = 'TWS';
-                        } else {
-                            orderRefCell.textContent = 'Algo';
-                        }
-                    }
-                });
-            } else {
-                // Reset to original text on desktop
-                const rows = document.querySelectorAll('#orders-table tbody tr');
-                rows.forEach(row => {
-                    const orderRefCell = row.cells[8];
-                    if (orderRefCell && orderRefCell.getAttribute('data-original')) {
-                        orderRefCell.textContent = orderRefCell.getAttribute('data-original');
-                    }
-                });
-            }
-        }
-
-        // Run on page load and window resize
-        // window.addEventListener('load', updateMobileOrderRef);
-        window.addEventListener('resize', updateMobileOrderRef);
-
-    
-    </script>
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-container">
-            <small>© 2025 <strong>Quant FI Trading Team</strong>. All rights reserved.</small>
+            </div>
+        </div>
+    </main>
+    <footer class="bg-gray-800 dark:bg-gray-800 border-t border-gray-700 py-8">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-gray-400">
+                © 2025 Quant FI Trading Team. All rights reserved.
+            </div>
         </div>
     </footer>
+    <script id="themeToggle">
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('themeToggle');
+            const html = document.documentElement;
+            const body = document.body;
+            const themeIcon = themeToggle.querySelector('i');
+            function updateTheme(isDark) {
+                if (isDark) {
+                    html.classList.add('dark');
+                    body.classList.add('dark', 'bg-gray-900', 'text-white');
+                    body.classList.remove('bg-gradient-to-br', 'from-blue-50', 'to-indigo-100', 'text-gray-900');
+                    themeIcon.className = 'ri-sun-line text-lg text-white';
+                } else {
+                    html.classList.remove('dark');
+                    body.classList.remove('dark', 'bg-gray-900', 'text-white');
+                    body.classList.add('bg-gradient-to-br', 'from-blue-50', 'to-indigo-100', 'text-gray-900');
+                    themeIcon.className = 'ri-moon-line text-lg text-white';
+                }
+            }
+            updateTheme(true);
+            themeToggle.addEventListener('click', function () {
+                const isDark = html.classList.contains('dark');
+                updateTheme(!isDark);
+            });
+        });
+    </script>
+    <script id="mobileMenu">
+        document.addEventListener('DOMContentLoaded', function () {
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const mobileMenu = document.getElementById('mobileMenu');
+            const menuIcon = mobileMenuToggle.querySelector('i');
+            mobileMenuToggle.addEventListener('click', function () {
+                const isHidden = mobileMenu.classList.contains('hidden');
+                if (isHidden) {
+                    mobileMenu.classList.remove('hidden');
+                    menuIcon.className = 'ri-close-line text-lg';
+                } else {
+                    mobileMenu.classList.add('hidden');
+                    menuIcon.className = 'ri-menu-line text-lg';
+                }
+            });
+        });
+    </script>
+    <script id="filterButtons">
+        document.addEventListener('DOMContentLoaded', function () {
+            const filterGroups = document.querySelectorAll('.space-y-4 > div');
+            filterGroups.forEach(group => {
+                const buttons = group.querySelectorAll('button');
+                buttons.forEach(button => {
+                    button.addEventListener('click', function () {
+                        buttons.forEach(btn => {
+                            btn.classList.remove('bg-primary', 'text-white');
+                            btn.classList.add('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+                        });
+                        this.classList.remove('bg-gray-700', 'text-gray-300', 'hover:bg-gray-600');
+                        this.classList.add('bg-primary', 'text-white');
+                    });
+                });
+            });
+        });
+    </script>
 
-    
+    <script src="js/share.js"></script>
+
+    <!-- Js For activity all funcation fetch data , fillter , cancel order or update order -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const today = new Date().toISOString().split('T')[0];
+    const fromInput = document.getElementById('fromDate');
+    const toInput = document.getElementById('toDate');
+    const typeButtons = document.querySelectorAll(".filter-button");    // Order Type
+    const statusButtons = document.querySelectorAll(".filter-status"); // Order Status
+    const tbody = document.getElementById("ordersTableBody");
+
+    fromInput.value = today;
+    toInput.value = today;
+
+    let refreshInterval = null;
+    let allOrders = [];
+    let currentTypeFilter = "";      // Order Type
+    let currentStatusFilter = "";    // Order Status
+    let editingOrderId = null;       // which order is currently being edited (if any)
+
+    // Mapping button text → order_ref prefix
+    const typeMap = {
+        "All Orders": "",
+        "Macro Order": "Macro_Order",
+        "ZN Momentum": "ZN_Momentum_5",
+        "ZN Volume": "ZN_Volume_Spike_60",
+        "ZN Chop": "ZN_Chop_30",
+        "ZN Trend": "ZN_Trend_60"
+    };
+
+    // Start/stop auto refresh (use these; do not call setInterval directly)
+    function startAutoRefresh() {
+        stopAutoRefresh();
+        refreshInterval = setInterval(loadOrders, 5000);
+    }
+    function stopAutoRefresh() {
+        if (refreshInterval) {
+            clearInterval(refreshInterval);
+            refreshInterval = null;
+        }
+    }
+
+    // Fetch orders from backend
+    function loadOrders() {
+        const fromDate = fromInput.value;
+        const toDate = toInput.value;
+
+        // if user is editing, skip refresh (defense in depth)
+        if (editingOrderId) return;
+
+        fetch(`/activity-route?from_date=${fromDate}&to_date=${toDate}`)
+            .then(res => res.json())
+            .then(data => {
+                allOrders = data || [];
+                applyFilters();
+            })
+            .catch(err => console.error("Error fetching orders:", err));
+    }
+
+    // Apply both Type and Status filters
+    function applyFilters() {
+        let filteredOrders = allOrders.slice();
+
+        if (currentTypeFilter) {
+            filteredOrders = filteredOrders.filter(o => (o.order_ref || "").startsWith(currentTypeFilter));
+        }
+
+        if (currentStatusFilter && currentStatusFilter !== "All Status") {
+            filteredOrders = filteredOrders.filter(o => o.executed_order_status === currentStatusFilter);
+        }
+
+        showOrders(filteredOrders);
+        updateSummary(filteredOrders);
+    }
+
+    // Update symbol-wise summary (ZB/ZN/ZF/ZT) — keep as before
+    function updateSummary(orders) {
+        const symbols = ["ZB", "ZN", "ZF", "ZT"];
+        const summary = { ZB: 0, ZN: 0, ZF: 0, ZT: 0 };
+
+        orders.forEach(order => {
+            if (order.executed_order_status === "Completed Order" && symbols.includes(order.symbol)) {
+                summary[order.symbol] += Number(order.quantity) || 0;
+            }
+        });
+
+        const safeSet = (id, v) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = v;
+        };
+        safeSet('zbCount', summary.ZB);
+        safeSet('znCount', summary.ZN);
+        safeSet('zfCount', summary.ZF);
+        safeSet('ztCount', summary.ZT);
+    }
+
+    // Render table rows
+    function showOrders(orders) {
+        tbody.innerHTML = "";
+
+        orders.forEach(order => {
+            const actionLabel = order.action === "BOT"
+                ? `<span class="px-2 py-1 text-xs font-medium bg-green-900 text-green-300 rounded">Long</span>`
+                : `<span class="px-2 py-1 text-xs font-medium bg-red-900 text-red-300 rounded">Short</span>`;
+
+            let statusLabel = "";
+            switch(order.executed_order_status) {
+                case "Open Order": statusLabel = `<span class="px-2 py-1 text-xs font-medium bg-blue-900 text-blue-300 rounded">Open Order</span>`; break;
+                case "Cancelled Order": statusLabel = `<span class="px-2 py-1 text-xs font-medium bg-gray-700 text-gray-300 rounded">Cancelled Order</span>`; break;
+                case "Completed Order": statusLabel = `<span class="px-2 py-1 text-xs font-medium bg-green-900 text-green-300 rounded">Completed Order</span>`; break;
+                default: statusLabel = `<span class="px-2 py-1 text-xs font-medium bg-yellow-900 text-yellow-300 rounded">${order.executed_order_status || "-"}</span>`;
+            }
+
+            // Limit price cell: give it an id so we can replace its content while editing
+            const limitCellHtml = (order.executed_order_status === "Open Order")
+                ? `<div id="limit-cell-${order.order_id}" class="limit-cell">
+                       <span class="editable-limit cursor-pointer text-blue-600 font-semibold" data-orderid="${order.order_id}" data-price="${escapeHtml(order.limitprice ?? '')}">${escapeHtml(order.limitprice ?? '')}</span>
+                   </div>`
+                : `<div id="limit-cell-${order.order_id}" class="limit-cell">${escapeHtml(order.limitprice ?? '-')}</div>`;
+
+            // Action cell: Cancel (always shown for Open) + placeholders for update/cancel-edit buttons
+            const actionBtns = (order.executed_order_status === "Open Order")
+                ? `<div id="action-cell-${order.order_id}" class="flex flex-col items-start gap-2">
+                       <button id="cancel-btn-${order.order_id}" onclick="cancelOrder('${order.order_id}', '${order.order_ref}')"
+                                class="px-3 py-1 text-xs font-medium bg-red-900 text-red-300 rounded-button hover:bg-red-800 transition-colors whitespace-nowrap">
+                           Cancel
+                       </button>
+                       <div id="edit-controls-${order.order_id}" class="flex gap-2"></div>
+                   </div>`
+                : `<span class="text-gray-400">-</span>`;
+
+            const row = document.createElement("tr");
+            row.className = "hover:bg-indigo-50 dark:hover:bg-gray-700 transition-colors";
+            row.innerHTML = `
+                <td class="px-4 py-4 text-sm text-gray-900 dark:text-white font-medium">${order.order_id}</td>
+                <td class="px-4 py-4 text-sm text-gray-900 dark:text-white font-medium">${escapeHtml(order.symbol)}</td>
+                <td class="px-4 py-4 text-sm">${actionLabel}</td>
+                <td class="px-4 py-4 text-sm text-gray-900 dark:text-white">${escapeHtml(order.quantity)}</td>
+                <td class="px-4 py-4 text-sm text-gray-900 dark:text-white">${limitCellHtml}</td>
+                <td class="px-4 py-4 text-sm text-gray-900 dark:text-white">${escapeHtml(order.ordertype)}</td>
+                <td class="px-4 py-4 text-sm text-gray-600 dark:text-gray-300">${escapeHtml(order.order_time)}</td>
+                <td class="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">${escapeHtml(order.order_executed_price ?? "-")}</td>
+                <td class="px-4 py-4 text-sm text-gray-900 dark:text-white">${escapeHtml(order.order_ref)}</td>
+                <td class="px-4 py-4 text-sm">${statusLabel}</td>
+                <td class="px-4 py-4 text-sm text-gray-500 dark:text-gray-400">${escapeHtml(order.order_executed_time ?? "-")}</td>
+                <td class="px-4 py-4 text-sm">${actionBtns}</td>
+            `;
+            tbody.appendChild(row);
+        });
+    }
+
+    // Delegated click handler for editable limit spans
+    tbody.addEventListener('click', (e) => {
+        const el = e.target;
+        // Only react if user clicked the editable span
+        if (el.classList && el.classList.contains('editable-limit')) {
+            const orderId = el.dataset.orderid;
+            // prevent multiple edits
+            if (editingOrderId && editingOrderId !== orderId) return;
+            if (!orderId) return;
+
+            // stop auto refresh while editing
+            stopAutoRefresh();
+            editingOrderId = orderId;
+
+            // replace limit cell content with an input
+            const limitCell = document.getElementById(`limit-cell-${orderId}`);
+            const oldPrice = el.dataset.price ?? '';
+            if (!limitCell) return;
+            limitCell.innerHTML = `<input id="priceInput-${orderId}" type="text" value="${escapeHtml(oldPrice)}"
+                                            class="border px-2 py-1 text-sm w-28 text-blue-700 font-semibold rounded">`;
+
+            // show Update + Cancel-edit buttons in action cell
+            const editControls = document.getElementById(`edit-controls-${orderId}`);
+            if (editControls) {
+                editControls.innerHTML = `
+                    <button id="update-btn-${orderId}" class="px-3 py-1 text-xs font-medium bg-blue-900 text-blue-300 rounded hover:bg-blue-800">Update</button>
+                    <button id="cancel-edit-btn-${orderId}" class="px-3 py-1 text-xs font-medium bg-gray-700 text-gray-200 rounded hover:bg-gray-600">Cancel</button>
+                `;
+                // wire those buttons
+                document.getElementById(`update-btn-${orderId}`).addEventListener('click', () => {
+                    const val = document.getElementById(`priceInput-${orderId}`).value.trim();
+                    doUpdateLimit(orderId, val);
+                });
+                document.getElementById(`cancel-edit-btn-${orderId}`).addEventListener('click', () => {
+                    cancelEdit(orderId);
+                    startAutoRefresh();
+                });
+            }
+
+            // allow Enter/Escape on input
+            const inp = document.getElementById(`priceInput-${orderId}`);
+            if (inp) {
+                inp.focus();
+                inp.select();
+                inp.addEventListener('keydown', (ev) => {
+                    if (ev.key === 'Enter') {
+                        const val = inp.value.trim();
+                        doUpdateLimit(orderId, val);
+                    } else if (ev.key === 'Escape') {
+                        cancelEdit(orderId);
+                        startAutoRefresh();
+                    }
+                });
+            }
+        }
+    });
+
+    // Perform the update and resume refresh when done
+    function doUpdateLimit(orderId, newPrice) {
+        if (!newPrice) {
+            alert('Enter a valid limit price (e.g. 112-12)');
+            return;
+        }
+
+        fetch('/update_limit_price', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId, limitprice: newPrice })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data && data.success) {
+                editingOrderId = null;
+                startAutoRefresh();
+                loadOrders(); // refresh immediately
+            } else {
+                alert(data.message || 'Failed to update limit price!');
+                // keep in edit mode so user can retry
+            }
+        })
+        .catch(err => {
+            console.error('Update error:', err);
+            alert('Error updating limit price (see console).');
+        });
+    }
+
+    // Cancel edit UI for a specific row (revert to original display)
+    function cancelEdit(orderId) {
+        const ord = allOrders.find(o => String(o.order_id) === String(orderId));
+        const limitCell = document.getElementById(`limit-cell-${orderId}`);
+        const editControls = document.getElementById(`edit-controls-${orderId}`);
+        if (limitCell) {
+            const val = ord ? (ord.limitprice ?? '-') : '-';
+            limitCell.innerHTML = `<span class="editable-limit cursor-pointer text-blue-600 font-semibold" data-orderid="${orderId}" data-price="${escapeHtml(val)}">${escapeHtml(val)}</span>`;
+        }
+        if (editControls) editControls.innerHTML = '';
+        editingOrderId = null;
+    }
+
+    // Cancel order function (unchanged)
+    window.cancelOrder = function(orderId, orderRef) {
+        fetch('/cancel_order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ orderId, order_ref: orderRef })
+        })
+        .then(res => res.json())
+        .then(data => {
+            alert(data.message || 'Order canceled successfully!');
+            loadOrders();
+        })
+        .catch(err => console.error(err));
+    };
+
+    // wire type buttons (single listener per button)
+    typeButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            currentTypeFilter = typeMap[btn.textContent.trim()] || "";
+
+            // visual highlight (use CSS class 'active-filter' in your stylesheet)
+            typeButtons.forEach(b => b.classList.remove("active-filter"));
+            btn.classList.add("active-filter");
+
+            applyFilters();
+        });
+    });
+
+    // wire status buttons
+    statusButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            currentStatusFilter = btn.textContent.trim();
+
+            statusButtons.forEach(b => b.classList.remove("active-filter"));
+            btn.classList.add("active-filter");
+
+            applyFilters();
+        });
+    });
+
+    // helper to escape HTML (prevents injection when inserting values)
+    function escapeHtml(unsafe) {
+        if (unsafe === null || unsafe === undefined) return '';
+        return String(unsafe)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    // initial load + start auto refresh
+    loadOrders();
+    startAutoRefresh();
+
+    // reload when dates change (these should also reset filters if you want)
+    fromInput.addEventListener('change', () => { loadOrders(); });
+    toInput.addEventListener('change', () => { loadOrders(); });
+});
+</script>
+
+<!-- js for active order type toggling -->
+<script>
+    const typeButtons = document.querySelectorAll(".filter-button");
+    typeButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            // Remove active from all
+            typeButtons.forEach(b => b.classList.remove("active"));
+            // Add active to clicked button
+            btn.classList.add("active");
+        });
+    });
+
+</script>
+
+
+<!-- JS for active toggling order status-->
+<script>
+const statusButtons = document.querySelectorAll(".filter-status");
+statusButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+        statusButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+    });
+});
+</script>
+
+
+<script>
+function updateClockAndMarketData() {
+    const currentTime = new Date();
+
+    // IST Time
+    const istFormatter = new Intl.DateTimeFormat('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Kolkata'
+    });
+
+    // Dubai Time
+    const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Dubai'
+    });
+
+    // Update clock
+    const istEl = document.getElementById("ist-time");
+    const dubaiEl = document.getElementById("dubai-time");
+    if(istEl) istEl.textContent = `IST: ${istFormatter.format(currentTime)}`;
+    if(dubaiEl) dubaiEl.textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
+
+    // Fetch MarketData
+    fetch('/get_id_connect')
+        .then(res => res.json())
+        .then(data => {
+            const value = data.idConnect;
+            const marketEl = document.getElementById('id-connect-value');
+            if(marketEl) {
+                marketEl.textContent = `MarketData: ${value}`;
+                marketEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
+            }
+        })
+        .catch(err => {
+            console.error('Error fetching MarketData:', err);
+            const marketEl = document.getElementById('id-connect-value');
+            if(marketEl) { marketEl.textContent = 'MarketData: Error'; marketEl.style.color = 'black'; }
+        });
+}
+
+// Run immediately
+updateClockAndMarketData();
+
+// Refresh every 1 second (clock) & MarketData every 5 seconds
+setInterval(() => {
+    updateClockAndMarketData();
+}, 1000);
+</script>
+
 </body>
+
 </html>
-
-
-
-
