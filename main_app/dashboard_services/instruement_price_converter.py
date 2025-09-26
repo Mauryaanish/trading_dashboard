@@ -76,15 +76,6 @@ def convert_time_utc_to_dubai(datetime_str):
     return dubai_time.strftime("%Y-%m-%d %H:%M:%S")
 
 
-## This use for datetime in str
-def import_dubai_time():
-    try:
-        dubai_tz = pytz.timezone("Asia/Dubai")
-        dubai_time = datetime.now(dubai_tz)
-        dubai_datetime = dubai_time.strftime("%Y-%m-%d %H:%M:%S")
-    except Exception as e:
-        print(f'error in import dubai time: {e}')
-    return dubai_datetime 
 
 
 
@@ -171,6 +162,15 @@ def import_utc_time():
     return utc_datetime
 
 
+## This use for datetime in str
+def import_dubai_time():
+    try:
+        dubai_tz = pytz.timezone("Asia/Dubai")
+        dubai_time = datetime.now(dubai_tz)
+        dubai_datetime = dubai_time.strftime("%Y-%m-%d %H:%M:%S")
+    except Exception as e:
+        print(f'error in import dubai time: {e}')
+    return dubai_datetime 
 
 
 
@@ -211,3 +211,25 @@ def utc_to_dubai_datetime(dt_str):
 
     # Return in desired format
     return dubai_dt.strftime("%Y-%m-%d %H:%M:%S")
+
+
+
+def utc_to_ist_datetime(dt_str):
+    if not dt_str:
+        return None
+
+    # Timezones
+    utc = pytz.timezone('UTC')
+    ist = pytz.timezone('Asia/Kolkata')
+
+    try:
+        # Parse string as UTC datetime
+        utc_dt = utc.localize(datetime.strptime(dt_str, "%Y-%m-%d %H:%M:%S"))
+    except ValueError:
+        return None  # invalid input format
+
+    # Convert to IST
+    ist_dt = utc_dt.astimezone(ist)
+
+    # Return as string in same format
+    return ist_dt.strftime("%Y-%m-%d %H:%M:%S")

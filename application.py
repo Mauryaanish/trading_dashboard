@@ -642,10 +642,10 @@ def activity_orders():
                 'limitprice' : order.limitprice,
                 "quantity": order.quantity,
                 'order_ref' : order.orderref,
-                'order_time' : utc_to_dubai_datetime(order.order_time),
+                'order_time' : utc_to_ist_datetime(order.order_time),
                 'order_executed_price' : order.executed_price,
                 'order_executed_time': (
-                                utc_to_dubai_datetime(order.executed_order_time)
+                                utc_to_ist_datetime(order.executed_order_time)
                                 if order.executed_order_time and str(order.executed_order_time).strip() not in ['None', '']
                                 else None
                             ),
@@ -701,10 +701,10 @@ def receive_dates():
                 "limitprice": order.limitprice,
                 "quantity": order.quantity,
                 "order_ref": order.orderref,
-                "order_time": utc_to_dubai_datetime(order.order_time),
+                "order_time": utc_to_ist_datetime(order.order_time),
                 "order_executed_price": order.executed_price,
                 "order_executed_time": (
-                    utc_to_dubai_datetime(order.executed_order_time)
+                    utc_to_ist_datetime(order.executed_order_time)
                     if order.executed_order_time and str(order.executed_order_time).strip() not in ['None', '']
                     else None
                 ),
@@ -1130,15 +1130,9 @@ def run_ib_api():
    
     # ib_app.connect('127.0.0.1', 4002, 2)
     print(f"Current Date Time:{current_datetime} | Starting IB API... Ip : {ip} | Port: {port} | Client ID: {client_id}")
-    # ib_app.connect(ip, port, client_id)
-    #ib_app.connect('127.0.0.1', 4002, 2)
-    #ib_app.connect(ip, port, client_id)
-    #ib_app.connect('192.168.52.139' , 5002 , 15)
     time.sleep(10)
     threading.Thread(target=ib_app.run).start()
 
-
-    print(f"Current Date Time : {current_datetime} | IB API Thread started. proceeding for continuous requests")
     time.sleep(1)  # Allow time for connection
 
     ib_app.continuous_requests()  # Request market data

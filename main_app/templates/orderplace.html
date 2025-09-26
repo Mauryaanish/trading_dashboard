@@ -18,10 +18,8 @@
     <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
     <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
     <style>
-        :where([class^="ri-"])::before {
+         :where([class^="ri-"])::before {
             content: "\f3c2";
         }
 
@@ -236,183 +234,57 @@
 </head>
 
 <body class="bg-gray-50 min-h-screen">
+    <header class="fixed top-0 left-0 right-0 bg-white shadow-sm border-b border-gray-200 z-50">
+       <!-- Processing Overlay -->
+        <div id="order-processing-overlay" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 hidden">
+            <div class="flex flex-col items-center gap-3">
+                <div class="w-16 h-16 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+                <p class="text-white font-semibold text-lg">Processing your order...</p>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="fixed inset-0 flex items-center justify-center z-50 pointer-events-none flex-col gap-3"></div>
 
 
-    <header
-        class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-sm z-50 border-b border-gray-200 dark:border-gray-700">
-        <div class="px-4 sm:px-6 lg:px-8">
+        <div class="px-4 lg:px-8">
             <div class="flex items-center justify-between h-16">
-
-                <!-- Logo
-                <div class="flex items-center flex-shrink-0">
-                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="h-10 w-auto rounded-sm">
-                </div> -->
-                <!-- Logo -->
-                <div class="flex items-center flex-shrink-0">
-                    <!-- Light mode logo -->
-                    <img src="{{ url_for('static', filename='logo-light.png') }}" 
-                        alt="Logo Light" 
-                        class="h-10 w-auto rounded-sm block dark:hidden">
-
-                    <!-- Dark mode logo -->
-                    <img src="{{ url_for('static', filename='logo-dark.png') }}" 
-                        alt="Logo Dark" 
-                        class="h-10 w-auto rounded-sm hidden dark:block">
+                <div class="flex items-center space-x-8">
+                    <div class="font-['Pacifico'] text-xl text-primary">logo</div>
+                    <nav class="hidden lg:flex items-center space-x-6">
+                        <a href="/main" class="text-gray-900 hover:text-primary transition-colors">Home</a>
+                        <a href="/orderplace" class="text-gray-900 hover:text-primary transition-colors">Trade Panel</a>
+                        <a href="/activity" class="text-gray-900 hover:text-primary transition-colors">Activity</a>
+                        <a href="/controller" class="text-gray-900 hover:text-primary transition-colors">Controller</a>
+                        <a href="#" class="text-gray-900 hover:text-primary transition-colors">MarketData</a>
+                    </nav>
                 </div>
-
-                <!-- Navbar Links -->
-                <nav class="flex items-center justify-between lg:justify-start space-x-4 w-full lg:w-auto">
-
-                    <!-- Desktop only links -->
-                    <a href ="/main"
-                    class="hidden lg:block px-4 py-2 text-primary hover:bg-primary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
-                    Home
-                    </a>
-                    <!-- <a href="/orderplace"
-                    class="hidden lg:block px-4 py-2 text-primary hover:bg-primary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
-                    Trade Panel
-                    </a> -->
-                    <a href="/activity"
-                    class="hidden lg:block px-4 py-2 text-secondary hover:bg-secondary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
-                    Activity
-                    </a>
-                    <a href="/controller"
-                    class="hidden lg:block px-4 py-2 text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
-                    Controller
-                    </a>
-
-                    <!-- MarketData -->
-                    <!-- Desktop: full text -->
-                    <a href="#" class="hidden lg:block px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
-                        MarketData: <span id="id-connect-value">--</span>
-                    </a>
-
-                    <!-- Mobile: only status -->
-                    <a href="#" class="lg:hidden px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
-                        <span id="id-connect-value-mobile">--</span>
-                    </a>
-
-                    <!-- Desktop: Time Display -->
-                    <div class="hidden lg:flex items-center space-x-4 text-sm">
-                        <span id="local-time"
-                            class="font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">
-                            Dubai: --
-                        </span>
-                        <span id="time"
-                            class="font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-                            IST: --
-                        </span>
-                    </div>                   
-
-                </nav>
-
-                <!-- Right Section -->
                 <div class="flex items-center space-x-4">
-
-                    <!-- Dark/Light Mode Toggle -->
-                    <button id="theme-toggle"
-                            class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300 !rounded-button">
-                        <i class="ri-sun-line dark:hidden text-lg text-yellow-500"></i>
-                        <i class="ri-moon-line hidden dark:block text-yellow-400"></i>
-                    </button>
-
-                    <!-- Account Dropdown -->
-                    <div class="relative">
-                        <button id="account-btn"
-                            class="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg font-medium shadow hover:bg-blue-600 transition-all">
-                            <i class="ri-user-line"></i>
-                            <span>Account</span>
-                            <i class="ri-arrow-down-s-line"></i>
-                        </button>
-
-                        <!-- Dropdown -->
-                        <div id="account-dropdown"
-                            class="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden hidden z-50">
-                            
-                            <!-- Main Section -->
-                            <div class="py-2">
-                                <a href="/account_value"
-                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition">
-                                    <i class="ri-bank-card-line mr-2 text-blue-500"></i> Live Account Value
-                                </a>
-                                <a href="/p&l"
-                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/30 transition">
-                                    <i class="ri-line-chart-line mr-2 text-green-500"></i> P&L Dashboard
-                                </a>
-                                <a href="/HeatMapPlot"
-                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 transition">
-                                    <i class="ri-bar-chart-grouped-line mr-2 text-purple-500"></i> Portfolio Analytics
-                                </a>
-                                <a href="/errorlog"
-                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition">
-                                    <i class="ri-alert-line mr-2 text-orange-500"></i> Error Log
-                                </a>
-                            </div>
-
-                            <!-- Reset Section -->
-                            <div class="border-t border-gray-200 dark:border-gray-700">
-                                <a href="/restart"
-                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
-                                    <i class="ri-refresh-line mr-2"></i> Soft Reset
-                                </a>
-                                <a href="/restart_pc"
-                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
-                                    <i class="ri-shut-down-line mr-2"></i> Hard Reset
-                                </a>
-                            </div>
-
-                            <!-- Logout Section -->
-                            <div class="border-t border-gray-200 dark:border-gray-700">
-                                <a href="/logout"
-                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
-                                    <i class="ri-logout-box-line mr-2 text-gray-500"></i> Logout
-                                </a>
-                            </div>
-                        </div>
+                    <div class="hidden md:flex items-center space-x-4 text-sm text-gray-600">
+                        <div>Dubai: <span class="font-medium" id="dubai-time">15:20:18</span></div>
+                        <div>IST: <span class="font-medium" id="ist-time">16:50:18</span></div>
                     </div>
-
-
-                    <!-- Hamburger Menu -->
-                    <button id="mobile-menu-btn"
-                            class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
-                        <i class="ri-menu-line"></i>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-sm text-gray-600">Light</span>
+                        <div class="toggle-switch" id="theme-toggle"></div>
+                        <span class="text-sm text-gray-600">Dark</span>
+                    </div>
+                    <button class="lg:hidden w-8 h-8 flex items-center justify-center" id="mobile-menu-btn">
+                        <i class="ri-menu-line text-xl"></i>
                     </button>
-
                 </div>
             </div>
         </div>
-
-        <!-- Mobile Dropdown Menu -->
-        <div id="mobile-menu"
-            class="lg:hidden hidden absolute top-16 inset-x-0 mx-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-40">
-            <div class="py-4 divide-y divide-gray-200 dark:divide-gray-700">
-                
-                <a href="/main"
-                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
-                🏠 Home
-                </a>                
-                
-                <!-- <a href="/orderplace"
-                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
-                📊 Trade Panel
-                </a> -->
-                
-                <a href="/activity"
-                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-secondary hover:text-white transition-colors font-medium">
-                📈 Activity
-                </a>
-                
-                <a href="/controller"
-                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-purple-500 hover:text-white rounded-b-lg transition-colors font-medium">
-                🎛 Controller
-                </a>
-            </div>
+        <div class="mobile-menu fixed top-16 left-0 w-64 h-full bg-white shadow-lg z-40" id="mobile-menu">
+            <nav class="p-4 space-y-4">
+                <a href="/main" class="block text-gray-900 hover:text-primary transition-colors">Home</a>
+                <a href="/orderplace" class="block text-gray-900 hover:text-primary transition-colors">Trade Panel</a>
+                <a href="/activity" class="block text-gray-900 hover:text-primary transition-colors">Activity</a>
+                <a href="/controller" class="block text-gray-900 hover:text-primary transition-colors">Controller</a>
+                <a href="#" class="block text-gray-900 hover:text-primary transition-colors">MarketData</a>
+            </nav>
         </div>
-
-
     </header>
-
-
     <main class="pt-16">
         <div class="px-4 lg:px-8 py-6 space-y-6">
             <div class="grid grid-cols-1 xl:grid-cols-4 gap-6">
@@ -2390,7 +2262,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 });
 </script>
-
 
 
 </body>
