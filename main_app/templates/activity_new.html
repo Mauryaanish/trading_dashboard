@@ -101,7 +101,11 @@
         <div class="px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
                 <div class="flex items-center space-x-6">
-                    <div class="font-['Pacifico'] text-xl text-primary">logo</div>
+                    <!-- <div class="font-['Pacifico'] text-xl text-primary">logo</div> -->
+                    
+                <div class="flex items-center flex-shrink-0">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="h-10 w-auto rounded-sm">
+                </div>
                     <div
                         class="text-white dark:text-white font-semibold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
                         Portfolio Trade Log</div>
