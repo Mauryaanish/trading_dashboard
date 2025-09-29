@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script type="text/javascript" crossorigin="anonymous" async="" src="js/array.js"></script>
+    <script src="js/e.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quant FI Trading Dashboard</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+
+    <style>
+        :where([class^="ri-"])::before {
+            content: "\f3c2";
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#10b981'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+
+
+
+    <!-- Flash Message Box -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="fixed inset-0 flex items-center justify-center z-50 bg-black/30">
+            <div id="messageBox" 
+                class="max-w-lg w-full bg-white dark:bg-gray-800 shadow-lg rounded-lg border border-gray-200 dark:border-gray-700 p-6">
+                <ul class="space-y-2">
+                    {% for category, message in messages %}
+                        <li class="text-sm font-medium 
+                            {% if category == 'success' %}text-green-600 dark:text-green-400
+                            {% elif category == 'error' %}text-red-600 dark:text-red-400
+                            {% elif category == 'warning' %}text-yellow-600 dark:text-yellow-400
+                            {% else %}text-gray-700 dark:text-gray-300{% endif %}">
+                            {{ message }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <div class="flex justify-end mt-4">
+                    <button onclick="closeMessage()" 
+                            class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded-md transition">
+                        OK
+                    </button>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    {% endwith %}
+
+
+
+    <header
+        class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-sm z-50 border-b border-gray-200 dark:border-gray-700">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+
+                <!-- Logo -->
+                <div class="flex items-center flex-shrink-0">
+                    <!-- Light mode logo -->
+                    <img src="{{ url_for('static', filename='logo-light.png') }}" 
+                        alt="Logo Light" 
+                        class="h-10 w-auto rounded-sm block dark:hidden">
+
+                    <!-- Dark mode logo -->
+                    <img src="{{ url_for('static', filename='logo-dark.png') }}" 
+                        alt="Logo Dark" 
+                        class="h-10 w-auto rounded-sm hidden dark:block">
+                </div>
+
+                <!-- Navbar Links -->
+                <nav class="flex items-center justify-between lg:justify-start space-x-4 w-full lg:w-auto">
+
+                    <!-- Desktop only links -->
+                    <a href="/orderplace"
+                    class="hidden lg:block px-4 py-2 text-primary hover:bg-primary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Trade Panel
+                    </a>
+                    <a href="/activity"
+                    class="hidden lg:block px-4 py-2 text-secondary hover:bg-secondary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Activity
+                    </a>
+                    <a href="/controller"
+                    class="hidden lg:block px-4 py-2 text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Controller
+                    </a>
+
+                    <!-- MarketData -->
+                    <!-- Desktop: full text -->
+                    <a href="#" class="hidden lg:block px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        MarketData: <span id="id-connect-value">--</span>
+                    </a>
+
+                    <!-- Mobile: only status -->
+                    <a href="#" class="lg:hidden px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        <span id="id-connect-value-mobile">--</span>
+                    </a>
+
+                    <!-- Desktop: Time Display -->
+                    <div class="hidden lg:flex items-center space-x-4 text-sm">
+                        <span id="local-time"
+                            class="font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">
+                            Dubai: --
+                        </span>
+                        <span id="time"
+                            class="font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                            IST: --
+                        </span>
+                    </div>                   
+
+                </nav>
+
+                <!-- Right Section -->
+                <div class="flex items-center space-x-4">
+
+                    <!-- Dark/Light Mode Toggle -->
+                    <button id="theme-toggle"
+                            class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300 !rounded-button">
+                        <i class="ri-sun-line dark:hidden text-lg text-yellow-500"></i>
+                        <i class="ri-moon-line hidden dark:block text-yellow-400"></i>
+                    </button>
+
+                    <!-- Account Dropdown -->
+                    <div class="relative">
+                        <button id="account-btn"
+                            class="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg font-medium shadow hover:bg-blue-600 transition-all">
+                            <i class="ri-user-line"></i>
+                            <span>Account</span>
+                            <i class="ri-arrow-down-s-line"></i>
+                        </button>
+
+                        <!-- Dropdown -->
+                        <div id="account-dropdown"
+                            class="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden hidden z-50">
+                            
+                            <!-- Main Section -->
+                            <div class="py-2">
+                                <a href="/account_value"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition">
+                                    <i class="ri-bank-card-line mr-2 text-blue-500"></i> Live Account Value
+                                </a>
+                                <a href="/p&l"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/30 transition">
+                                    <i class="ri-line-chart-line mr-2 text-green-500"></i> P&L Dashboard
+                                </a>
+                                <a href="/HeatMapPlot"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 transition">
+                                    <i class="ri-bar-chart-grouped-line mr-2 text-purple-500"></i> Portfolio Analytics
+                                </a>
+                                <a href="/errorlog"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition">
+                                    <i class="ri-alert-line mr-2 text-orange-500"></i> Error Log
+                                </a>
+                            </div>
+
+                            <!-- Reset Section -->
+                            <div class="border-t border-gray-200 dark:border-gray-700">
+                                <a href="/restart"
+                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
+                                    <i class="ri-refresh-line mr-2"></i> Soft Reset
+                                </a>
+                                <a href="/restart_pc"
+                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
+                                    <i class="ri-shut-down-line mr-2"></i> Hard Reset
+                                </a>
+                            </div>
+
+                            <!-- Logout Section -->
+                            <div class="border-t border-gray-200 dark:border-gray-700">
+                                <a href="/logout"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                                    <i class="ri-logout-box-line mr-2 text-gray-500"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Hamburger Menu -->
+                    <button id="mobile-menu-btn"
+                            class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <i class="ri-menu-line"></i>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu"
+            class="lg:hidden hidden absolute top-16 inset-x-0 mx-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-40">
+            <div class="py-4 divide-y divide-gray-200 dark:divide-gray-700">
+                
+                <a href="/orderplace"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
+                📊 Trade Panel
+                </a>
+                
+                <a href="/activity"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-secondary hover:text-white transition-colors font-medium">
+                📈 Activity
+                </a>
+                
+                <a href="/controller"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-purple-500 hover:text-white rounded-b-lg transition-colors font-medium">
+                🎛 Controller
+                </a>
+            </div>
+        </div>
+
+    </header>
+
+
+
+
+
+    <footer class="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 py-6">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-sm text-gray-600 dark:text-gray-400">
+                © 2025 Quant FI Trading Team. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script id="theme-toggle-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            const html = document.documentElement;
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            html.classList.toggle('dark', savedTheme === 'dark');
+            themeToggle.addEventListener('click', function () {
+                themeToggle.classList.add('scale-90');
+                setTimeout(() => themeToggle.classList.remove('scale-90'), 200);
+                html.classList.toggle('dark');
+                const isDark = html.classList.contains('dark');
+                localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            });
+        });
+    </script>
+
+
+
+    <script id="mobile-menu-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', function () {
+                mobileMenu.classList.toggle('hidden');
+            });
+        });
+    </script>
+
+<!-- Soft reset and Hard reset -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Select Soft and Hard Reset links by href
+        const softResetLink = document.querySelector('a[href="/restart"]');
+        const hardResetLink = document.querySelector('a[href="/restart_pc"]');
+
+        // Function to show SweetAlert confirmation before performing a hard refresh
+        function showConfirmationAlert(e, message, restartUrl, delaySeconds) {
+            e.preventDefault(); // Prevent default action (navigation)
+
+            Swal.fire({
+                text: message,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'small-popup',
+                    title: 'swal2-title-no-bold'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch(restartUrl, { method: 'GET' })
+                        .then(response => {
+                            if (response.ok) {
+                                setTimeout(() => {
+                                    location.reload(true); // Hard refresh from server
+                                }, delaySeconds * 1000);
+                            } else {
+                                Swal.fire('Error', 'There was an issue restarting the dashboard', 'error');
+                            }
+                        })
+                        .catch(() => {
+                            Swal.fire('Error', 'There was an issue connecting to the backend', 'error');
+                        });
+                }
+            });
+        }
+
+        // Attach listeners
+        if (softResetLink) {
+            softResetLink.addEventListener("click", (e) => {
+                showConfirmationAlert(e, 'Restart the dashboard (Note: ~90 seconds)', '/restart', 90);
+            });
+        }
+
+        if (hardResetLink) {
+            hardResetLink.addEventListener("click", (e) => {
+                showConfirmationAlert(e, 'Hard restart (Note: ~5 minutes)', '/restart_pc', 300);
+            });
+        }
+    });
+    </script>
+
+    <!-- Drop down of Account section -->
+    <script id="dropdown-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const accountBtn = document.getElementById('account-btn');
+            const accountDropdown = document.getElementById('account-dropdown');
+            accountBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                accountDropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', function () {
+                accountDropdown.classList.add('hidden');
+            });
+            accountDropdown.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        });
+    </script>
+
+<!-- Time Script for Dubai and IST -->
+    <script>
+        // live Dubai + IST clock
+        function updateTime() {
+            const currentTime = new Date();
+
+            // IST
+            const istFormatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+                timeZone: 'Asia/Kolkata'
+            });
+
+            // Dubai
+            const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: false,
+                timeZone: 'Asia/Dubai'
+            });
+
+            document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
+            document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
+        }
+
+        updateTime();               // run immediately
+        setInterval(updateTime, 1000); // update every second
+    </script>
+
+
+
+<!-- Market Data ID Connect Script -->
+    <script>
+    function fetchIDConnect() {
+        fetch('/get_id_connect')
+            .then(response => response.json())
+            .then(data => {
+                const value = data.idConnect;
+
+                // Desktop: full text
+                const desktopEl = document.getElementById('id-connect-value');
+                if(desktopEl) {
+                    desktopEl.textContent = `${value}`;
+                    desktopEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
+                }
+
+                // Mobile: only status
+                const mobileEl = document.getElementById('id-connect-value-mobile');
+                if(mobileEl) {
+                    mobileEl.textContent = `Data: ${value}`;
+                    mobileEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching MarketData:', error);
+                const desktopEl = document.getElementById('id-connect-value');
+                const mobileEl = document.getElementById('id-connect-value-mobile');
+                if(desktopEl) { desktopEl.textContent = 'Error'; desktopEl.style.color = 'black'; }
+                if(mobileEl) { mobileEl.textContent = 'Error'; mobileEl.style.color = 'black'; }
+            });
+    }
+
+    // Initial fetch + refresh every 5 seconds
+    fetchIDConnect();
+    setInterval(fetchIDConnect, 5000);
+    </script>
+
+
+    <!-- Flash Message Close Script -->
+    <script>
+        // Function to close the flash message box
+        function closeMessage() {
+            const messageBox = document.getElementById('messageBox');
+            if (messageBox) {
+                messageBox.parentElement.remove();  // removes the whole flash container
+            }
+        }
+
+        // Optional: Auto-close after 5 seconds
+        document.addEventListener("DOMContentLoaded", () => {
+            const messageBox = document.getElementById('messageBox');
+            if (messageBox) {
+                setTimeout(() => {
+                    closeMessage();
+                }, 5000);
+            }
+        });
+    </script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <script src="js/e.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Dashboard - Quant FI Trading</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
+    <script src="js/echarts.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#8B5CF6'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :where([class^="ri-"])::before {
+            content: "\f3c2";
+        }
+
+        .dark {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+
+        .dark .bg-white {
+            background-color: #1e293b !important;
+        }
+
+        .dark .bg-gray-50 {
+            background-color: #0f172a !important;
+        }
+
+        .dark .bg-gray-100 {
+            background-color: #334155 !important;
+        }
+
+        .dark .bg-gray-200 {
+            background-color: #475569 !important;
+        }
+
+        .dark .text-gray-900 {
+            color: #f1f5f9 !important;
+        }
+
+        .dark .text-gray-700 {
+            color: #cbd5e1 !important;
+        }
+
+        .dark .text-gray-600 {
+            color: #94a3b8 !important;
+        }
+
+        .dark .border-gray-200 {
+            border-color: #475569 !important;
+        }
+
+        .dark .border-gray-300 {
+            border-color: #64748b !important;
+        }
+
+        .dark .border-gray-100 {
+            border-color: #374151 !important;
+        }
+
+        .dark .shadow-lg {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.3) !important;
+        }
+
+        .dark .shadow-sm {
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.4) !important;
+        }
+
+        .dark .hover\:bg-gray-50:hover {
+            background-color: #374151 !important;
+        }
+
+        .dark .hover\:bg-gray-200:hover {
+            background-color: #4b5563 !important;
+        }
+
+        .dark .hover\:bg-gray-300:hover {
+            background-color: #6b7280 !important;
+        }
+
+        .dark .bg-amber-100 {
+            background-color: #451a03 !important;
+        }
+
+        .dark .hover\:bg-amber-200:hover {
+            background-color: #78350f !important;
+        }
+
+        .dark .text-amber-600 {
+            color: #fbbf24 !important;
+        }
+
+        .dark .focus\:ring-primary:focus {
+            --tw-ring-color: #60a5fa !important;
+        }
+
+        .dark .focus\:border-primary:focus {
+            border-color: #60a5fa !important;
+        }
+
+        .dark input,
+        .dark select {
+            background-color: #374151 !important;
+            color: #f1f5f9 !important;
+            border-color: #6b7280 !important;
+        }
+
+        .dark input:focus,
+        .dark select:focus {
+            background-color: #4b5563 !important;
+            border-color: #60a5fa !important;
+        }
+
+        .dark .bg-emerald-100 {
+            background-color: #064e3b !important;
+        }
+
+        .dark .text-emerald-800 {
+            color: #34d399 !important;
+        }
+
+        .dark .bg-red-100 {
+            background-color: #7f1d1d !important;
+        }
+
+        .dark .text-red-800 {
+            color: #fca5a5 !important;
+        }
+
+        .dark .border-t {
+            border-color: #475569 !important;
+        }
+    </style>
+</head>
+
+<!-- <body class="bg-gray-50 transition-colors duration-300"> -->
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-300">
+
+
+    <header
+        class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-sm z-50 border-b border-gray-200 dark:border-gray-700">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+
+                <!-- Logo
+                <div class="flex items-center flex-shrink-0">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="h-10 w-auto rounded-sm">
+                </div> -->
+                <!-- Logo -->
+                <div class="flex items-center flex-shrink-0">
+                    <!-- Light mode logo -->
+                    <img src="{{ url_for('static', filename='logo-light.png') }}" 
+                        alt="Logo Light" 
+                        class="h-10 w-auto rounded-sm block dark:hidden">
+
+                    <!-- Dark mode logo -->
+                    <img src="{{ url_for('static', filename='logo-dark.png') }}" 
+                        alt="Logo Dark" 
+                        class="h-10 w-auto rounded-sm hidden dark:block">
+                </div>
+
+                <!-- Navbar Links -->
+                <nav class="flex items-center justify-between lg:justify-start space-x-4 w-full lg:w-auto">
+
+                    <!-- Desktop only links -->
+                    <a href="/orderplace"
+                    class="hidden lg:block px-4 py-2 text-primary hover:bg-primary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Trade Panel
+                    </a>
+                    <a href="/activity"
+                    class="hidden lg:block px-4 py-2 text-secondary hover:bg-secondary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Activity
+                    </a>
+                    <a href="/controller"
+                    class="hidden lg:block px-4 py-2 text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    Controller
+                    </a>
+
+                    <!-- MarketData -->
+                    <!-- Desktop: full text -->
+                    <a href="#" class="hidden lg:block px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        MarketData: <span id="id-connect-value">--</span>
+                    </a>
+
+                    <!-- Mobile: only status -->
+                    <a href="#" class="lg:hidden px-4 py-2 text-orange-500 dark:text-orange-400 hover:bg-orange-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        <span id="id-connect-value-mobile">--</span>
+                    </a>
+
+                    <!-- Desktop: Time Display -->
+                    <div class="hidden lg:flex items-center space-x-4 text-sm">
+                        <span id="local-time"
+                            class="font-bold bg-gradient-to-r from-blue-500 to-purple-500 bg-clip-text text-transparent">
+                            Dubai: --
+                        </span>
+                        <span id="time"
+                            class="font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                            IST: --
+                        </span>
+                    </div>                   
+
+                </nav>
+
+                <!-- Right Section -->
+                <div class="flex items-center space-x-4">
+
+                    <!-- Dark/Light Mode Toggle -->
+                    <button id="theme-toggle"
+                            class="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300 !rounded-button">
+                        <i class="ri-sun-line text-lg text-yellow-500"></i>
+                        <i class="ri-moon-line hidden dark text-yellow-400"></i>
+                    </button>
+
+                    <!-- Account Dropdown -->
+                    <div class="relative">
+                        <button id="account-btn"
+                            class="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg font-medium shadow hover:bg-blue-600 transition-all">
+                            <i class="ri-user-line"></i>
+                            <span>Account</span>
+                            <i class="ri-arrow-down-s-line"></i>
+                        </button>
+
+                        <!-- Dropdown -->
+                        <div id="account-dropdown"
+                            class="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 overflow-hidden hidden z-50">
+                            
+                            <!-- Main Section -->
+                            <div class="py-2">
+                                <a href="/account_value"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-blue-50 dark:hover:bg-blue-900/30 transition">
+                                    <i class="ri-bank-card-line mr-2 text-blue-500"></i> Live Account Value
+                                </a>
+                                <a href="/p&l"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/30 transition">
+                                    <i class="ri-line-chart-line mr-2 text-green-500"></i> P&L Dashboard
+                                </a>
+                                <a href="/HeatMapPlot"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 transition">
+                                    <i class="ri-bar-chart-grouped-line mr-2 text-purple-500"></i> Portfolio Analytics
+                                </a>
+                                <a href="/errorlog"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition">
+                                    <i class="ri-alert-line mr-2 text-orange-500"></i> Error Log
+                                </a>
+                            </div>
+
+                            <!-- Reset Section -->
+                            <div class="border-t border-gray-200 dark:border-gray-700">
+                                <a href="/restart"
+                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
+                                    <i class="ri-refresh-line mr-2"></i> Soft Reset
+                                </a>
+                                <a href="/restart_pc"
+                                    class="flex items-center px-5 py-3 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition">
+                                    <i class="ri-shut-down-line mr-2"></i> Hard Reset
+                                </a>
+                            </div>
+
+                            <!-- Logout Section -->
+                            <div class="border-t border-gray-200 dark:border-gray-700">
+                                <a href="/logout"
+                                    class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition">
+                                    <i class="ri-logout-box-line mr-2 text-gray-500"></i> Logout
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Hamburger Menu -->
+                    <button id="mobile-menu-btn"
+                            class="lg:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+                        <i class="ri-menu-line"></i>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Menu -->
+        <div id="mobile-menu"
+            class="lg:hidden hidden absolute top-16 inset-x-0 mx-4 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg shadow-lg z-40">
+            <div class="py-4 divide-y divide-gray-200 dark:divide-gray-700">
+                
+                <a href="/orderplace"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
+                📊 Trade Panel
+                </a>
+                
+                <a href="/activity"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-secondary hover:text-white transition-colors font-medium">
+                📈 Activity
+                </a>
+                
+                <a href="/controller"
+                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-purple-500 hover:text-white rounded-b-lg transition-colors font-medium">
+                🎛 Controller
+                </a>
+            </div>
+        </div>
+
+    </header>
+
+    <main class="pt-16 min-h-screen">
+        <div class="px-4 sm:px-6 lg:px-8 py-6 bg-gray-100">
+
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                <!-- Mobile P&L Cards (visible only on mobile) -->
+                <div class="xl:hidden col-span-1 order-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <div
+                                class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-sm font-semibold px-3 py-1 rounded mb-2">
+                                Daily P&L</div>
+                            <div class="text-2xl font-bold text-emerald-600">218.75 USD</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <div
+                                class="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-semibold px-3 py-1 rounded mb-2">
+                                Unrealised P&L</div>
+                            <div class="text-2xl font-bold text-blue-600">229.09 USD</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
+                            <div
+                                class="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-sm font-semibold px-3 py-1 rounded mb-2">
+                                Realised P&L</div>
+                            <div class="text-2xl font-bold text-gray-600">0 USD</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Left Column - Trading Panel -->
+                <div class="xl:col-span-3 order-2 xl:order-1">
+                    <!-- Single Trading Panel Box -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <!-- BUY/SELL Cards -->
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="flex space-x-3">
+                                <button
+                                    class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 !rounded-button font-semibold whitespace-nowrap transition-colors">
+                                    BUY
+                                </button>
+                                <button
+                                    class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 !rounded-button font-semibold whitespace-nowrap transition-colors">
+                                    SELL
+                                </button>
+                            </div>
+                            <button
+                                class="w-10 h-10 flex items-center justify-center bg-amber-100 hover:bg-amber-200 !rounded-button transition-colors">
+                                <i class="ri-notification-line ri-lg text-amber-600"></i>
+                            </button>
+                        </div>
+                        <!-- Real-time Price Table -->
+                        <div class="overflow-x-auto mb-6">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white">
+                                        <th class="px-3 py-2 text-left rounded-l">Symbol</th>
+                                        <th class="px-3 py-2 text-center">Bid</th>
+                                        <th class="px-3 py-2 text-center rounded-r">Ask</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr
+                                        class="hover:bg-gray-50 cursor-pointer border-b border-gray-100 transition-colors">
+                                        <td class="px-3 py-2 font-semibold">ZN</td>
+                                        <td class="px-3 py-2 text-center text-emerald-600">110.125</td>
+                                        <td class="px-3 py-2 text-center text-red-600">110.140</td>
+                                    </tr>
+                                    <tr
+                                        class="hover:bg-gray-50 cursor-pointer border-b border-gray-100 transition-colors">
+                                        <td class="px-3 py-2 font-semibold">ZT</td>
+                                        <td class="px-3 py-2 text-center text-emerald-600">103.875</td>
+                                        <td class="px-3 py-2 text-center text-red-600">103.890</td>
+                                    </tr>
+                                    <tr
+                                        class="hover:bg-gray-50 cursor-pointer border-b border-gray-100 transition-colors">
+                                        <td class="px-3 py-2 font-semibold">ZB</td>
+                                        <td class="px-3 py-2 text-center text-emerald-600">118.250</td>
+                                        <td class="px-3 py-2 text-center text-red-600">118.265</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-50 cursor-pointer transition-colors">
+                                        <td class="px-3 py-2 font-semibold">ZF</td>
+                                        <td class="px-3 py-2 text-center text-emerald-600">107.625</td>
+                                        <td class="px-3 py-2 text-center text-red-600">107.640</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Trading Form -->
+                        <div class="border-t border-gray-200 pt-6">
+                            <form class="space-y-4">
+                                <!-- Row 1 -->
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Expiry</label>
+                                        <select
+                                            class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary pr-8">
+                                            <option>DEC</option>
+                                            <option>MAR</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Order Type</label>
+                                        <select id="order-type"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary pr-8">
+                                            <option value="LIMIT">LIMIT</option>
+                                            <option value="MARKET">MARKET</option>
+                                            <option value="STOP">STOP</option>
+                                            <option value="BRACKET">BRACKET</option>
+                                            <option value="OCO">OCO</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
+                                        <select
+                                            class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary pr-8">
+                                            <option>GTC</option>
+                                            <option>GTD</option>
+                                            <option>RTH</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!-- Row 2 -->
+
+                                <div class="grid grid-cols-2 gap-1">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                                        <div class="flex">
+                                            <button type="button"
+                                                class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-r-0 border-gray-300 rounded-l text-sm transition-colors">-</button>
+                                            <input type="number" value="1" 
+                                                class="w-20 px-2 py-1 border-t border-b border-gray-300 text-center text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                                            <button type="button"
+                                                class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-l-0 border-gray-300 rounded-r text-sm transition-colors">+</button>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Price</label>
+                                        <div class="flex">
+                                            <button type="button"
+                                                class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-r-0 border-gray-300 rounded-l text-sm transition-colors">-</button>
+                                            <input type="number" value="110.125" step="0.001"
+                                                class="w-20 px-2 py-1 border-t border-b border-gray-300 text-center text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                                            <button type="button"
+                                                class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-l-0 border-gray-300 rounded-r text-sm transition-colors">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                
+                                <!-- Conditional Fields -->
+                                <div id="bracket-fields" class="hidden space-y-3">
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Take
+                                                Profit</label>
+                                            <input type="number" step="0.001"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Stop
+                                                Loss</label>
+                                            <input type="number" step="0.001"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="stop-fields" class="hidden">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Stop Loss
+                                            Price</label>
+                                        <input type="number" step="0.001"
+                                            class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                                    </div>
+                                </div>
+                                <div id="oco-fields" class="hidden space-y-3">
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Take
+                                                Profit</label>
+                                            <input type="number" step="0.001"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Stop
+                                                Loss</label>
+                                            <input type="number" step="0.001"
+                                                class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Action Buttons -->
+                                <div class="flex space-x-3 pt-4">
+                                    <button type="button"
+                                        class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 !rounded-button font-semibold whitespace-nowrap transition-colors">
+                                        Save Order
+                                    </button>
+                                    <button type="submit"
+                                        class="flex-1 bg-primary hover:bg-blue-600 text-white py-2 px-4 !rounded-button font-semibold whitespace-nowrap transition-colors">
+                                        Place Order
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <!-- Center Column - P&L and Charts -->
+                <div class="xl:col-span-6 order-4 xl:order-2">
+                    <!-- P&L Summary Cards (hidden on mobile) -->
+                    <div class="hidden xl:grid grid-cols-3 gap-4 mb-6">
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                            <div
+                                class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-sm font-semibold px-3 py-1 rounded mb-3">
+                                Daily P&L</div>
+                            <div class="text-3xl font-bold text-emerald-600">218.75 USD</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                            <div
+                                class="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-semibold px-3 py-1 rounded mb-3">
+                                Unrealised P&L</div>
+                            <div class="text-3xl font-bold text-blue-600">229.09 USD</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+                            <div
+                                class="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-sm font-semibold px-3 py-1 rounded mb-3">
+                                Realised P&L</div>
+                            <div class="text-3xl font-bold text-gray-600">0 USD</div>
+                        </div>
+                    </div>
+                    <!-- Main Chart -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
+                        <div class="flex flex-wrap items-center justify-between mb-4 gap-4">
+                            <div class="flex flex-wrap gap-2">
+                                <button
+                                    class="px-4 py-2 bg-primary text-white !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">ZN</button>
+                                <button
+                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">ZB</button>
+                                <button
+                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">ZF</button>
+                                <button
+                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">ZT</button>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button
+                                    class="px-3 py-1 bg-secondary text-white !rounded-button text-sm whitespace-nowrap transition-colors">5min</button>
+                                <button
+                                    class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm whitespace-nowrap transition-colors">15min</button>
+                                <button
+                                    class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm whitespace-nowrap transition-colors">30min</button>
+                                <button
+                                    class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm whitespace-nowrap transition-colors">1hour</button>
+                                <button
+                                    class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm whitespace-nowrap transition-colors">1day</button>
+                            </div>
+                        </div>
+                        <div id="main-chart" class="h-96"></div>
+                    </div>
+                    <!-- Volume Analysis Charts -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <div class="flex flex-wrap items-center justify-between mb-4 gap-4">
+                            <h3 class="text-lg font-semibold text-gray-900">Volume Analysis</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button
+                                    class="px-4 py-2 bg-orange-500 text-white !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">Asia</button>
+                                <button
+                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">London</button>
+                                <button
+                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">US</button>
+                                <button
+                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">Custom</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <h4 class="text-sm font-semibold text-gray-700 mb-2">ZN Volume</h4>
+                                <div id="volume-chart-zn" class="h-48"></div>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-gray-700 mb-2">ZB Volume</h4>
+                                <div id="volume-chart-zb" class="h-48"></div>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-gray-700 mb-2">ZF Volume</h4>
+                                <div id="volume-chart-zf" class="h-48"></div>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-semibold text-gray-700 mb-2">ZT Volume</h4>
+                                <div id="volume-chart-zt" class="h-48"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Right Column - Market Data and Positions -->
+                <div class="xl:col-span-3 order-3 xl:order-3 space-y-6">
+                    <!-- Live Positions -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <div
+                            class="bg-gradient-to-r from-teal-500 to-cyan-600 text-white text-lg font-semibold px-4 py-2 rounded mb-4">
+                            Live Positions</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="bg-gradient-to-r from-teal-400 to-cyan-500 text-white">
+                                        <th class="px-3 py-2 text-left rounded-l">Symbol</th>
+                                        <th class="px-3 py-2 text-center">Expiry</th>
+                                        <th class="px-3 py-2 text-center">Position</th>
+                                        <th class="px-3 py-2 text-center">Qty</th>
+                                        <th class="px-3 py-2 text-center rounded-r">Avg Price</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="px-3 py-2 font-semibold">ZN</td>
+                                        <td class="px-3 py-2 text-center">DEC25</td>
+                                        <td class="px-3 py-2 text-center text-emerald-600">LONG</td>
+                                        <td class="px-3 py-2 text-center">5</td>
+                                        <td class="px-3 py-2 text-center">110.125</td>
+                                    </tr>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="px-3 py-2 font-semibold">ZT</td>
+                                        <td class="px-3 py-2 text-center">MAR25</td>
+                                        <td class="px-3 py-2 text-center text-red-600">SHORT</td>
+                                        <td class="px-3 py-2 text-center">3</td>
+                                        <td class="px-3 py-2 text-center">103.875</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-3 py-2 font-semibold">ZF</td>
+                                        <td class="px-3 py-2 text-center">DEC25</td>
+                                        <td class="px-3 py-2 text-center text-emerald-600">LONG</td>
+                                        <td class="px-3 py-2 text-center">2</td>
+                                        <td class="px-3 py-2 text-center">107.625</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Strategy Positions -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <div
+                            class="bg-gradient-to-r from-pink-500 to-rose-600 text-white text-lg font-semibold px-4 py-2 rounded mb-4">
+                            Strategy Positions</div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="bg-gradient-to-r from-pink-400 to-rose-500 text-white">
+                                        <th class="px-3 py-2 text-left rounded-l">Client</th>
+                                        <th class="px-3 py-2 text-center">Symbol</th>
+                                        <th class="px-3 py-2 text-center rounded-r">Net Position</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr class="border-b border-gray-100">
+                                        <td class="px-3 py-2 font-semibold">Macro_Order</td>
+                                        <td class="px-3 py-2 text-center">ZT</td>
+                                        <td class="px-3 py-2 text-center text-emerald-600">2</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-3 py-2 font-semibold">Macro_Order</td>
+                                        <td class="px-3 py-2 text-center">ZF</td>
+                                        <td class="px-3 py-2 text-center text-red-600">-2</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Saved Orders -->
+                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                        <div
+                            class="bg-gradient-to-r from-violet-500 to-purple-600 text-white text-lg font-semibold px-4 py-2 rounded mb-4">
+                            Saved Orders</div>
+                        <div class="space-y-3">
+                            <div class="border border-gray-200 rounded p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="font-semibold">ZN</span>
+                                        <span
+                                            class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-semibold">BUY</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button
+                                            class="bg-primary hover:bg-blue-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Place</button>
+                                        <button
+                                            class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Delete</button>
+                                    </div>
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <div>Qty: 5 | Type: LIMIT | Price: 110.100</div>
+                                    <div>Expiry: DEC25</div>
+                                </div>
+                            </div>
+                            <div class="border border-gray-200 rounded p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="font-semibold">ZT</span>
+                                        <span
+                                            class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-semibold">SELL</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button
+                                            class="bg-primary hover:bg-blue-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Place</button>
+                                        <button
+                                            class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Delete</button>
+                                    </div>
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <div>Qty: 2 | Type: BRACKET | Price: 103.900</div>
+                                    <div>Expiry: MAR25</div>
+                                </div>
+                            </div>
+                            <div class="border border-gray-200 rounded p-3">
+                                <div class="flex items-center justify-between mb-2">
+                                    <div class="flex items-center space-x-2">
+                                        <span class="font-semibold">ZF</span>
+                                        <span
+                                            class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-semibold">BUY</span>
+                                    </div>
+                                    <div class="flex space-x-2">
+                                        <button
+                                            class="bg-primary hover:bg-blue-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Place</button>
+                                        <button
+                                            class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Delete</button>
+                                    </div>
+                                </div>
+                                <div class="text-sm text-gray-600">
+                                    <div>Qty: 3 | Type: STOP | Price: 107.600</div>
+                                    <div>Expiry: DEC25</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <footer class="bg-white border-t border-gray-200 py-6 mt-12 transition-colors duration-300">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-gray-600 text-sm">
+                © 2025 Quant FI Trading Team. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script id="theme-toggle-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            const icon = themeToggle.querySelector('i');
+            let isDark = false;
+            themeToggle.addEventListener('click', function () {
+                isDark = !isDark;
+                if (isDark) {
+                    body.classList.add('dark');
+                    icon.className = 'ri-moon-line';
+                } else {
+                    body.classList.remove('dark');
+                    icon.className = 'ri-sun-line';
+                }
+            });
+        });
+    </script>
+<!-- 
+    <script id="theme-toggle-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            const sunIcon = themeToggle.querySelector('.ri-sun-line');
+            const moonIcon = themeToggle.querySelector('.ri-moon-line');
+            
+            // Check saved theme in localStorage
+            const savedTheme = localStorage.getItem('theme');
+            let isDark = savedTheme === 'dark'; // Set dark mode based on localStorage
+
+            // Apply the saved theme
+            if (isDark) {
+                body.classList.add('dark');
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            } else {
+                body.classList.remove('dark');
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            }
+
+            // Toggle the theme on button click
+            themeToggle.addEventListener('click', function () {
+                isDark = !isDark;
+                if (isDark) {
+                    body.classList.add('dark');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                    localStorage.setItem('theme', 'dark'); // Save dark theme in localStorage
+                } else {
+                    body.classList.remove('dark');
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                    localStorage.setItem('theme', 'light'); // Save light theme in localStorage
+                }
+            });
+        });
+    </script> -->
+
+    <script id="mobile-menu-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const menuIcon = mobileMenuToggle.querySelector('i');
+            let isMenuOpen = false;
+            mobileMenuToggle.addEventListener('click', function () {
+                isMenuOpen = !isMenuOpen;
+                if (isMenuOpen) {
+                    mobileMenu.classList.remove('hidden');
+                    menuIcon.className = 'ri-close-line ri-lg';
+                } else {
+                    mobileMenu.classList.add('hidden');
+                    menuIcon.className = 'ri-menu-line ri-lg';
+                }
+            });
+        });
+    </script>
+
+    <script id="trading-form-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const orderTypeSelect = document.getElementById('order-type');
+            const bracketFields = document.getElementById('bracket-fields');
+            const stopFields = document.getElementById('stop-fields');
+            const ocoFields = document.getElementById('oco-fields');
+            orderTypeSelect.addEventListener('change', function () {
+                bracketFields.classList.add('hidden');
+                stopFields.classList.add('hidden');
+                ocoFields.classList.add('hidden');
+                const selectedType = this.value;
+                if (selectedType === 'BRACKET') {
+                    bracketFields.classList.remove('hidden');
+                } else if (selectedType === 'STOP') {
+                    stopFields.classList.remove('hidden');
+                } else if (selectedType === 'OCO') {
+                    ocoFields.classList.remove('hidden');
+                }
+            });
+            const quantityButtons = document.querySelectorAll('input[type="number"] + button, button + input[type="number"] + button');
+            quantityButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const input = this.parentElement.querySelector('input[type="number"]');
+                    const isIncrement = this.textContent === '+';
+                    const currentValue = parseFloat(input.value) || 0;
+                    const step = parseFloat(input.step) || 1;
+                    if (isIncrement) {
+                        input.value = currentValue + step;
+                    } else {
+                        input.value = Math.max(0, currentValue - step);
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script id="charts-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const mainChart = echarts.init(document.getElementById('main-chart'));
+            const candlestickData = [
+                [110.100, 110.150, 110.080, 110.140],
+                [110.140, 110.180, 110.120, 110.160],
+                [110.160, 110.200, 110.140, 110.190],
+                [110.190, 110.220, 110.170, 110.210],
+                [110.210, 110.240, 110.190, 110.230],
+                [110.230, 110.260, 110.210, 110.250],
+                [110.250, 110.280, 110.230, 110.270],
+                [110.270, 110.300, 110.250, 110.290],
+                [110.290, 110.320, 110.270, 110.310],
+                [110.310, 110.340, 110.290, 110.330]
+            ];
+
+            function updateChartColors() {
+                const isDark = document.body.classList.contains('dark');
+                const textColor = isDark ? '#f1f5f9' : '#1f2937';
+                const axisColor = isDark ? '#94a3b8' : '#64748b';
+                const tooltipBg = isDark ? 'rgba(30, 41, 59, 0.95)' : 'rgba(255, 255, 255, 0.9)';
+                const tooltipTextColor = isDark ? '#f1f5f9' : '#1f2937';
+
+                const mainChartOption = {
+                    animation: false,
+                    grid: { top: 0, bottom: 0, left: 0, right: 0 },
+                    xAxis: {
+                        type: 'category',
+                        data: ['09:30', '09:35', '09:40', '09:45', '09:50', '09:55', '10:00', '10:05', '10:10', '10:15'],
+                        axisLine: { lineStyle: { color: axisColor } },
+                        axisLabel: { color: textColor }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        scale: true,
+                        axisLine: { lineStyle: { color: axisColor } },
+                        axisLabel: { color: textColor }
+                    },
+                    series: [{
+                        type: 'candlestick',
+                        data: candlestickData,
+                        itemStyle: {
+                            color: '#10b981',
+                            color0: '#ef4444',
+                            borderColor: '#10b981',
+                            borderColor0: '#ef4444'
+                        }
+                    }],
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: tooltipBg,
+                        textStyle: { color: tooltipTextColor }
+                    }
+                };
+                mainChart.setOption(mainChartOption);
+
+                const volumeCharts = ['zn', 'zb', 'zf', 'zt'];
+                const volumeData = [
+                    [1200, 1350, 980, 1150, 1400, 1250, 1100, 1300, 1180, 1320],
+                    [890, 1020, 750, 950, 1100, 980, 850, 1050, 920, 1080],
+                    [650, 720, 580, 680, 780, 710, 620, 750, 690, 770],
+                    [420, 480, 380, 450, 520, 470, 410, 500, 460, 510]
+                ];
+
+                volumeCharts.forEach((symbol, index) => {
+                    const chart = echarts.init(document.getElementById(`volume-chart-${symbol}`));
+                    const option = {
+                        animation: false,
+                        grid: { top: 10, bottom: 20, left: 30, right: 10 },
+                        xAxis: {
+                            type: 'category',
+                            data: ['09:30', '09:35', '09:40', '09:45', '09:50', '09:55', '10:00', '10:05', '10:10', '10:15'],
+                            axisLabel: { fontSize: 10, color: textColor }
+                        },
+                        yAxis: {
+                            type: 'value',
+                            axisLabel: { fontSize: 10, color: textColor }
+                        },
+                        series: [{
+                            type: 'bar',
+                            data: volumeData[index],
+                            itemStyle: {
+                                color: ['rgba(87, 181, 231, 1)', 'rgba(141, 211, 199, 1)', 'rgba(251, 191, 114, 1)', 'rgba(252, 141, 98, 1)'][index],
+                                borderRadius: [2, 2, 0, 0]
+                            }
+                        }],
+                        tooltip: {
+                            trigger: 'axis',
+                            backgroundColor: tooltipBg,
+                            textStyle: { color: tooltipTextColor }
+                        }
+                    };
+                    chart.setOption(option);
+                });
+            }
+
+            updateChartColors();
+
+            window.addEventListener('resize', function () {
+                mainChart.resize();
+                volumeCharts.forEach(symbol => {
+                    echarts.getInstanceByDom(document.getElementById(`volume-chart-${symbol}`)).resize();
+                });
+            });
+
+            // Update charts when theme changes
+            const observer = new MutationObserver(function (mutations) {
+                mutations.forEach(function (mutation) {
+                    if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+                        updateChartColors();
+                    }
+                });
+            });
+            observer.observe(document.body, { attributes: true });
+        });
+    </script>
+    
+    <!-- Drop down of Account section -->
+    <script id="dropdown-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const accountBtn = document.getElementById('account-btn');
+            const accountDropdown = document.getElementById('account-dropdown');
+            accountBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                accountDropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', function () {
+                accountDropdown.classList.add('hidden');
+            });
+            accountDropdown.addEventListener('click', function (e) {
+                e.stopPropagation();
+            });
+        });
+    </script>
+    <script src="js/share.js"></script>
+</body>
+
+</html>
