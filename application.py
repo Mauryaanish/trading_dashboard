@@ -880,7 +880,7 @@ def deactivate_alert():
     return redirect(url_for('set_alert_form'))
 
 
-
+# =========================================================================================================================
 # Trading view style candle stick chart
 
 DB_CONFIG = {
@@ -928,6 +928,7 @@ def data():
     ohlc = get_ohlc_data(symbol, timeframe)  # list of dicts
     return jsonify(ohlc)
  
+# =========================================================================================================================
 # ===============================================Save Orders funcations Start============================================================
 
 #  New code for order save fucation

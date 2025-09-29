@@ -791,9 +791,9 @@ class IBApp(EWrapper, EClient):
 
         # self.market_data[symbol]['Expiry'] = self.notice_day
 
-        # dubai_time_str = import_dubai_time()
-        # dubai_time_obj = datetime.strptime(dubai_time_str, "%Y-%m-%d %H:%M:%S")
-        # self.market_data[symbol]['datetime'] = dubai_time_obj.strftime('%H:%M:%S')
+        dubai_time_str = import_dubai_time()
+        dubai_time_obj = datetime.strptime(dubai_time_str, "%Y-%m-%d %H:%M:%S")
+        self.market_data[symbol]['datetime'] = dubai_time_obj.strftime('%H:%M:%S')
 
         
     def reqId_to_symbol(self, reqId):
