@@ -158,6 +158,12 @@
         .dark .border-t {
             border-color: #475569 !important;
         }
+
+        
+
+        .selected-row {
+            background-color: #fde68a !important; /* yellow-300 */
+            }
     </style>
 </head>
 
@@ -340,19 +346,19 @@
                             <div
                                 class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-sm font-semibold px-3 py-1 rounded mb-2">
                                 Daily P&L</div>
-                            <div class="text-2xl font-bold text-emerald-600">218.75 USD</div>
+                            <div id="dailyPnL_mobile" class= "text-2xl font-bold text-emerald-600">0 USD</div>
                         </div>
                         <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
                             <div
                                 class="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-semibold px-3 py-1 rounded mb-2">
                                 Unrealised P&L</div>
-                            <div class="text-2xl font-bold text-blue-600">229.09 USD</div>
+                            <div id="unrealizedPnL_mobile" class="text-2xl font-bold text-blue-600">0 USD</div>
                         </div>
                         <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
                             <div
                                 class="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-sm font-semibold px-3 py-1 rounded mb-2">
                                 Realised P&L</div>
-                            <div class="text-2xl font-bold text-gray-600">0 USD</div>
+                            <div id="realizedPnL_mobile" class="text-2xl font-bold text-gray-600">0 USD</div>
                         </div>
                     </div>
                 </div>
@@ -363,19 +369,26 @@
                         <!-- BUY/SELL Cards -->
                         <div class="flex items-center justify-between mb-6">
                             <div class="flex space-x-3">
-                                <button
-                                    class="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-3 !rounded-button font-semibold whitespace-nowrap transition-colors">
-                                    BUY
-                                </button>
-                                <button
-                                    class="bg-red-500 hover:bg-red-600 text-white px-6 py-3 !rounded-button font-semibold whitespace-nowrap transition-colors">
-                                    SELL
-                                </button>
+                                <div class="flex gap-4">
+                                    <button id="buyBtn" class="px-6 py-2 rounded-lg text-white">BUY</button>
+                                    <button id="sellBtn" class="px-6 py-2 rounded-lg text-white">SELL</button>
+                                </div>
                             </div>
                             <button
+                                id="openAlertBtn"
                                 class="w-10 h-10 flex items-center justify-center bg-amber-100 hover:bg-amber-200 !rounded-button transition-colors">
                                 <i class="ri-notification-line ri-lg text-amber-600"></i>
                             </button>
+
+                            <div id="alertModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+                                <div class="bg-white w-3/4 max-w-4xl h-4/5 rounded-lg relative p-4">
+                                    <!-- Close button -->
+                                    <button onclick="closeAlertPopup()" class="absolute top-2 right-2 text-gray-500 hover:text-gray-800 text-2xl font-bold">&times;</button>
+                                    
+                                    <!-- Iframe -->
+                                    <iframe id="alertFormFrame" class="w-full h-full border-0 rounded-md"></iframe>
+                                </div>
+                            </div>
                         </div>
                         <!-- Real-time Price Table -->
                         <div class="overflow-x-auto mb-6">
@@ -387,29 +400,26 @@
                                         <th class="px-3 py-2 text-center rounded-r">Ask</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr
-                                        class="hover:bg-gray-50 cursor-pointer border-b border-gray-100 transition-colors">
-                                        <td class="px-3 py-2 font-semibold">ZN</td>
-                                        <td class="px-3 py-2 text-center text-emerald-600">110.125</td>
-                                        <td class="px-3 py-2 text-center text-red-600">110.140</td>
+                                <tbody id="market-data-body" class="divide-y divide-gray-200 dark:divide-gray-700">
+                                    <tr data-symbol="ZN">
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZN</button></td>
+                                        <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
+                                        <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
-                                    <tr
-                                        class="hover:bg-gray-50 cursor-pointer border-b border-gray-100 transition-colors">
-                                        <td class="px-3 py-2 font-semibold">ZT</td>
-                                        <td class="px-3 py-2 text-center text-emerald-600">103.875</td>
-                                        <td class="px-3 py-2 text-center text-red-600">103.890</td>
+                                    <tr data-symbol="ZT">
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZT</button></td>
+                                        <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
+                                        <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
-                                    <tr
-                                        class="hover:bg-gray-50 cursor-pointer border-b border-gray-100 transition-colors">
-                                        <td class="px-3 py-2 font-semibold">ZB</td>
-                                        <td class="px-3 py-2 text-center text-emerald-600">118.250</td>
-                                        <td class="px-3 py-2 text-center text-red-600">118.265</td>
+                                    <tr data-symbol="ZF">
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZF</button></td>
+                                        <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
+                                        <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
-                                    <tr class="hover:bg-gray-50 cursor-pointer transition-colors">
-                                        <td class="px-3 py-2 font-semibold">ZF</td>
-                                        <td class="px-3 py-2 text-center text-emerald-600">107.625</td>
-                                        <td class="px-3 py-2 text-center text-red-600">107.640</td>
+                                    <tr data-symbol="ZB">
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZB</button></td>
+                                        <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
+                                        <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -442,6 +452,7 @@
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
                                         <select
                                             class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary pr-8">
+                                            <option>NONE</option>
                                             <option>GTC</option>
                                             <option>GTD</option>
                                             <option>RTH</option>
@@ -464,14 +475,39 @@
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Price</label>
-                                        <div class="flex">
+                                        <div class="flex relative w-32">
                                             <button type="button"
-                                                class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-r-0 border-gray-300 rounded-l text-sm transition-colors">-</button>
-                                            <input type="number" value="110.125" step="0.001"
-                                                class="w-20 px-2 py-1 border-t border-b border-gray-300 text-center text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                                                class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-r-0 border-gray-300 rounded-l text-sm transition-colors"
+                                                id="minusBtn">-</button>
+
+                                            <input id="priceInput" type="text" value="0" readonly
+                                                class="w-20 px-2 py-1 border-t border-b border-gray-300 text-center text-sm focus:ring-2 focus:ring-primary focus:border-primary cursor-pointer">
+
                                             <button type="button"
-                                                class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-l-0 border-gray-300 rounded-r text-sm transition-colors">+</button>
+                                                class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-l-0 border-gray-300 rounded-r text-sm transition-colors"
+                                                id="plusBtn">+</button>
+
+                                            <!-- Market Depth Dropdown -->
+                                            <div id="price-dropdown" class="absolute top-full left-0 w-72 max-h-60 overflow-y-auto border border-gray-300 bg-white shadow-md hidden z-50 mt-1">
+                                                <div class="flex">
+                                                    <!-- Bid Table -->
+                                                    <table id="bid-table" class="w-1/2 text-sm border-r border-gray-300">
+                                                        <thead>
+                                                            <tr><th class="px-2 py-1 text-green-700">Bid Price</th><th class="px-2 py-1 text-green-700">Qty</th></tr>
+                                                        </thead>
+                                                        <tbody></tbody>
+                                                    </table>
+                                                    <!-- Ask Table -->
+                                                    <table id="ask-table" class="w-1/2 text-sm">
+                                                        <thead>
+                                                            <tr><th class="px-2 py-1 text-red-700">Ask Price</th><th class="px-2 py-1 text-red-700">Qty</th></tr>
+                                                        </thead>
+                                                        <tbody></tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
                                         </div>
+
                                     </div>
                                 </div>
                 
@@ -518,10 +554,11 @@
                                 </div>
                                 <!-- Action Buttons -->
                                 <div class="flex space-x-3 pt-4">
-                                    <button type="button"
+                                    <button type="button" id="saveOrderBtn"
                                         class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 !rounded-button font-semibold whitespace-nowrap transition-colors">
                                         Save Order
                                     </button>
+
                                     <button type="submit"
                                         class="flex-1 bg-primary hover:bg-blue-600 text-white py-2 px-4 !rounded-button font-semibold whitespace-nowrap transition-colors">
                                         Place Order
@@ -539,19 +576,19 @@
                             <div
                                 class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-sm font-semibold px-3 py-1 rounded mb-3">
                                 Daily P&L</div>
-                            <div class="text-3xl font-bold text-emerald-600">218.75 USD</div>
+                            <div id="dailyPnL_desktop" class="text-3xl font-bold text-emerald-600">0 USD</div>
                         </div>
                         <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
                             <div
                                 class="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-semibold px-3 py-1 rounded mb-3">
                                 Unrealised P&L</div>
-                            <div class="text-3xl font-bold text-blue-600">229.09 USD</div>
+                            <div id="unrealizedPnL_desktop" class="text-3xl font-bold text-blue-600">0 USD</div>
                         </div>
                         <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
                             <div
                                 class="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-sm font-semibold px-3 py-1 rounded mb-3">
                                 Realised P&L</div>
-                            <div class="text-3xl font-bold text-gray-600">0 USD</div>
+                            <div id="realizedPnL_desktop" class="text-3xl font-bold text-gray-600">0 USD</div>
                         </div>
                     </div>
                     <!-- Main Chart -->
@@ -1016,6 +1053,389 @@
         });
     </script>
     <script src="js/share.js"></script>
+
+
+<!-- Live P&L -->
+<script>
+    function updatePnLElement(id, value) {
+        const el = document.getElementById(id);
+        if (el) {
+            const num = Number(value);
+            el.textContent = num + " USD";
+            el.style.color = num < 0 ? "red" : "green";
+        }
+    }
+
+    async function fetchPnL() {
+        try {
+            const response = await fetch('/live_pnl');
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            const data = await response.json();
+            const pnl = Array.isArray(data) && data.length > 0 ? data[0] : data;
+
+            // Update Daily PnL
+            updatePnLElement("dailyPnL_mobile", pnl.dailyPnL);
+            updatePnLElement("dailyPnL_desktop", pnl.dailyPnL);
+
+            // Update Unrealized PnL
+            updatePnLElement("unrealizedPnL_mobile", pnl.unrealizedPnL);
+            updatePnLElement("unrealizedPnL_desktop", pnl.unrealizedPnL);
+
+            // Update Realized PnL
+            updatePnLElement("realizedPnL_mobile", pnl.realizedPnL);
+            updatePnLElement("realizedPnL_desktop", pnl.realizedPnL);
+
+        } catch (error) {
+            console.error("Error loading PnL data:", error);
+        }
+    }
+
+    // Run immediately + every 5s
+    fetchPnL();
+    setInterval(fetchPnL, 5000);
+</script>
+
+
+<!-- Alert form -->
+ <script>
+
+    // Open the modal
+    function openAlertPopup() {
+        const alertModal = document.getElementById("alertModal");
+        const alertFormFrame = document.getElementById("alertFormFrame");
+
+        // Load the route in the iframe
+        alertFormFrame.src = "/set_alert_form";
+        alertModal.style.display = "flex";
+    }
+
+    // Close the modal
+    function closeAlertPopup() {
+        const alertModal = document.getElementById("alertModal");
+        const alertFormFrame = document.getElementById("alertFormFrame");
+
+        alertModal.style.display = "none";
+        alertFormFrame.src = ""; // optional: clear iframe
+    }
+
+    // Attach click event
+    document.getElementById("openAlertBtn").addEventListener("click", openAlertPopup);
+
+ </script>
+
+<!-- action Buy and sell Highlight -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    let selectedAction = "BUY"; // default
+
+    const buyBtn = document.getElementById("buyBtn");
+    const sellBtn = document.getElementById("sellBtn");
+
+    function updateActionButtons() {
+        if (selectedAction === "BUY") {
+            buyBtn.classList.add("bg-emerald-700"); // Dark green for selected
+            buyBtn.classList.remove("bg-emerald-500");
+            sellBtn.classList.add("bg-red-500");
+            sellBtn.classList.remove("bg-red-700"); // Light red for unselected
+        } else {
+            sellBtn.classList.add("bg-red-700"); // Dark red for selected
+            sellBtn.classList.remove("bg-red-500");
+            buyBtn.classList.add("bg-emerald-500");
+            buyBtn.classList.remove("bg-emerald-700"); // Light green for unselected
+        }
+    }
+
+    buyBtn.addEventListener("click", () => {
+        selectedAction = "BUY";
+        updateActionButtons();
+    });
+
+    sellBtn.addEventListener("click", () => {
+        selectedAction = "SELL";
+        updateActionButtons();
+    });
+
+    // Initialize colors
+    updateActionButtons();
+});
+</script>
+
+<!-- Market data  -->
+<script>
+const symbolOrder = ['ZN', 'ZT', 'ZF', 'ZB'];
+let currentSymbol = null;
+
+function fetchMarketData() {
+    fetch('/market_data')
+        .then(res => res.json())
+        .then(data => {
+            symbolOrder.forEach(symbol => {
+                const row = document.querySelector(`#market-data-body tr[data-symbol="${symbol}"]`);
+                if (row && data[symbol]) {
+                    row.querySelector('[data-type="bid"]').textContent = data[symbol].bid ?? '0';
+                    row.querySelector('[data-type="ask"]').textContent = data[symbol].ask ?? '0';
+                }
+
+                // Preserve highlight if this is the selected symbol
+                if (currentSymbol === symbol && row) {
+                    row.classList.add('bg-yellow-200');
+                } else if (row) {
+                    row.classList.remove('bg-yellow-200');
+                }
+            });
+        })
+        .catch(err => console.error('Error fetching market data:', err));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Symbol button click
+    document.querySelectorAll('.symbol-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const symbol = btn.textContent.trim();
+            currentSymbol = symbol;
+
+            // Remove highlight from all rows
+            document.querySelectorAll('#market-data-body tr').forEach(r => r.classList.remove('bg-yellow-200'));
+
+            // Highlight the row corresponding to this symbol
+            const row = document.querySelector(`#market-data-body tr[data-symbol="${symbol}"]`);
+            if (row) row.classList.add('bg-yellow-200');
+        });
+    });
+
+    // Initial fetch and interval refresh
+    fetchMarketData();
+    setInterval(fetchMarketData, 1000);
+});
+</script>
+
+
+
+
+
+
+<!-- Price input box and plus minus button  -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    let currentSymbol = null;
+    let selectedAction = "BUY"; // Default action
+
+    const tableBody = document.getElementById("market-data-body");
+    const priceInput = document.getElementById("priceInput");
+    const buyBtn = document.getElementById("buyBtn");
+    const sellBtn = document.getElementById("sellBtn");
+
+    const tickSizeMap = { ZB: 8, ZN: 4, ZF: 2, ZT: 1 }; // tick sizes
+
+    // 1️⃣ Update BUY/SELL button colors
+    function updateActionButtons() {
+        if (selectedAction === "BUY") {
+            buyBtn.classList.add("bg-emerald-700");
+            buyBtn.classList.remove("bg-emerald-500");
+            sellBtn.classList.add("bg-red-500");
+            sellBtn.classList.remove("bg-red-700");
+        } else {
+            sellBtn.classList.add("bg-red-700");
+            sellBtn.classList.remove("bg-red-500");
+            buyBtn.classList.add("bg-emerald-500");
+            buyBtn.classList.remove("bg-emerald-700");
+        }
+    }
+
+    buyBtn.addEventListener("click", () => {
+        selectedAction = "BUY";
+        updateActionButtons();
+        setPriceFromSelectedRow();
+    });
+
+    sellBtn.addEventListener("click", () => {
+        selectedAction = "SELL";
+        updateActionButtons();
+        setPriceFromSelectedRow();
+    });
+
+    updateActionButtons();
+
+    // 2️⃣ Symbol row selection
+    function selectRow(row) {
+        // Highlight entire row
+        tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-yellow-300"));
+        row.classList.add("bg-yellow-300");
+
+        currentSymbol = row.dataset.symbol;
+        setPriceFromSelectedRow();
+    }
+
+    function setPriceFromSelectedRow() {
+        if (!currentSymbol) return;
+
+        const row = tableBody.querySelector(`tr[data-symbol="${currentSymbol}"]`);
+        if (!row) return;
+
+        const bid = row.querySelector("[data-type='bid']").textContent.trim();
+        const ask = row.querySelector("[data-type='ask']").textContent.trim();
+
+        if (selectedAction === "BUY" && ask) priceInput.value = ask;
+        if (selectedAction === "SELL" && bid) priceInput.value = bid;
+    }
+
+    tableBody.addEventListener("click", (e) => {
+        const row = e.target.closest("tr");
+        if (!row) return;
+        selectRow(row);
+    });
+
+    // 3️⃣ Plus/Minus buttons for price
+    const [minusBtn, plusBtn] = priceInput.parentElement.querySelectorAll("button");
+
+    minusBtn.addEventListener("click", () => stepPrice(-1));
+    plusBtn.addEventListener("click", () => stepPrice(1));
+
+    function parsePrice(str) {
+        if (!str.includes('-')) return parseFloat(str) * 32 * 8; // fallback
+        const [whole, frac = "0"] = str.split('-');
+        const [ticks = "0", decimal = "0"] = frac.split('.');
+        const base = parseInt(whole) * 32 * 8;
+        const tickVal = parseInt(ticks) * 8;
+        let fractionVal = 0;
+        switch (decimal) {
+            case "125": fractionVal = 1; break;
+            case "25": fractionVal = 2; break;
+            case "375": fractionVal = 3; break;
+            case "5": fractionVal = 4; break;
+            case "625": fractionVal = 5; break;
+            case "75": fractionVal = 6; break;
+            case "875": fractionVal = 7; break;
+        }
+        return base + tickVal + fractionVal;
+    }
+
+    function formatPrice(qTicks) {
+        const totalTicks = Math.floor(qTicks / 8);
+        const whole = Math.floor(totalTicks / 32);
+        const tick = totalTicks % 32;
+        const remainder = qTicks % 8;
+        let fraction = "";
+        switch (remainder) {
+            case 1: fraction = ".125"; break;
+            case 2: fraction = ".25"; break;
+            case 3: fraction = ".375"; break;
+            case 4: fraction = ".5"; break;
+            case 5: fraction = ".625"; break;
+            case 6: fraction = ".75"; break;
+            case 7: fraction = ".875"; break;
+        }
+        return `${whole}-${tick}${fraction}`;
+    }
+
+    function stepPrice(direction) {
+        if (!currentSymbol) return;
+        let qTicks = parsePrice(priceInput.value.trim());
+        const step = tickSizeMap[currentSymbol] || 4;
+        qTicks += direction * step;
+        if (qTicks < 0) qTicks = 0;
+        priceInput.value = formatPrice(qTicks);
+    }
+});
+</script>
+
+
+
+<!-- Market depth  -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const tableBody = document.getElementById("market-data-body");
+    const priceInput = document.getElementById("priceInput");
+    const priceDropdown = document.getElementById("price-dropdown");
+    const bidTableBody = document.getElementById("bid-table").querySelector("tbody");
+    const askTableBody = document.getElementById("ask-table").querySelector("tbody");
+
+    let currentSymbol = null;
+
+    // ===== Symbol row selection =====
+    function market_depth_selectRow(row) {
+        tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-yellow-200"));
+        row.classList.add("bg-yellow-200");
+
+        currentSymbol = row.dataset.symbol;
+        market_depth_setPriceFromSelectedRow();
+        market_depth_update();
+    }
+
+    tableBody.addEventListener("click", e => {
+        const row = e.target.closest("tr");
+        if (!row) return;
+        market_depth_selectRow(row);
+    });
+
+    function market_depth_setPriceFromSelectedRow() {
+        if (!currentSymbol) return;
+        const row = tableBody.querySelector(`tr[data-symbol="${currentSymbol}"]`);
+        const bid = row.querySelector("[data-type='bid']").textContent.trim();
+        const ask = row.querySelector("[data-type='ask']").textContent.trim();
+        priceInput.value = ask || bid;
+    }
+
+    // ===== Market Depth =====
+    function market_depth_update() {
+        if (!currentSymbol) return;
+        fetch("/get_market_depth")
+            .then(res => res.json())
+            .then(data => {
+                bidTableBody.innerHTML = "";
+                askTableBody.innerHTML = "";
+
+                const filtered = data.filter(d => d.symbol === currentSymbol);
+                const bids = filtered.filter(d => d.bid_price).slice(0, 10).reverse();
+                const asks = filtered.filter(d => d.ask_price).slice(0, 10);
+
+                function addRow(tableBody, price, qty, type) {
+                    const tr = document.createElement("tr");
+                    const tdPrice = document.createElement("td");
+                    const tdQty = document.createElement("td");
+
+                    tdPrice.textContent = price;
+                    tdQty.textContent = qty;
+
+                    tdPrice.className = type === "bid" ? "text-green-600 px-2 py-1 font-medium" : "text-red-600 px-2 py-1 font-medium";
+                    tdQty.className = "px-2 py-1 text-gray-700";
+
+                    tr.appendChild(tdPrice);
+                    tr.appendChild(tdQty);
+
+                    tr.addEventListener("click", () => {
+                        priceInput.value = price;
+                        priceDropdown.classList.add("hidden");
+                    });
+
+                    tableBody.appendChild(tr);
+                }
+
+                bids.forEach(b => addRow(bidTableBody, b.bid_price, b.bid_qty, "bid"));
+                asks.forEach(a => addRow(askTableBody, a.ask_price, a.ask_qty, "ask"));
+            })
+            .catch(err => console.error(err));
+    }
+
+    // ===== Show/hide dropdown =====
+    priceInput.addEventListener("click", () => {
+        if (!currentSymbol) return alert("Select a symbol first!");
+        priceDropdown.classList.toggle("hidden");
+        market_depth_update();
+    });
+
+    // ===== Auto-refresh market depth =====
+    setInterval(() => {
+        if (currentSymbol) market_depth_update();
+    }, 5000);
+});
+</script>
+
+
+
+
 </body>
 
 </html>

@@ -451,7 +451,7 @@ def order_place():
         orders = []
 
     # Pass the orders and user role to the template
-    return render_template('orderplace.html', orders=orders, user_role=user_role)
+    return render_template('dashboard_main_v1.html', orders=orders, user_role=user_role)
 
 
 
@@ -937,6 +937,8 @@ def data():
 def save_order_details():
     try:
         data = request.get_json()
+
+        print('selecteed data -------------' , data)
         # Collect fields from request
         action = data.get('action', '')
         symbolname = data.get('symbolname', '')
