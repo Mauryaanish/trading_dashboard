@@ -298,10 +298,14 @@
                                                 Ask</th>
                                             <th
                                                 class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
-                                                Dubai Timestamp</th>
+                                                Day High</th>
                                             <th
                                                 class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
-                                                Notice Day</th>
+                                                Day Low</th>
+                                                
+                                            <th
+                                                class="px-6 py-3 text-left text-xs font-bold text-white uppercase tracking-wider">
+                                                Prev Close</th>
                                         </tr>
                                     </thead>
                                     <tbody id="market-data-body" class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -606,36 +610,46 @@
 
 <!-- Live Market Data -->
     <script>
-    function fetchMarketData() {
-        fetch('/market_data')
-            .then(response => response.json())
-            .then(data => {
-                const tableBody = document.getElementById('market-data-body'); // match HTML id
-                tableBody.innerHTML = ''; // Clear existing data
+        function fetchMarketData() {
+            fetch('/market_data')
+                .then(response => response.json())
+                .then(data => {
+                    const tableBody = document.getElementById('market-data-body');
+                    tableBody.innerHTML = ''; // Clear existing data
 
-                const symbolOrder = ['ZN', 'ZT', 'ZB', 'ZF'];
+                    const symbolOrder = ['ZN', 'ZT', 'ZB', 'ZF'];
 
-                symbolOrder.forEach(symbol => {
-                    if (data[symbol]) {
-                        const row = document.createElement('tr');
-                        const bid = data[symbol].bid ?? 'N/A';
-                        const ask = data[symbol].ask ?? 'N/A';
-                        const expiry = data[symbol].Expiry ?? 'N/A';
-                        const datetime = data[symbol].datetime ?? 'N/A';
+                    // Mapping for display names
+                    const symbolNames = {
+                        ZB: "ZB (30Y)",
+                        ZN: "ZN (10Y)",
+                        ZF: "ZF (5Y)",
+                        ZT: "ZT (2Y)"
+                    };
 
-                        row.innerHTML = `
-                            <td class="px-6 py-4 whitespace-nowrap">${symbol}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">${bid}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">${ask}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">${datetime}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">${expiry}</td>
-                        `;
-                        tableBody.appendChild(row);
-                    }
-                });
-            })
-            .catch(error => console.error('Error fetching market data:', error));
-    }
+                    symbolOrder.forEach(symbol => {
+                        if (data[symbol]) {
+                            const row = document.createElement('tr');
+                            const bid = data[symbol].bid ?? 'N/A';
+                            const ask = data[symbol].ask ?? 'N/A';
+                            const day_high = data[symbol].day_high ?? 'N/A';
+                            const day_low = data[symbol].day_low ?? 'N/A';
+                            const prev_close = data[symbol].prev_close ?? 'N/A';
+
+                            row.innerHTML = `
+                                <td class="px-6 py-4 whitespace-nowrap">${symbolNames[symbol] || symbol}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">${bid}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">${ask}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">${day_high}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">${day_low}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">${prev_close}</td>
+                            `;
+                            tableBody.appendChild(row);
+                        }
+                    });
+                })
+                .catch(error => console.error('Error fetching market data:', error));
+        }
 
     // Initial fetch
     document.addEventListener('DOMContentLoaded', fetchMarketData);
