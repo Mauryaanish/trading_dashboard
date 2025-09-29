@@ -468,7 +468,7 @@ document.addEventListener("DOMContentLoaded", () => {
         tbody.innerHTML = "";
 
         orders.forEach(order => {
-            const actionLabel = order.action === "BOT"
+            const actionLabel = (order.action === "BOT" || order.action === "BUY")
                 ? `<span class="px-2 py-1 text-xs font-medium bg-green-900 text-green-300 rounded">Long</span>`
                 : `<span class="px-2 py-1 text-xs font-medium bg-red-900 text-red-300 rounded">Short</span>`;
 
