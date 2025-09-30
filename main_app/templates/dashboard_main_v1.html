@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
     <script src="js/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -163,7 +164,9 @@
 
         .selected-row {
             background-color: #fde68a !important; /* yellow-300 */
-            }
+        }
+
+        
     </style>
 </head>
 
@@ -173,6 +176,17 @@
 
     <header
         class="fixed top-0 left-0 right-0 bg-white dark:bg-gray-800 shadow-sm z-50 border-b border-gray-200 dark:border-gray-700">
+         <!-- Processing Overlay -->
+        <div id="order-processing-overlay" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 hidden">
+            <div class="flex flex-col items-center gap-3">
+                <div class="w-16 h-16 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+                <p class="text-white font-semibold text-lg">Processing your order...</p>
+            </div>
+        </div>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="fixed inset-0 flex items-center justify-center z-50 pointer-events-none flex-col gap-3"></div>
+
         <div class="px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-16">
 
@@ -365,7 +379,7 @@
                 <!-- Left Column - Trading Panel -->
                 <div class="xl:col-span-3 order-2 xl:order-1">
                     <!-- Single Trading Panel Box -->
-                    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky top-0 z-10">
+                    <div id="trading-panel" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky top-0 z-10">
                         <!-- BUY/SELL Cards -->
                         <div class="flex items-center justify-between mb-6">
                             <div class="flex space-x-3">
@@ -432,9 +446,10 @@
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Expiry</label>
                                         <select
-                                            class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary pr-8">
-                                            <option>DEC</option>
-                                            <option>MAR</option>
+                                             id="expiry" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary pr-8">
+                                             <option value="12">DEC</option>
+                                             <option value="03">MAR</option>
+        
                                         </select>
                                     </div>
                                     <div>
@@ -450,13 +465,19 @@
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Time</label>
-                                        <select
+                                        <select id="timeSelect"
                                             class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary pr-8">
-                                            <option>NONE</option>
-                                            <option>GTC</option>
-                                            <option>GTD</option>
-                                            <option>RTH</option>
+                                            <option value="NONE">NONE</option>
+                                            <option value="GTC">GTC</option>
+                                            <option value="GTD">GTD</option>
+                                            <option value="RTH">RTH</option>
                                         </select>
+                                    </div>
+                                    <!-- Hidden Calendar + Time Input -->
+                                    <div id="gtd-picker" class="hidden mt-3">
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Select Date Time </label>
+                                        <input type="date" id="gtd-date" class="w-full px-3 py-2 border rounded-md mb-2 text-sm">
+                                        <input type="time" id="gtd-time" class="w-full px-3 py-2 border rounded-md text-sm">
                                     </div>
                                 </div>
                                 <!-- Row 2 -->
@@ -467,11 +488,12 @@
                                         <div class="flex">
                                             <button type="button"
                                                 class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-r-0 border-gray-300 rounded-l text-sm transition-colors">-</button>
-                                            <input type="number" value="1" 
+                                            <input type="number" id="qty" value="1" 
                                                 class="w-20 px-2 py-1 border-t border-b border-gray-300 text-center text-sm focus:ring-2 focus:ring-primary focus:border-primary">
                                             <button type="button"
                                                 class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-l-0 border-gray-300 rounded-r text-sm transition-colors">+</button>
                                         </div>
+                                         <p id="max-qty-msg" class="text-sm mt-1 text-red-500"></p> <!-- for showing messages -->
                                     </div>
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">Price</label>
@@ -511,47 +533,50 @@
                                     </div>
                                 </div>
                 
-                                <!-- Conditional Fields -->
+                                <!-- BRACKET -->
+                                <!-- Bracket Fields -->
                                 <div id="bracket-fields" class="hidden space-y-3">
                                     <div class="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1">Take
-                                                Profit</label>
-                                            <input type="number" step="0.001"
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Take Profit</label>
+                                            <input type="text" step="0.001" id="bracket-tp"
                                                 class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
                                         </div>
                                         <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1">Stop
-                                                Loss</label>
-                                            <input type="number" step="0.001"
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Stop Loss</label>
+                                            <input type="text" step="0.001" id="bracket-sl"
                                                 class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
                                         </div>
                                     </div>
                                 </div>
+
+                                <!-- Stop Fields -->
                                 <div id="stop-fields" class="hidden">
                                     <div>
-                                        <label class="block text-sm font-medium text-gray-700 mb-1">Stop Loss
-                                            Price</label>
-                                        <input type="number" step="0.001"
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">Stop Loss Price</label>
+                                        <input type="text" step="0.001" id="stop-sl"
                                             class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
                                     </div>
                                 </div>
+
+                                <!-- OCO Fields -->
                                 <div id="oco-fields" class="hidden space-y-3">
                                     <div class="grid grid-cols-2 gap-3">
                                         <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1">Take
-                                                Profit</label>
-                                            <input type="number" step="0.001"
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Take Profit</label>
+                                            <input type="text" step="0.001" id="oco-tp"
                                                 class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
                                         </div>
                                         <div>
-                                            <label class="block text-sm font-medium text-gray-700 mb-1">Stop
-                                                Loss</label>
-                                            <input type="number" step="0.001"
+                                            <label class="block text-sm font-medium text-gray-700 mb-1">Stop Loss</label>
+                                            <input type="text" step="0.001" id="oco-sl"
                                                 class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:ring-2 focus:ring-primary focus:border-primary">
                                         </div>
                                     </div>
                                 </div>
+
+
+
                                 <!-- Action Buttons -->
                                 <div class="flex space-x-3 pt-4">
                                     <button type="button" id="saveOrderBtn"
@@ -559,11 +584,12 @@
                                         Save Order
                                     </button>
 
-                                    <button type="submit"
+                                    <button type="button" id="placeOrderBtn"
                                         class="flex-1 bg-primary hover:bg-blue-600 text-white py-2 px-4 !rounded-button font-semibold whitespace-nowrap transition-colors">
                                         Place Order
                                     </button>
                                 </div>
+
                             </form>
                         </div>
                     </div>
@@ -624,16 +650,38 @@
                         <div class="flex flex-wrap items-center justify-between mb-4 gap-4">
                             <h3 class="text-lg font-semibold text-gray-900">Volume Analysis</h3>
                             <div class="flex flex-wrap gap-2">
-                                <button
-                                    class="px-4 py-2 bg-orange-500 text-white !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">Asia</button>
-                                <button
-                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">London</button>
-                                <button
-                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">US</button>
-                                <button
-                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">Custom</button>
+                                <button id="time-filter-asia"
+                                    class="px-4 py-2 bg-primary text-white !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">
+                                    Asia
+                                </button>
+                                <button id="time-filter-london"
+                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">
+                                    London
+                                </button>
+                                <button id="time-filter-us"
+                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">
+                                    US
+                                </button>
+                                <button id="time-filter-custom"
+                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">
+                                    Custom
+                                </button>
                             </div>
                         </div>
+
+                        <!-- Custom session inputs (hidden by default) -->
+                        <div id="time-filter-custom-inputs" class="hidden flex-wrap gap-2 mb-4">
+                            <input type="date" id="custom-start-date" class="border px-2 py-1 rounded text-sm">
+                            <input type="time" id="custom-start-time" class="border px-2 py-1 rounded text-sm">
+                            <span class="mx-2 text-gray-600 font-semibold">to</span>
+                            <input type="date" id="custom-end-date" class="border px-2 py-1 rounded text-sm">
+                            <input type="time" id="custom-end-time" class="border px-2 py-1 rounded text-sm">
+                            <button id="apply-custom-session"
+                                class="px-4 py-2 bg-primary text-white !rounded-button text-sm font-semibold whitespace-nowrap">
+                                Apply
+                            </button>
+                        </div>
+
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <h4 class="text-sm font-semibold text-gray-700 mb-2">ZN Volume</h4>
@@ -667,33 +715,13 @@
                                     <tr class="bg-gradient-to-r from-teal-400 to-cyan-500 text-white">
                                         <th class="px-3 py-2 text-left rounded-l">Symbol</th>
                                         <th class="px-3 py-2 text-center">Expiry</th>
-                                        <th class="px-3 py-2 text-center">Position</th>
+                                        <!-- <th class="px-3 py-2 text-center">Position</th> -->
                                         <th class="px-3 py-2 text-center">Qty</th>
                                         <th class="px-3 py-2 text-center rounded-r">Avg Price</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr class="border-b border-gray-100">
-                                        <td class="px-3 py-2 font-semibold">ZN</td>
-                                        <td class="px-3 py-2 text-center">DEC25</td>
-                                        <td class="px-3 py-2 text-center text-emerald-600">LONG</td>
-                                        <td class="px-3 py-2 text-center">5</td>
-                                        <td class="px-3 py-2 text-center">110.125</td>
-                                    </tr>
-                                    <tr class="border-b border-gray-100">
-                                        <td class="px-3 py-2 font-semibold">ZT</td>
-                                        <td class="px-3 py-2 text-center">MAR25</td>
-                                        <td class="px-3 py-2 text-center text-red-600">SHORT</td>
-                                        <td class="px-3 py-2 text-center">3</td>
-                                        <td class="px-3 py-2 text-center">103.875</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-semibold">ZF</td>
-                                        <td class="px-3 py-2 text-center">DEC25</td>
-                                        <td class="px-3 py-2 text-center text-emerald-600">LONG</td>
-                                        <td class="px-3 py-2 text-center">2</td>
-                                        <td class="px-3 py-2 text-center">107.625</td>
-                                    </tr>
+                                <tbody id="live-positions-container">
+                                <!-- Dynamic rows will go here -->
                                 </tbody>
                             </table>
                         </div>
@@ -712,17 +740,8 @@
                                         <th class="px-3 py-2 text-center rounded-r">Net Position</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    <tr class="border-b border-gray-100">
-                                        <td class="px-3 py-2 font-semibold">Macro_Order</td>
-                                        <td class="px-3 py-2 text-center">ZT</td>
-                                        <td class="px-3 py-2 text-center text-emerald-600">2</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="px-3 py-2 font-semibold">Macro_Order</td>
-                                        <td class="px-3 py-2 text-center">ZF</td>
-                                        <td class="px-3 py-2 text-center text-red-600">-2</td>
-                                    </tr>
+                                <tbody id="strategy-positions-body">
+                                    <!-- Dynamic rows appended here by JS -->
                                 </tbody>
                             </table>
                         </div>
@@ -732,64 +751,10 @@
                         <div
                             class="bg-gradient-to-r from-violet-500 to-purple-600 text-white text-lg font-semibold px-4 py-2 rounded mb-4">
                             Saved Orders</div>
-                        <div class="space-y-3">
-                            <div class="border border-gray-200 rounded p-3">
-                                <div class="flex items-center justify-between mb-2">
-                                    <div class="flex items-center space-x-2">
-                                        <span class="font-semibold">ZN</span>
-                                        <span
-                                            class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-semibold">BUY</span>
-                                    </div>
-                                    <div class="flex space-x-2">
-                                        <button
-                                            class="bg-primary hover:bg-blue-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Place</button>
-                                        <button
-                                            class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Delete</button>
-                                    </div>
-                                </div>
-                                <div class="text-sm text-gray-600">
-                                    <div>Qty: 5 | Type: LIMIT | Price: 110.100</div>
-                                    <div>Expiry: DEC25</div>
-                                </div>
-                            </div>
-                            <div class="border border-gray-200 rounded p-3">
-                                <div class="flex items-center justify-between mb-2">
-                                    <div class="flex items-center space-x-2">
-                                        <span class="font-semibold">ZT</span>
-                                        <span
-                                            class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-semibold">SELL</span>
-                                    </div>
-                                    <div class="flex space-x-2">
-                                        <button
-                                            class="bg-primary hover:bg-blue-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Place</button>
-                                        <button
-                                            class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Delete</button>
-                                    </div>
-                                </div>
-                                <div class="text-sm text-gray-600">
-                                    <div>Qty: 2 | Type: BRACKET | Price: 103.900</div>
-                                    <div>Expiry: MAR25</div>
-                                </div>
-                            </div>
-                            <div class="border border-gray-200 rounded p-3">
-                                <div class="flex items-center justify-between mb-2">
-                                    <div class="flex items-center space-x-2">
-                                        <span class="font-semibold">ZF</span>
-                                        <span
-                                            class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded text-xs font-semibold">BUY</span>
-                                    </div>
-                                    <div class="flex space-x-2">
-                                        <button
-                                            class="bg-primary hover:bg-blue-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Place</button>
-                                        <button
-                                            class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">Delete</button>
-                                    </div>
-                                </div>
-                                <div class="text-sm text-gray-600">
-                                    <div>Qty: 3 | Type: STOP | Price: 107.600</div>
-                                    <div>Expiry: DEC25</div>
-                                </div>
-                            </div>
+                        <div class="space-y-3" id="saved-orders-container">
+                            <!-- orders will append here -->
+                        </div>
+                            
                         </div>
                     </div>
                 </div>
@@ -918,7 +883,7 @@
         });
     </script>
 
-    <script id="charts-script">
+    <!-- <script id="charts-script">
         document.addEventListener('DOMContentLoaded', function () {
             const mainChart = echarts.init(document.getElementById('main-chart'));
             const candlestickData = [
@@ -1033,7 +998,7 @@
             });
             observer.observe(document.body, { attributes: true });
         });
-    </script>
+    </script> -->
     
     <!-- Drop down of Account section -->
     <script id="dropdown-script">
@@ -1434,7 +1399,806 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
+<!-- ========================================Fetch Qty to allowed start ==================================================================-->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tableBody = document.getElementById("market-data-body");
+    const qtyInput = document.getElementById('qty');
+    const maxQtyMsg = document.getElementById('max-qty-msg');
+    const decrementBtn = document.querySelector('.rounded-l');
+    const incrementBtn = document.querySelector('.rounded-r');
 
+    let currentSymbol = null;
+    let symbolMaxQtyMap = {};
+
+    // ===== Row Selection =====
+    function market_depth_selectRow(row) {
+        tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-yellow-200"));
+        row.classList.add("bg-yellow-200");
+
+        currentSymbol = row.dataset.symbol;
+        updateMaxQty();
+    }
+
+    tableBody.addEventListener("click", e => {
+        const row = e.target.closest("tr");
+        if (!row) return;
+        market_depth_selectRow(row);
+    });
+
+    // ===== Fetch max quantities =====
+    function fetchMaxQuantities() {
+        fetch('/get_max_quantity')
+            .then(response => response.json())
+            .then(data => {
+                const symbolQtyList = data.max_quantity;
+
+                // Build mapping symbol → max_qty
+                symbolQtyList.forEach(item => {
+                    symbolMaxQtyMap[item.symbol] = item.max_qty;
+                });
+
+                // If first row exists, select it by default
+                const firstRow = tableBody.querySelector("tr");
+                if (firstRow) market_depth_selectRow(firstRow);
+            })
+            .catch(error => {
+                console.error('Error fetching max quantities:', error);
+            });
+    }
+
+    // ===== Update max qty when symbol changes =====
+    function updateMaxQty() {
+        if (!currentSymbol) return;
+        const maxQty = symbolMaxQtyMap[currentSymbol] || 1;
+
+        qtyInput.max = maxQty;
+        qtyInput.min = 1;
+
+        // ✅ Always reset inside allowed range
+        if (parseInt(qtyInput.value, 10) > maxQty) {
+            qtyInput.value = maxQty;
+        }
+        if (parseInt(qtyInput.value, 10) < 1 || isNaN(qtyInput.value)) {
+            qtyInput.value = 1;
+        }
+
+        maxQtyMsg.textContent = `Max quantity for ${currentSymbol} is ${maxQty}`;
+        maxQtyMsg.style.color = 'gray';
+    }
+
+    // ===== Check qty input =====
+    function checkQty() {
+        const enteredQty = parseInt(qtyInput.value, 10) || 1;
+        const maxQty = parseInt(qtyInput.max, 10);
+
+        // ✅ Clamp value strictly between min & max
+        if (enteredQty > maxQty) {
+            qtyInput.value = maxQty;
+            maxQtyMsg.textContent = `Max quantity for ${currentSymbol} is ${maxQty}`;
+            maxQtyMsg.style.color = 'red';
+        } else if (enteredQty < 1) {
+            qtyInput.value = 1;
+            maxQtyMsg.textContent = 'Minimum quantity is 1';
+            maxQtyMsg.style.color = 'red';
+        } else {
+            qtyInput.value = enteredQty;
+            maxQtyMsg.textContent = '';
+        }
+    }
+
+    // ===== Plus/Minus buttons =====
+    incrementBtn.addEventListener('click', function() {
+        const maxQty = parseInt(qtyInput.max, 10);
+        qtyInput.value = Math.min(parseInt(qtyInput.value, 10) + 1, maxQty); // ✅ clamp
+        checkQty();
+    });
+
+    decrementBtn.addEventListener('click', function() {
+        qtyInput.value = Math.max(parseInt(qtyInput.value, 10) - 1, 1); // ✅ clamp
+        checkQty();
+    });
+
+    qtyInput.addEventListener('input', checkQty);
+
+    // ===== Load max qty mapping =====
+    fetchMaxQuantities();
+});
+</script>
+
+<!-- For Time in force RTH GTD and GTC -->
+<script>
+    const timeSelect = document.getElementById('timeSelect');
+    const gtdPicker = document.getElementById('gtd-picker');
+
+    timeSelect.addEventListener('change', function () {
+        if (this.value === "GTD") {
+            gtdPicker.classList.remove('hidden'); // show calendar/time picker
+        } else {
+            gtdPicker.classList.add('hidden'); // hide when not GTD
+        }
+    });
+
+    // Run once on page load
+    if (timeSelect.value === "GTD") {
+        gtdPicker.classList.remove('hidden');
+    }
+</script>
+
+
+
+<!-- save order and place order -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Default selected action
+    let selectedAction = 'BUY'; 
+    let selectedSymbol = ''; 
+
+    const buyBtn = document.getElementById('buyBtn');
+    const sellBtn = document.getElementById('sellBtn');
+
+    // Highlight default action
+    buyBtn.classList.add('bg-green-600', 'text-white');
+
+    // Track BUY/SELL button clicks
+    buyBtn.addEventListener('click', () => {
+        selectedAction = 'BUY';
+        buyBtn.classList.add('bg-green-600', 'text-white');
+        sellBtn.classList.remove('bg-red-600', 'text-white');
+    });
+
+    sellBtn.addEventListener('click', () => {
+        selectedAction = 'SELL';
+        sellBtn.classList.add('bg-red-600', 'text-white');
+        buyBtn.classList.remove('bg-green-600', 'text-white');
+    });
+
+    // Track symbol clicks in table
+    document.querySelectorAll('#market-data-body .symbol-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            document.querySelectorAll('#market-data-body tr').forEach(tr => tr.classList.remove('bg-yellow-200'));
+            const row = e.target.closest('tr');
+            row.classList.add('bg-yellow-200');
+            selectedSymbol = row.dataset.symbol;
+        });
+    });
+
+    const saveBtn = document.getElementById('saveOrderBtn');
+    const placeBtn = document.getElementById('placeOrderBtn');
+    // ✅ Only run this if user confirmed
+    
+    function collectPayload() {
+        const expiry = document.getElementById('expiry')?.value || '';
+        const order_type = document.getElementById('order-type')?.value || '';
+        const qty = document.getElementById('qty')?.value || '';
+        const enter_price = document.getElementById('priceInput')?.value || '';
+        const time_in_force = document.getElementById('timeSelect')?.value || '';
+        const gtd_date = document.getElementById('gtd-date')?.value || '';
+        const gtd_time = document.getElementById('gtd-time')?.value || '';
+
+        // Always read TP/SL directly, ignore visibility
+         // Always read TP/SL values regardless of hidden state
+        const take_profit = document.querySelector('#bracket-tp')?.value ||
+                            document.querySelector('#oco-tp')?.value || '';
+        const stop_loss = document.querySelector('#bracket-sl')?.value ||
+                        document.querySelector('#stop-sl')?.value ||
+                        document.querySelector('#oco-sl')?.value || '';
+
+
+        return {
+            action: selectedAction,
+            symbol: selectedSymbol,
+            expiry,
+            qty,
+            enter_price,
+            order_type,
+            time_in_force,
+            gtd_date,
+            gtd_time,
+            take_profit,
+            stop_loss
+        };
+    }
+
+
+
+
+    
+
+    
+    function sendOrder(url) {
+        const payload = collectPayload();
+
+        let successMsg = "Success!";
+        let errorMsg = "Failed!";
+        if (url === "/save_order_details") {
+            successMsg = "Order Saved successfully";
+            errorMsg = "Failed to Save order";
+        } else if (url === "/place_order_data") {
+            successMsg = "Order Placed successfully";
+            errorMsg = "Failed to Place order";
+        }
+        showProcessingOverlay();
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+            
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                hideProcessingOverlay();
+                showToast(data.message || successMsg, "success");
+                fetchSavedOrders(); // refresh the list
+            } else {
+                hideProcessingOverlay();
+                showToast(data.message || errorMsg, "error");
+            }
+        })
+       
+    }
+
+    saveBtn.addEventListener('click', (e) => { e.preventDefault(); sendOrder('/save_order_details'); });
+    placeBtn.addEventListener('click', (e) => { e.preventDefault(); sendOrder('/place_order_data'); });
+});
+</script>
+
+
+
+<!-- Massage and Loading spining  -->
+<script>
+    // Show processing overlay
+    function showProcessingOverlay() {
+        document.getElementById("order-processing-overlay").classList.remove("hidden");
+    }
+
+    // Hide processing overlay
+    function hideProcessingOverlay() {
+        document.getElementById("order-processing-overlay").classList.add("hidden");
+    }
+
+    // Toast function
+    function showToast(message, type="success", duration=3000) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+
+        const toast = document.createElement("div");
+        toast.className = `
+            max-w-md w-full px-6 py-4 rounded-lg shadow-xl text-white font-semibold text-lg
+            transform transition-all duration-300 pointer-events-auto
+            ${type === "success" ? "bg-green-600" :
+            type === "error"   ? "bg-red-600" :
+            "bg-blue-600"}
+        `;
+        toast.textContent = message;
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-20px)";
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+            toast.style.opacity = "1";
+            toast.style.transform = "translateY(0)";
+        });
+
+        setTimeout(() => {
+            toast.style.opacity = "0";
+            toast.style.transform = "translateY(-20px)";
+            toast.addEventListener("transitionend", () => toast.remove());
+        }, duration);
+    }
+</script>
+
+
+<!-- Trade panel background color change accordingly BUY and SEll  -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const panel = document.getElementById("trading-panel");
+    const buyBtn = document.getElementById("buyBtn");
+    const sellBtn = document.getElementById("sellBtn");
+
+    let selectedAction = 'BUY'; // default
+
+    function updatePanelBackground() {
+        if (selectedAction === "BUY") {
+            panel.classList.remove("bg-red-50");
+            panel.classList.add("bg-green-50");  // light green background
+        } else {
+            panel.classList.remove("bg-green-50");
+            panel.classList.add("bg-red-50");    // light red background
+        }
+    }
+
+    // Initialize panel background
+    updatePanelBackground();
+
+    // Button click handlers
+    buyBtn.addEventListener("click", () => {
+        selectedAction = "BUY";
+        buyBtn.classList.add("bg-green-600");      // highlight
+        sellBtn.classList.remove("bg-red-600");    // remove highlight
+        updatePanelBackground();
+    });
+
+    sellBtn.addEventListener("click", () => {
+        selectedAction = "SELL";
+        sellBtn.classList.add("bg-red-600");       // highlight
+        buyBtn.classList.remove("bg-green-600");   // remove highlight
+        updatePanelBackground();
+    });
+
+    // Function to get currently selected action
+    window.getSelectedAction = () => selectedAction;
+});
+</script>
+
+
+
+
+<!-- Trade panel Save Order and Place order button -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const buyBtn = document.getElementById("buyBtn");
+    const sellBtn = document.getElementById("sellBtn");
+    const placeOrderBtn = document.getElementById("placeOrderBtn");
+
+    let selectedAction = 'BUY'; // default
+
+    function updatePlaceButton() {
+        placeOrderBtn.textContent = `Place ${selectedAction} Order`;
+        saveOrderBtn.textContent = `Save ${selectedAction} Order`;
+
+        if (selectedAction === "BUY") {
+            placeOrderBtn.classList.remove("bg-red-800", "bg-red-600");
+            placeOrderBtn.classList.add("bg-green-800");
+        } else {
+            placeOrderBtn.classList.remove("bg-green-800", "bg-green-600");
+            placeOrderBtn.classList.add("bg-red-800");
+        }
+    }
+
+    // Initialize button
+    updatePlaceButton();
+
+    // BUY button click
+    buyBtn.addEventListener("click", () => {
+        selectedAction = "BUY";
+        updatePlaceButton();
+    });
+
+    // SELL button click
+    sellBtn.addEventListener("click", () => {
+        selectedAction = "SELL";
+        updatePlaceButton();
+    });
+
+    // Optional: expose current action globally
+    window.getSelectedAction = () => selectedAction;
+});
+</script>
+
+
+
+<!-- ========================================== Live Position fetch  start ==========================================================================-->
+<script>
+function formatExpiry(expiry) {
+    // Convert "20251231" -> "31 DEC 25"
+    if (!expiry) return "";
+    const year = expiry.slice(2, 4);
+    const month = expiry.slice(4, 6);
+    const day = expiry.slice(6, 8);
+
+    const months = {
+        "01": "JAN", "02": "FEB", "03": "MAR", "04": "APR",
+        "05": "MAY", "06": "JUN", "07": "JUL", "08": "AUG",
+        "09": "SEP", "10": "OCT", "11": "NOV", "12": "DEC"
+    };
+
+    return `${day} ${months[month]} ${year}`;
+}
+
+function fetchLivePositions() {
+    fetch('/live_positions')
+        .then(res => res.json())
+        .then(data => {
+            const container = document.getElementById("live-positions-container");
+            container.innerHTML = ""; // Clear old rows
+
+            data.forEach(pos => {
+                // Skip if quantity is 0 or not defined
+                if (!pos.Qty || parseFloat(pos.Qty) === 0) return;
+
+                const tr = document.createElement("tr");
+                tr.className = pos.Position === 'Long' ? 'bg-green-50' : 'bg-red-50';
+
+                // BUY and SELL show 
+
+                // tr.innerHTML = `
+                //     <td class="px-3 py-2">${pos.Symbol}</td>
+                //     <td class="px-3 py-2 text-center">${formatExpiry(pos.Expiry)}</td>
+                //     <td class="px-3 py-2 text-center">
+                //         <span class="px-2 py-1 text-xs rounded-full ${pos.Position === 'Long' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                //             ${pos.Position}
+                //         </span>
+                //     </td>
+                //     <td class="px-3 py-2 text-center">${pos.Qty}</td>
+                //     <td class="px-3 py-2 text-center">${pos.Avg_Cost}</td>
+                // `;
+                // container.appendChild(tr);
+
+                tr.innerHTML = `
+                    <td class="px-3 py-2">${pos.Symbol}</td>
+                    <td class="px-3 py-2 text-center">${formatExpiry(pos.Expiry)}</td>
+                    <td class="px-3 py-2 text-center">${pos.Qty}</td>
+                    <td class="px-3 py-2 text-center">${pos.Avg_Cost}</td>
+                `;
+                container.appendChild(tr);
+            });
+        });
+}
+
+// Initial fetch and repeat every 10 seconds
+fetchLivePositions();
+setInterval(fetchLivePositions, 10000);
+</script>
+<!-- ========================================== Live Position fetch end  ==========================================================================-->
+
+
+<!-- Strategy position -->
+<script>
+async function fetchStrategyPositions() {
+    try {
+        const response = await fetch("/client_wise/data");
+        if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log("Strategy Positions API response:", data);
+
+        const tbody = document.getElementById("strategy-positions-body");
+        tbody.innerHTML = ""; // Clear old rows
+
+        if (Array.isArray(data) && data.length > 0) {
+            let anyRowDisplayed = false;
+
+            data.forEach(row => {
+                // Skip rows with qty = 0
+                if (Number(row.qty) === 0) return;
+
+                anyRowDisplayed = true;
+
+                const tr = document.createElement("tr");
+
+                // Set row background based on action (BUY / SELL)
+                let rowBgClass = '';
+                if (row.action && row.action.toUpperCase() === 'SELL') {
+                    rowBgClass = 'bg-red-50'; // light red for BUY
+                } else if (row.action && row.action.toUpperCase() === 'BUY') {
+                    rowBgClass = 'bg-green-50'; // light green for SELL
+                }
+
+                // Apply text color as well
+                let netPositionClass = '';
+                if (row.action && row.action.toUpperCase() === 'SELL') netPositionClass = 'text-red-500 font-bold';
+                else if (row.action && row.action.toUpperCase() === 'BUY') netPositionClass = 'text-green-500 font-bold';
+
+                tr.className = rowBgClass;
+                
+                // action show BUY and SELL 
+                // tr.innerHTML = `
+                //     <td class="px-6 py-4 whitespace-nowrap">${row.order_ref}</td>
+                //     <td class="px-6 py-4 whitespace-nowrap">${row.symbol}</td>
+                //     <td class="px-6 py-4 whitespace-nowrap">${row.action || ''}</td>
+                //     <td class="px-6 py-4 whitespace-nowrap ${netPositionClass}">${row.qty}</td>
+                // `;
+
+                // tbody.appendChild(tr);
+
+                 tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">${row.order_ref}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">${row.symbol}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-center ${netPositionClass}">${row.qty}</td>
+                `;
+
+                tbody.appendChild(tr);
+            });
+
+            if (!anyRowDisplayed) {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td colspan="4" class="text-center py-4">No strategy positions available</td>`;
+                tbody.appendChild(row);
+            }
+        } else {
+            const row = document.createElement("tr");
+            row.innerHTML = `<td colspan="4" class="text-center py-4">No strategy positions available</td>`;
+            tbody.appendChild(row);
+        }
+
+    } catch (error) {
+        console.error("Failed to fetch strategy positions:", error);
+        const tbody = document.getElementById("strategy-positions-body");
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-red-500">Error loading data</td></tr>`;
+    }
+}
+
+// Run immediately + refresh every 5s
+fetchStrategyPositions();
+setInterval(fetchStrategyPositions, 5000);
+</script>
+
+
+
+
+<!-- save order fetch and place or delete -->
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const container = document.getElementById("saved-orders-container");
+
+    async function fetchSavedOrders() {
+        try {
+            const res = await fetch('/get_save_orders');
+            const data = await res.json();
+
+            container.innerHTML = ''; // clear old cards
+
+            data.forEach(order => {
+                // skip orders with quantity 0
+                if (Number(order.quantity) === 0) return;
+
+                const action = order.action ? order.action.toUpperCase() : "N/A";
+                const expiry = order.expiry || "N/A";
+
+                const card = document.createElement('div');
+                card.className = "border border-gray-200 rounded p-3";
+                card.dataset.id = order.id; // set order id
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="font-semibold">${order.symbol}</span>
+                            <span class="${
+                                action === 'BUY' ? 'bg-emerald-100 text-emerald-800' :
+                                action === 'SELL' ? 'bg-red-100 text-red-800' :
+                                'bg-gray-100 text-gray-600'
+                            } px-2 py-1 rounded text-xs font-semibold">
+                                ${action}
+                            </span>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button type="button" 
+                                class="place-btn bg-primary hover:bg-blue-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">
+                                Place
+                            </button>
+                            <button class="delete-btn bg-red-500 hover:bg-red-600 text-white px-3 py-1 !rounded-button text-xs whitespace-nowrap transition-colors">
+                                <i class="ri-delete-bin-line mr-1"></i>Delete
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-sm text-gray-600">
+                        <div>Qty: ${order.quantity} | Type: ${order.ordertype} | Price: ${order.limitprice || ''}</div>
+                        <div>Expiry: ${expiry}</div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        } catch (err) {
+            console.error("Failed to fetch saved orders:", err);
+        }
+    }
+
+    // Initial load
+    fetchSavedOrders();
+    // Refresh every 10 seconds
+    setInterval(fetchSavedOrders, 10000);
+
+    // Delegate click event for Place and Delete buttons
+    container.addEventListener('click', function(e) {
+        const card = e.target.closest('.border');
+        if (!card) return;
+
+        const orderId = card.dataset.id;
+        if (!orderId) return;
+
+        // DELETE
+        if (e.target.closest('button.delete-btn')) {
+            fetch('/save_order_delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: orderId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") {
+                    showToast(data.message || "Order deleted successfully", "success");
+                    fetchSavedOrders();
+                } else {
+                    showToast(data.message || "Failed to delete order", "error");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                showToast("Failed to delete order", "error");
+            });
+        }
+
+        // PLACE
+        if (e.target.closest('button.place-btn')) {
+            showProcessingOverlay(); // optional, if you have a processing overlay
+            fetch('/save_order_place', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: orderId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                hideProcessingOverlay();
+                if (data.status === "success") {
+                    showToast(data.message || "Order placed successfully", "success");
+                    fetchSavedOrders();
+                } else {
+                    showToast(data.message || "Failed to place order", "error");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                hideProcessingOverlay();
+                showToast("Failed to place order", "error");
+            });
+        }
+    });
+});
+</script>
+
+
+<!-- ==================================== Volume Distribution charts  start ========================================================================= -->
+<script>
+async function fetchVolumeCharts(session, customStart = null, customEnd = null) {
+    try {
+        const response = await fetch('/get_volume_dis_charts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                session: session,
+                custom_start: customStart,
+                custom_end: customEnd
+            })
+        });
+
+        const volume_data = await response.json();
+
+        const symbols = ['zn', 'zb', 'zf', 'zt'];
+        const colors = [
+            'rgba(87, 181, 231, 1)',
+            'rgba(141, 211, 199, 1)',
+            'rgba(251, 191, 114, 1)',
+            'rgba(252, 141, 98, 1)'
+        ];
+
+        symbols.forEach((symbol, index) => {
+            const chartDom = document.getElementById(`volume-chart-${symbol}`);
+            if (!chartDom) return;
+
+            // Dispose old chart instance
+            if (chartDom.echartsInstance) {
+                chartDom.echartsInstance.dispose();
+            }
+
+            const data = volume_data[symbol];
+
+            if (!data || data.length === 0) {
+                chartDom.innerHTML = `
+                    <div class="text-center text-gray-500 mt-12 font-medium">
+                        ${session.charAt(0).toUpperCase() + session.slice(1)} session data is not available
+                    </div>`;
+                return;
+            }
+
+            // Prepare axis data
+            const xLabels = data.map(item => String(item.name));
+            const yValues = data.map(item => Number(item.value));
+
+            const myChart = echarts.init(chartDom);
+            chartDom.echartsInstance = myChart;
+
+            const option = {
+                animation: false,
+                grid: { top: 20, bottom: 50, left: 60, right: 20 },
+                xAxis: {
+                    type: 'category',
+                    data: xLabels,
+                    axisLine: { lineStyle: { color: '#d1d5db' } },
+                    axisLabel: { color: '#6b7280', fontSize: 10, rotate: 45 }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#d1d5db' } },
+                    axisLabel: { color: '#6b7280', fontSize: 10 }
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#d1d5db',
+                    textStyle: { color: '#1f2937' }
+                },
+                series: [{
+                    type: 'bar',
+                    data: yValues,
+                    itemStyle: {
+                        color: colors[index],
+                        borderRadius: [4, 4, 0, 0]
+                    }
+                }]
+            };
+
+            myChart.setOption(option);
+            myChart.resize();
+            window.addEventListener('resize', () => myChart.resize());
+        });
+
+    } catch (err) {
+        console.error("Error fetching volume charts:", err);
+    }
+}
+
+// Load default session on page ready
+document.addEventListener('DOMContentLoaded', () => {
+    fetchVolumeCharts('asia');
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    const timeFilterButtons = document.querySelectorAll('[id^="time-filter-"]');
+    const customInputs = document.getElementById('time-filter-custom-inputs');
+    const applyCustomBtn = document.getElementById('apply-custom-session');
+
+    function setActiveButton(activeButton) {
+        timeFilterButtons.forEach(btn => {
+            btn.classList.remove('bg-primary', 'text-white');
+            btn.classList.add('text-gray-600');
+        });
+        activeButton.classList.remove('text-gray-600');
+        activeButton.classList.add('bg-primary', 'text-white');
+    }
+
+    timeFilterButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            setActiveButton(button);
+
+            if (button.id === 'time-filter-custom') {
+                customInputs.classList.remove('hidden');
+                customInputs.classList.add('flex');
+            } else {
+                customInputs.classList.remove('flex');
+                customInputs.classList.add('hidden');
+
+                const session = button.id.replace('time-filter-', '');
+                fetchVolumeCharts(session);
+            }
+        });
+    });
+
+    applyCustomBtn.addEventListener('click', () => {
+        const startDate = document.getElementById('custom-start-date').value;
+        const startTime = document.getElementById('custom-start-time').value;
+        const endDate = document.getElementById('custom-end-date').value;
+        const endTime = document.getElementById('custom-end-time').value;
+
+        if (!startDate || !startTime || !endDate || !endTime) {
+            alert('Please enter start and end date/time for custom session.');
+            return;
+        }
+
+        const customStart = `${startDate}T${startTime}`;
+        const customEnd = `${endDate}T${endTime}`;
+        fetchVolumeCharts('custom', customStart, customEnd);
+    });
+
+    fetchVolumeCharts('asia'); // ✅ load default
+});
+</script>
+
+<!-- ==================================== Volume Distribution charts  end ========================================================================= -->
 
 </body>
 

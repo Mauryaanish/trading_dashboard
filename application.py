@@ -941,8 +941,8 @@ def save_order_details():
         print('selecteed data -------------' , data)
         # Collect fields from request
         action = data.get('action', '')
-        symbolname = data.get('symbolname', '')
-        expirymonth = data.get('expirymonth', '')
+        symbolname = data.get('symbol', '')
+        expirymonth = data.get('expiry', '')
         qty = int(data.get('qty', 0))
         order_type = data.get('order_type', '')
         enter_price = handle_to_decimal(data.get('enter_price')) if data.get('enter_price') else None
@@ -1131,7 +1131,7 @@ def run_ib_api():
     # loadenv()
     ib_app.connect(ip, port, client_id)
    
-    # ib_app.connect('127.0.0.1', 4002, 2)
+    #ib_app.connect('127.0.0.1', 4002, 2)
     print(f"Current Date Time:{current_datetime} | Starting IB API... Ip : {ip} | Port: {port} | Client ID: {client_id}")
     time.sleep(10)
     threading.Thread(target=ib_app.run).start()
