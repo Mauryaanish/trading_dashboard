@@ -1408,119 +1408,107 @@
 
     <!-- save order and place order -->
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Default selected action
-            let selectedAction = 'BUY';
-            let selectedSymbol = '';
+        document.addEventListener("DOMContentLoaded", () => {
+        const tableBody = document.getElementById("market-data-body");
+        const priceInput = document.getElementById("priceInput");
 
-            const buyBtn = document.getElementById('buyBtn');
-            const sellBtn = document.getElementById('sellBtn');
+        let currentSymbol = null; // SINGLE variable for both scripts
+        let selectedAction = 'BUY';
 
-            // Highlight default action
-            buyBtn.classList.add('bg-green-600', 'text-white');
+        // ===== Click on table row (symbol selection) =====
+        tableBody.addEventListener("click", e => {
+            const row = e.target.closest("tr");
+            if (!row) return;
 
-            // Track BUY/SELL button clicks
-            buyBtn.addEventListener('click', () => {
-                selectedAction = 'BUY';
-                buyBtn.classList.add('bg-green-600', 'text-white');
-                sellBtn.classList.remove('bg-red-600', 'text-white');
-            });
+            const rowSymbol = row.dataset.symbol;
 
-            sellBtn.addEventListener('click', () => {
-                selectedAction = 'SELL';
-                sellBtn.classList.add('bg-red-600', 'text-white');
-                buyBtn.classList.remove('bg-green-600', 'text-white');
-            });
+            // Only update highlight if a new symbol is selected
+            if (currentSymbol !== rowSymbol) {
+                // Remove highlight from all rows
+                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-purple-200"));
 
-            // Track symbol clicks in table
-            document.querySelectorAll('#market-data-body .symbol-btn').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    document.querySelectorAll('#market-data-body tr').forEach(tr => tr.classList.remove('bg-purple-200'));
-                    const row = e.target.closest('tr');
-                    row.classList.add('bg-purple-200');
-                    selectedSymbol = row.dataset.symbol;
-                });
-            });
+                // Highlight clicked row
+                row.classList.add("bg-purple-200");
 
-            const saveBtn = document.getElementById('saveOrderBtn');
-            const placeBtn = document.getElementById('placeOrderBtn');
-            // ✅ Only run this if user confirmed
+                // Update currentSymbol
+                currentSymbol = rowSymbol;
 
-            function collectPayload() {
-                const expiry = document.getElementById('expiry')?.value || '';
-                const order_type = document.getElementById('order-type')?.value || '';
-                const qty = document.getElementById('qty')?.value || '';
-                const enter_price = document.getElementById('priceInput')?.value || '';
-                const time_in_force = document.getElementById('timeSelect')?.value || '';
-                const gtd_date = document.getElementById('gtd-date')?.value || '';
-                const gtd_time = document.getElementById('gtd-time')?.value || '';
+                // Update price input or market depth
+                const ask = row.querySelector("[data-type='ask']")?.textContent.trim();
+                const bid = row.querySelector("[data-type='bid']")?.textContent.trim();
+                priceInput.value = ask || bid;
 
-                // Always read TP/SL directly, ignore visibility
-                // Always read TP/SL values regardless of hidden state
-                const take_profit = document.querySelector('#bracket-tp')?.value ||
-                    document.querySelector('#oco-tp')?.value || '';
-                const stop_loss = document.querySelector('#bracket-sl')?.value ||
-                    document.querySelector('#stop-sl')?.value ||
-                    document.querySelector('#oco-sl')?.value || '';
-
-
-                return {
-                    action: selectedAction,
-                    symbol: selectedSymbol,
-                    expiry,
-                    qty,
-                    enter_price,
-                    order_type,
-                    time_in_force,
-                    gtd_date,
-                    gtd_time,
-                    take_profit,
-                    stop_loss
-                };
+                // Update market depth or other related info
+                market_depth_update();
             }
-
-
-
-
-
-
-
-            function sendOrder(url) {
-                const payload = collectPayload();
-
-                let successMsg = "Success!";
-                let errorMsg = "Failed!";
-                if (url === "/save_order_details") {
-                    successMsg = "Order Saved successfully";
-                    errorMsg = "Failed to Save order";
-                } else if (url === "/orderplace_new") {
-                    successMsg = "Order Placed successfully";
-                    errorMsg = "Failed to Place order";
-                }
-                showProcessingOverlay();
-                fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-
-                })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.status === "success") {
-                            hideProcessingOverlay();
-                            showToast(data.message || successMsg, "success");
-                            fetchSavedOrders(); // refresh the list
-                        } else {
-                            hideProcessingOverlay();
-                            showToast(data.message || errorMsg, "error");
-                        }
-                    })
-
+            // If the row is already selected, just fetch symbol (no highlight)
+            else {
+                currentSymbol = rowSymbol;
             }
-
-            saveBtn.addEventListener('click', (e) => { e.preventDefault(); sendOrder('/save_order_details'); });
-            placeBtn.addEventListener('click', (e) => { e.preventDefault(); sendOrder('/orderplace_new'); });
         });
+
+        // ===== BUY/SELL button handling =====
+        const buyBtn = document.getElementById('buyBtn');
+        const sellBtn = document.getElementById('sellBtn');
+
+        buyBtn.classList.add('bg-green-600','text-white');
+
+        buyBtn.addEventListener('click', () => {
+            selectedAction = 'BUY';
+            buyBtn.classList.add('bg-green-600','text-white');
+            sellBtn.classList.remove('bg-red-600','text-white');
+        });
+
+        sellBtn.addEventListener('click', () => {
+            selectedAction = 'SELL';
+            sellBtn.classList.add('bg-red-600','text-white');
+            buyBtn.classList.remove('bg-green-600','text-white');
+        });
+
+        // ===== Collect order payload =====
+        function collectPayload() {
+            return {
+                action: selectedAction,
+                symbol: currentSymbol || '', // use currently selected symbol
+                expiry: document.getElementById('expiry')?.value || '',
+                qty: document.getElementById('qty')?.value || '',
+                enter_price: priceInput.value || '',
+                order_type: document.getElementById('order-type')?.value || '',
+                time_in_force: document.getElementById('timeSelect')?.value || '',
+                gtd_date: document.getElementById('gtd-date')?.value || '',
+                gtd_time: document.getElementById('gtd-time')?.value || '',
+                take_profit: document.querySelector('#bracket-tp')?.value ||
+                            document.querySelector('#oco-tp')?.value || '',
+                stop_loss: document.querySelector('#bracket-sl')?.value ||
+                        document.querySelector('#stop-sl')?.value ||
+                        document.querySelector('#oco-sl')?.value || ''
+            };
+        }
+
+        // ===== Send order =====
+        function sendOrder(url) {
+            if (!currentSymbol) return alert("Select a symbol first!");
+            const payload = collectPayload();
+            
+            fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "success") showToast(data.message || "Success","success");
+                else showToast(data.message || "Error","error");
+                fetchSavedOrders();
+            })
+            .catch(err => console.error(err));
+        }
+
+        document.getElementById('saveOrderBtn').addEventListener('click', (e) => { e.preventDefault(); sendOrder('/save_order_details'); });
+        document.getElementById('placeOrderBtn').addEventListener('click', (e) => { e.preventDefault(); sendOrder('/orderplace_new'); });
+    });
+
+
     </script>
 
     <!-- Massage and Loading spining  -->
