@@ -451,9 +451,13 @@ def order_place():
         orders = []
 
     # Pass the orders and user role to the template
-    return render_template('dashboard_main_v1.html', orders=orders, user_role=user_role)
+    return render_template('orderplace.html', orders=orders, user_role=user_role)
 
 
+# For testing if testing completed delete
+@app.route('/orderplace_new_page', methods=['GET', 'POST'])
+def new_order_place_test():
+    return render_template('dashboard_main_v1.html')
 
 
 @app.route('/orderplace_new', methods=['POST'])
@@ -467,13 +471,15 @@ def place_order():
         expiry = data.get('expiry')            # 12, 03, etc.
         qty = int(data.get('qty', 0))
         order_type = data.get('order_type')    # LIMIT, MKT, STOP-LIMIT, BRACKETORDER, OCO
-        limit_price = handle_to_decimal(data.get('price')) if data.get('price') else None           # may be None for MKT
+        limit_price = handle_to_decimal(data.get('enter_price')) if data.get('enter_price') else None           # may be None for MKT
         time_in_force = data.get('time_in_force').upper() if data.get('time_in_force') else None                  # GTC, GTD, RTH
         gtd_datetime = data.get('gtd_datetime')
         take_profit = handle_to_decimal(data.get('take_profit')) if data.get('take_profit') else None
         stop_loss = handle_to_decimal(data.get('stop_loss')) if data.get('stop_loss') else None
         stop_limit_price = handle_to_decimal(data.get('stop_limit_price')) if data.get('stop_limit_price') else None
-
+        
+        if order_type == "MARKET":
+            order_type = "MKT"
         if (not symbol or not expiry) :
             return jsonify({"status": "error", "message": " Symbol and expiry is required"}), 400
         
@@ -484,7 +490,7 @@ def place_order():
         if (not take_profit or not stop_loss) and order_type in ["BRACKETORDER", "OCO"]:
             return jsonify({"status": "error", "message": "Take Profit and Stop Loss are required for this order type"}), 400
 
-        if not stop_limit_price and order_type == "STOP-LIMIT":
+        if not stop_loss and order_type == "STOP":
             return jsonify({"status": "error", "message": "Stop Limit Price is required"}), 400
 
         
@@ -496,13 +502,13 @@ def place_order():
             max_qty = int(macro_record.max_quantity)
             qty = min(qty, max_qty)
 
-        if order_type in  ['MKT' ,'LIMIT' ,'STOP-LIMIT' ]:
+        if order_type in  ['MKT' ,'LIMIT' ,'STOP' ]:
             order_id = ib_app.place_order(
                 symbol=symbol, action=action, ordertype=order_type, qty=qty, price=limit_price,
                 expiry=expiry, time_in_force=time_in_force, gtd_datetime=gtd_datetime,
-                stop_limit_price=stop_limit_price, session=session
+                stop_limit_price=stop_loss, session=session
             )
-        elif order_type == 'BRACKETORDER':
+        elif order_type == 'BRACKET':
             order_id = ib_app.place_bracket_order(
                 symbol=symbol, action=action, qty=qty, price=limit_price,
                 expiry=expiry, time_in_force=time_in_force, gtd_datetime=gtd_datetime,
@@ -1075,13 +1081,12 @@ def save_order_place():
         expiry = order.expirymonth
         time_in_force = order.time_in_force
         gtd_datetime = order.gtd_datetime
-        stop_limit_price = order.stop_limit_price
         profit_price = order.take_profit
         stop_loss_price = order.stop_loss
 
         # Place the order
         
-        if order_type == 'BRACKETORDER': 
+        if order_type == 'BRACKET': 
             ib_app.place_bracket_order(symbol=symbol, 
                                        action=action,
                                         qty=qty, 
@@ -1092,6 +1097,9 @@ def save_order_place():
                                         profit_price = handle_to_decimal(price = profit_price),
                                         stop_loss_price = handle_to_decimal(price = stop_loss_price),
                                         session = session)
+        elif order_type == "OCO":
+            order_id = ib_app.place_oco_exit_orders( symbol=symbol, action=action, qty=qty, expiry=expiry, time_in_force=time_in_force, gtd_datetime= gtd_datetime,
+                            profit_price=profit_price, stop_loss_price = stop_loss_price, session=session)
             
         else:
             ib_app.place_order(
@@ -1103,7 +1111,7 @@ def save_order_place():
                 expiry=expiry,
                 time_in_force=time_in_force,
                 gtd_datetime=gtd_datetime,
-                stop_limit_price=stop_limit_price,
+                stop_limit_price=stop_loss_price,
                 session=session
             )
 

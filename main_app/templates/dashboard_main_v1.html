@@ -13,6 +13,7 @@
     <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet">
     <script src="js/echarts.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -621,29 +622,28 @@
                     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
                         <div class="flex flex-wrap items-center justify-between mb-4 gap-4">
                             <div class="flex flex-wrap gap-2">
-                                <button
-                                    class="px-4 py-2 bg-primary text-white !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">ZN</button>
-                                <button
-                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">ZB</button>
-                                <button
-                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">ZF</button>
-                                <button
-                                    class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm font-semibold whitespace-nowrap transition-colors">ZT</button>
+                                <button class="symbol-btn-chart px-4 py-2 bg-primary text-white !rounded-button text-sm font-semibold">ZN</button>
+                                <button class="symbol-btn-chart px-4 py-2 bg-gray-200 text-gray-700 !rounded-button text-sm font-semibold">ZB</button>
+                                <button class="symbol-btn-chart px-4 py-2 bg-gray-200 text-gray-700 !rounded-button text-sm font-semibold">ZF</button>
+                                <button class="symbol-btn-chart px-4 py-2 bg-gray-200 text-gray-700 !rounded-button text-sm font-semibold">ZT</button>
                             </div>
                             <div class="flex flex-wrap gap-2">
-                                <button
-                                    class="px-3 py-1 bg-secondary text-white !rounded-button text-sm whitespace-nowrap transition-colors">5min</button>
-                                <button
-                                    class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm whitespace-nowrap transition-colors">15min</button>
-                                <button
-                                    class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm whitespace-nowrap transition-colors">30min</button>
-                                <button
-                                    class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm whitespace-nowrap transition-colors">1hour</button>
-                                <button
-                                    class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 !rounded-button text-sm whitespace-nowrap transition-colors">1day</button>
+                                <!-- Timeframes -->
+                                <button class="timeframe-btn px-3 py-1 bg-secondary text-white !rounded-button text-sm">5min</button>
+                                <button class="timeframe-btn px-3 py-1 bg-gray-200 text-gray-700 !rounded-button text-sm">15min</button>
+                                <button class="timeframe-btn px-3 py-1 bg-gray-200 text-gray-700 !rounded-button text-sm">30min</button>
+                                <button class="timeframe-btn px-3 py-1 bg-gray-200 text-gray-700 !rounded-button text-sm">1hour</button>
+                                <button class="timeframe-btn px-3 py-1 bg-gray-200 text-gray-700 !rounded-button text-sm">1day</button>
                             </div>
                         </div>
-                        <div id="main-chart" class="h-96"></div>
+                        <div id="chart-container" class="h-96 relative">
+                            <div id="ohlcBar" 
+                                class="absolute top-0 left-0 z-10 bg-white/80 px-3 py-1 font-bold">
+                                O: -  H: -  L: -  C: -
+                            </div>
+                            <div id="chart" class="w-full h-full relative z-0"></div>
+                        </div>
+
                     </div>
                     <!-- Volume Analysis Charts -->
                     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
@@ -1614,7 +1614,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (url === "/save_order_details") {
             successMsg = "Order Saved successfully";
             errorMsg = "Failed to Save order";
-        } else if (url === "/place_order_data") {
+        } else if (url === "/orderplace_new") {
             successMsg = "Order Placed successfully";
             errorMsg = "Failed to Place order";
         }
@@ -1640,7 +1640,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     saveBtn.addEventListener('click', (e) => { e.preventDefault(); sendOrder('/save_order_details'); });
-    placeBtn.addEventListener('click', (e) => { e.preventDefault(); sendOrder('/place_order_data'); });
+    placeBtn.addEventListener('click', (e) => { e.preventDefault(); sendOrder('/orderplace_new'); });
 });
 </script>
 
@@ -2197,8 +2197,265 @@ document.addEventListener('DOMContentLoaded', function() {
     fetchVolumeCharts('asia'); // ✅ load default
 });
 </script>
-
 <!-- ==================================== Volume Distribution charts  end ========================================================================= -->
+
+
+
+<!-- Chart part -->
+<script>
+let chart, candleSeries;
+let currentSymbol_chart = 'zn';
+let currentTimeframe = '5min';
+let lastClosedCandle = null;
+let currentCandle = null;
+let liveInterval = null;
+let historyInterval = null;
+
+const pollingInterval = 1000; // live candle update
+const historyIntervalMs = 5000; // historical candle polling
+const tickSizes = { zb: 1/32, zn: 0.5/32, zf: 0.25/32, zt: 0.125/32 };
+
+// Price formatting helpers
+function snapPrice(price) {
+    return Math.round(price / tickSizes[currentSymbol_chart]) * tickSizes[currentSymbol_chart];
+}
+
+function formatchartPrice(price) {
+    const tickSize = tickSizes[currentSymbol_chart];
+    const handle = Math.floor(price);
+    const remainder = price - handle;
+    const ticks = Math.round(remainder / tickSize);
+
+    if (currentSymbol_chart === 'zb') return `${handle}'${ticks}`;
+    if (currentSymbol_chart === 'zn') { const base=Math.floor(ticks/2); const half=ticks%2?"'5":""; return `${handle}'${base}${half}`; }
+    if (currentSymbol_chart === 'zf') { const base=Math.floor(ticks/4); const frac=(ticks%4)*25; return `${handle}'${base}${frac?'.'+frac:''}`; }
+    if (currentSymbol_chart === 'zt') { const base=Math.floor(ticks/8); const frac=(ticks%8)*125; return `${handle}'${base}${frac?'.'+frac:''}`; }
+    return price.toFixed(2);
+}
+
+// Update OHLC bar
+function setOhlcBar(candle) {
+    if (!candle) return;
+    const ohlcBar = document.getElementById("ohlcBar");
+    const isBullish = candle.close >= candle.open;
+    ohlcBar.className = isBullish ? "bullish" : "bearish";
+    ohlcBar.innerHTML = `O: ${formatchartPrice(candle.open)}  H: ${formatchartPrice(candle.high)}  L: ${formatchartPrice(candle.low)}  C: ${formatchartPrice(candle.close)}`;
+}
+
+// Align candle start time
+function getCandleStartTime(date, timeframe) {
+    const d = new Date(date);
+    switch(timeframe){
+        case '5min': d.setMinutes(Math.floor(d.getMinutes()/5)*5,0,0); break;
+        case '15min': d.setMinutes(Math.floor(d.getMinutes()/15)*15,0,0); break;
+        case '30min': d.setMinutes(Math.floor(d.getMinutes()/30)*30,0,0); break;
+        case '60min': d.setMinutes(0,0,0); break;
+        case '1day': d.setHours(0,0,0); break;
+        default: d.setMinutes(Math.floor(d.getMinutes()/5)*5,0,0);
+    }
+    return Math.floor(d.getTime()/1000);
+}
+
+// Fetch historical data from backend
+async function fetchHistoricalData() {
+    const response = await fetch(`/ohlc_data?symbol=${currentSymbol_chart}&timeframe=${currentTimeframe}`);
+    const data = await response.json();
+    return data.map(d => ({
+        time: d.time,
+        open: snapPrice(d.open),
+        high: snapPrice(d.high),
+        low: snapPrice(d.low),
+        close: snapPrice(d.close)
+    }));
+}
+
+// Update historical candles
+async function updateHistoricalData() {
+    const ohlcData = await fetchHistoricalData();
+    if (!ohlcData.length || !candleSeries) return;
+    for (const candle of ohlcData) {
+        candleSeries.update(candle);
+        lastClosedCandle = candle;
+    }
+}
+
+// Update historical candles
+async function updateHistoricalData() {
+    const ohlcData = await fetchHistoricalData();
+    if (!ohlcData.length || !candleSeries) return;
+
+    for (const candle of ohlcData) {
+        if (!lastClosedCandle || candle.time > lastClosedCandle.time) {
+            candleSeries.update(candle);
+            lastClosedCandle = candle;
+            const nowUnix = getCandleStartTime(new Date(), currentTimeframe);
+            if (!currentCandle || currentCandle.time < nowUnix) currentCandle = { ...lastClosedCandle };
+            setOhlcBar(lastClosedCandle);
+        }
+    }
+}
+// Load chart
+
+async function loadChart(symbol = 'zn', timeframe = '5min') {
+    currentSymbol_chart = symbol;
+    currentTimeframe = timeframe;
+
+    if (liveInterval) clearInterval(liveInterval);
+    if (historyInterval) clearInterval(historyInterval);
+
+    if (!chart) {
+        chart = LightweightCharts.createChart(document.getElementById("chart"), {
+            width: document.getElementById("chart").clientWidth,
+            height: document.getElementById("chart").clientHeight,
+            layout: { background: { color: "#fff" }, textColor: "#000" },
+            grid: { vertLines: { color: "#e1e1e1" }, horzLines: { color: "#e1e1e1" } },
+            timeScale: { timeVisible: true, secondsVisible: false },
+            rightPriceScale: { borderVisible: true, priceFormatter: formatchartPrice }
+        });
+
+
+        candleSeries = chart.addCandlestickSeries({ priceFormat: { type:'custom', formatter: formatchartPrice } });
+
+        chart.subscribeCrosshairMove(param => {
+            if (!param || !param.time) {
+                setOhlcBar(currentCandle);
+                return;
+            }
+            const hoveredCandle = param.seriesData.get(candleSeries);
+            setOhlcBar(hoveredCandle || currentCandle);
+        });
+    }
+
+
+    const initialData = await fetchHistoricalData();
+    if (!initialData.length) return;
+
+    candleSeries.setData(initialData);
+    lastClosedCandle = initialData[initialData.length-1];
+    currentCandle = { ...lastClosedCandle };
+    setOhlcBar(lastClosedCandle);
+
+    // Start historical update polling
+    historyInterval = setInterval(updateHistoricalData, historyIntervalMs);
+}
+
+
+// Button listeners
+document.addEventListener("DOMContentLoaded", () => {
+    // Symbol buttons
+    document.querySelectorAll(".symbol-btn-chart").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            // Reset styles
+            document.querySelectorAll(".symbol-btn-chart").forEach(b => {
+                b.classList.remove("bg-primary", "text-white");
+                b.classList.add("bg-gray-200", "text-gray-700");
+            });
+            // Highlight clicked
+            btn.classList.add("bg-primary", "text-white");
+            btn.classList.remove("bg-gray-200", "text-gray-700");
+
+            currentSymbol_chart = btn.innerText.trim().toLowerCase();
+            await loadChart(currentSymbol_chart, currentTimeframe);
+        });
+    });
+
+    // Timeframe buttons
+    document.querySelectorAll(".timeframe-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+            document.querySelectorAll(".timeframe-btn").forEach(b => {
+                b.classList.remove("bg-secondary", "text-white");
+                b.classList.add("bg-gray-200", "text-gray-700");
+            });
+            btn.classList.add("bg-secondary", "text-white");
+            btn.classList.remove("bg-gray-200", "text-gray-700");
+
+            const tfMap = {
+                "5min": "5min",
+                "15min": "15min",
+                "30min": "30min",
+                "1hour": "60min",
+                "1day": "1day"
+            };
+            currentTimeframe = tfMap[btn.innerText.trim()] || "60min";
+
+            await loadChart(currentSymbol_chart, currentTimeframe);
+        });
+    });
+
+    // First load
+    loadChart(currentSymbol_chart, currentTimeframe);
+});
+</script>
+
+
+<!-- Market Data ID Connect Script -->
+<script>
+function fetchIDConnect() {
+    fetch('/get_id_connect')
+        .then(response => response.json())
+        .then(data => {
+            const value = data.idConnect;
+
+            // Desktop: full text
+            const desktopEl = document.getElementById('id-connect-value');
+            if(desktopEl) {
+                desktopEl.textContent = `${value}`;
+                desktopEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
+            }
+
+            // Mobile: only status
+            const mobileEl = document.getElementById('id-connect-value-mobile');
+            if(mobileEl) {
+                mobileEl.textContent = `Data: ${value}`;
+                mobileEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
+            }
+        })
+        .catch(error => {
+            console.error('Error fetching MarketData:', error);
+            const desktopEl = document.getElementById('id-connect-value');
+            const mobileEl = document.getElementById('id-connect-value-mobile');
+            if(desktopEl) { desktopEl.textContent = 'Error'; desktopEl.style.color = 'black'; }
+            if(mobileEl) { mobileEl.textContent = 'Error'; mobileEl.style.color = 'black'; }
+        });
+}
+
+// Initial fetch + refresh every 5 seconds
+fetchIDConnect();
+setInterval(fetchIDConnect, 5000);
+</script>
+
+
+<!-- Time Script for Dubai and IST -->
+<script>
+    // live Dubai + IST clock
+    function updateTime() {
+        const currentTime = new Date();
+
+        // IST
+        const istFormatter = new Intl.DateTimeFormat('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+            timeZone: 'Asia/Kolkata'
+        });
+
+        // Dubai
+        const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+            timeZone: 'Asia/Dubai'
+        });
+
+        document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
+        document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
+    }
+
+    updateTime();               // run immediately
+    setInterval(updateTime, 1000); // update every second
+</script>
 
 </body>
 
