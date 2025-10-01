@@ -164,7 +164,7 @@
 
 
         .selected-row {
-            background-color: #fde68a !important;
+            background-color: #f7eb04 !important;
             /* yellow-300 */
         }
     </style>
@@ -374,9 +374,7 @@
                 <!-- Left Column - Trading Panel -->
                 <div class="xl:col-span-3 order-2 xl:order-1">
                     <!-- Single Trading Panel Box -->
-                    <!-- <div id="trading-panel" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky top-0 z-10"> -->
-
-                    <div id="trading-panel" 
+                    <div id="trading-panel"
                         class="bg-white dark:bg-gray-50 text-gray-900 dark:text-gray-900 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 sticky top-0 z-10">
 
 
@@ -776,6 +774,8 @@
                             </table>
                         </div>
                     </div>
+
+
                     <!-- Saved Orders -->
                     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                         <div
@@ -1018,9 +1018,9 @@
 
                         // Preserve highlight if this is the selected symbol
                         if (currentSymbol === symbol && row) {
-                            row.classList.add('bg-yellow-200');
+                            row.classList.add('bg-purple-200');
                         } else if (row) {
-                            row.classList.remove('bg-yellow-200');
+                            row.classList.remove('bg-purple-200');
                         }
                     });
                 })
@@ -1035,11 +1035,11 @@
                     currentSymbol = symbol;
 
                     // Remove highlight from all rows
-                    document.querySelectorAll('#market-data-body tr').forEach(r => r.classList.remove('bg-yellow-200'));
+                    document.querySelectorAll('#market-data-body tr').forEach(r => r.classList.remove('bg-purple-200'));
 
                     // Highlight the row corresponding to this symbol
                     const row = document.querySelector(`#market-data-body tr[data-symbol="${symbol}"]`);
-                    if (row) row.classList.add('bg-yellow-200');
+                    if (row) row.classList.add('bg-purple-200');
                 });
             });
 
@@ -1094,8 +1094,8 @@
             // 2️⃣ Symbol row selection
             function selectRow(row) {
                 // Highlight entire row
-                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-yellow-300"));
-                row.classList.add("bg-yellow-300");
+                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-violet-400"));
+                row.classList.add("bg-violet-400");
 
                 currentSymbol = row.dataset.symbol;
                 setPriceFromSelectedRow();
@@ -1187,8 +1187,8 @@
 
             // ===== Symbol row selection =====
             function market_depth_selectRow(row) {
-                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-yellow-200"));
-                row.classList.add("bg-yellow-200");
+                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-purple-200"));
+                row.classList.add("bg-purple-200");
 
                 currentSymbol = row.dataset.symbol;
                 market_depth_setPriceFromSelectedRow();
@@ -1278,8 +1278,8 @@
 
             // ===== Row Selection =====
             function market_depth_selectRow(row) {
-                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-yellow-200"));
-                row.classList.add("bg-yellow-200");
+                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-purple-200"));
+                row.classList.add("bg-purple-200");
 
                 currentSymbol = row.dataset.symbol;
                 updateMaxQty();
@@ -1419,9 +1419,9 @@
             // Track symbol clicks in table
             document.querySelectorAll('#market-data-body .symbol-btn').forEach(btn => {
                 btn.addEventListener('click', (e) => {
-                    document.querySelectorAll('#market-data-body tr').forEach(tr => tr.classList.remove('bg-yellow-200'));
+                    document.querySelectorAll('#market-data-body tr').forEach(tr => tr.classList.remove('bg-purple-200'));
                     const row = e.target.closest('tr');
-                    row.classList.add('bg-yellow-200');
+                    row.classList.add('bg-purple-200');
                     selectedSymbol = row.dataset.symbol;
                 });
             });
@@ -1659,36 +1659,53 @@
                     const container = document.getElementById("live-positions-container");
                     container.innerHTML = ""; // Clear old rows
 
+                    if (!Array.isArray(data) || data.length === 0) {
+                        const row = document.createElement("tr");
+                        row.innerHTML = `<td colspan="4" class="text-center py-4 font-bold">No live positions available</td>`;
+                        container.appendChild(row);
+                        return;
+                    }
+
                     data.forEach(pos => {
                         // Skip if quantity is 0 or not defined
                         if (!pos.Qty || parseFloat(pos.Qty) === 0) return;
 
                         const tr = document.createElement("tr");
-                        tr.className = pos.Position === 'Long' ? 'bg-green-50' : 'bg-red-50';
 
-                        // BUY and SELL show 
+                        // Dark mode + light mode background
+                        let rowBgClass = '';
+                        let textClass = 'font-bold'; // make all text bold
 
-                        // tr.innerHTML = `
-                        //     <td class="px-3 py-2">${pos.Symbol}</td>
-                        //     <td class="px-3 py-2 text-center">${formatExpiry(pos.Expiry)}</td>
-                        //     <td class="px-3 py-2 text-center">
-                        //         <span class="px-2 py-1 text-xs rounded-full ${pos.Position === 'Long' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
-                        //             ${pos.Position}
-                        //         </span>
-                        //     </td>
-                        //     <td class="px-3 py-2 text-center">${pos.Qty}</td>
-                        //     <td class="px-3 py-2 text-center">${pos.Avg_Cost}</td>
-                        // `;
-                        // container.appendChild(tr);
+                        if (pos.Position && pos.Position.toLowerCase() === 'long') {
+                            rowBgClass = 'bg-green-50 dark:bg-green-700';
+                            textClass += ' text-green-800 dark:text-green-300';
+                        } else if (pos.Position && pos.Position.toLowerCase() === 'short') {
+                            rowBgClass = 'bg-red-50 dark:bg-red-700';
+                            textClass += ' text-red-800 dark:text-red-300';
+                        }
+
+                        tr.className = rowBgClass;
 
                         tr.innerHTML = `
-                    <td class="px-3 py-2">${pos.Symbol}</td>
-                    <td class="px-3 py-2 text-center">${formatExpiry(pos.Expiry)}</td>
-                    <td class="px-3 py-2 text-center">${pos.Qty}</td>
-                    <td class="px-3 py-2 text-center">${pos.Avg_Cost}</td>
-                `;
+                            <td class="px-3 py-2 ${textClass}">${pos.Symbol}</td>
+                            <td class="px-3 py-2 text-center ${textClass}">${formatExpiry(pos.Expiry)}</td>
+                            <td class="px-3 py-2 text-center ${textClass}">${pos.Qty}</td>
+                            <td class="px-3 py-2 text-center ${textClass}">${pos.Avg_Cost}</td>
+                        `;
                         container.appendChild(tr);
                     });
+
+                    // If no rows appended
+                    if (container.children.length === 0) {
+                        const row = document.createElement("tr");
+                        row.innerHTML = `<td colspan="4" class="text-center py-4 font-bold">No live positions available</td>`;
+                        container.appendChild(row);
+                    }
+                })
+                .catch(err => {
+                    console.error("Failed to fetch live positions:", err);
+                    const container = document.getElementById("live-positions-container");
+                    container.innerHTML = `<tr><td colspan="4" class="text-center py-4 font-bold text-red-500">Error loading data</td></tr>`;
                 });
         }
 
@@ -1696,6 +1713,7 @@
         fetchLivePositions();
         setInterval(fetchLivePositions, 10000);
     </script>
+
     <!-- ====== Live Position fetch end  ==-->
 
     <!-- Strategy position -->
@@ -1703,9 +1721,7 @@
         async function fetchStrategyPositions() {
             try {
                 const response = await fetch("/client_wise/data");
-                if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`);
-                }
+                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
                 const data = await response.json();
                 console.log("Strategy Positions API response:", data);
@@ -1724,55 +1740,57 @@
 
                         const tr = document.createElement("tr");
 
-                        // Set row background based on action (BUY / SELL)
+                        // Row background and text color based on action
                         let rowBgClass = '';
-                        if (row.action && row.action.toUpperCase() === 'SELL') {
-                            rowBgClass = 'bg-red-50'; // light red for BUY
-                        } else if (row.action && row.action.toUpperCase() === 'BUY') {
-                            rowBgClass = 'bg-green-50'; // light green for SELL
-                        }
-
-                        // Apply text color as well
                         let netPositionClass = '';
-                        if (row.action && row.action.toUpperCase() === 'SELL') netPositionClass = 'text-red-500 font-bold';
-                        else if (row.action && row.action.toUpperCase() === 'BUY') netPositionClass = 'text-green-500 font-bold';
+
+
+                        if (row.action && row.action.toUpperCase() === 'SELL') {
+                            rowBgClass = 'bg-red-50 dark:bg-red-700 font-bold';
+                            netPositionClass = 'text-red-500 dark:text-red-400';
+                        } else if (row.action && row.action.toUpperCase() === 'BUY') {
+                            rowBgClass = 'bg-green-50 dark:bg-green-700 font-bold';
+                            netPositionClass = 'text-green-500 dark:text-green-300';
+                        }
 
                         tr.className = rowBgClass;
 
-                        // action show BUY and SELL 
-                        // tr.innerHTML = `
-                        //     <td class="px-6 py-4 whitespace-nowrap">${row.order_ref}</td>
-                        //     <td class="px-6 py-4 whitespace-nowrap">${row.symbol}</td>
-                        //     <td class="px-6 py-4 whitespace-nowrap">${row.action || ''}</td>
-                        //     <td class="px-6 py-4 whitespace-nowrap ${netPositionClass}">${row.qty}</td>
-                        // `;
-
-                        // tbody.appendChild(tr);
-
                         tr.innerHTML = `
-                    <td class="px-6 py-4 whitespace-nowrap">${row.order_ref}</td>
-                    <td class="px-6 py-4 whitespace-nowrap">${row.symbol}</td>
-                    <td class="px-6 py-4 whitespace-nowrap text-center ${netPositionClass}">${row.qty}</td>
-                `;
+                            <td class="px-6 py-4 whitespace-nowrap">${row.order_ref}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">${row.symbol}</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-center ${netPositionClass}">${row.qty}</td>
+                        `;
 
                         tbody.appendChild(tr);
                     });
 
+                    // Show "No strategy positions" if nothing displayed
                     if (!anyRowDisplayed) {
                         const row = document.createElement("tr");
-                        row.innerHTML = `<td colspan="4" class="text-center py-4">No strategy positions available</td>`;
+                        row.innerHTML = `
+                            <td colspan="3" class="text-center py-4 text-gray-700 dark:text-gray-300">
+                                No strategy positions available
+                            </td>`;
                         tbody.appendChild(row);
                     }
                 } else {
                     const row = document.createElement("tr");
-                    row.innerHTML = `<td colspan="4" class="text-center py-4">No strategy positions available</td>`;
+                    row.innerHTML = `
+                        <td colspan="3" class="text-center py-4 text-gray-700 dark:text-gray-300">
+                            No strategy positions available
+                        </td>`;
                     tbody.appendChild(row);
                 }
 
             } catch (error) {
                 console.error("Failed to fetch strategy positions:", error);
                 const tbody = document.getElementById("strategy-positions-body");
-                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-4 text-red-500">Error loading data</td></tr>`;
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3" class="text-center py-4 text-red-500 dark:text-red-400">
+                            Error loading data
+                        </td>
+                    </tr>`;
             }
         }
 
@@ -1780,6 +1798,7 @@
         fetchStrategyPositions();
         setInterval(fetchStrategyPositions, 5000);
     </script>
+
 
     <!-- save order fetch and place or delete -->
     <script>
@@ -2048,7 +2067,6 @@
     </script>
     <!--  Volume Distribution charts  end  -->
 
-
     <!-- Chart part -->
     <script>
         let chart, candleSeries;
@@ -2121,16 +2139,6 @@
         async function updateHistoricalData() {
             const ohlcData = await fetchHistoricalData();
             if (!ohlcData.length || !candleSeries) return;
-            for (const candle of ohlcData) {
-                candleSeries.update(candle);
-                lastClosedCandle = candle;
-            }
-        }
-
-        // Update historical candles
-        async function updateHistoricalData() {
-            const ohlcData = await fetchHistoricalData();
-            if (!ohlcData.length || !candleSeries) return;
 
             for (const candle of ohlcData) {
                 if (!lastClosedCandle || candle.time > lastClosedCandle.time) {
@@ -2142,8 +2150,20 @@
                 }
             }
         }
-        // Load chart
 
+        // Determine theme colors
+        function getThemeColors() {
+            const isDark = document.body.classList.contains('dark');
+            return {
+                background: isDark ? '#1E1E2F' : '#fff',
+                text: isDark ? '#fff' : '#000',
+                grid: isDark ? '#444' : '#e1e1e1',
+                bullish: isDark ? '#4ade80' : '#22c55e',
+                bearish: isDark ? '#f87171' : '#ef4444'
+            };
+        }
+
+        // Load chart
         async function loadChart(symbol = 'zn', timeframe = '5min') {
             currentSymbol_chart = symbol;
             currentTimeframe = timeframe;
@@ -2151,18 +2171,26 @@
             if (liveInterval) clearInterval(liveInterval);
             if (historyInterval) clearInterval(historyInterval);
 
+            const colors = getThemeColors();
+
             if (!chart) {
                 chart = LightweightCharts.createChart(document.getElementById("chart"), {
                     width: document.getElementById("chart").clientWidth,
                     height: document.getElementById("chart").clientHeight,
-                    layout: { background: { color: "#fff" }, textColor: "#000" },
-                    grid: { vertLines: { color: "#e1e1e1" }, horzLines: { color: "#e1e1e1" } },
+                    layout: { background: { color: colors.background }, textColor: colors.text },
+                    grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
                     timeScale: { timeVisible: true, secondsVisible: false },
                     rightPriceScale: { borderVisible: true, priceFormatter: formatchartPrice }
                 });
 
-
-                candleSeries = chart.addCandlestickSeries({ priceFormat: { type: 'custom', formatter: formatchartPrice } });
+                candleSeries = chart.addCandlestickSeries({
+                    upColor: colors.bullish,
+                    downColor: colors.bearish,
+                    borderVisible: true,
+                    wickUpColor: colors.bullish,
+                    wickDownColor: colors.bearish,
+                    priceFormat: { type: 'custom', formatter: formatchartPrice }
+                });
 
                 chart.subscribeCrosshairMove(param => {
                     if (!param || !param.time) {
@@ -2172,8 +2200,19 @@
                     const hoveredCandle = param.seriesData.get(candleSeries);
                     setOhlcBar(hoveredCandle || currentCandle);
                 });
+            } else {
+                // Update existing chart colors dynamically on theme change
+                chart.applyOptions({
+                    layout: { background: { color: colors.background }, textColor: colors.text },
+                    grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } }
+                });
+                candleSeries.applyOptions({
+                    upColor: colors.bullish,
+                    downColor: colors.bearish,
+                    wickUpColor: colors.bullish,
+                    wickDownColor: colors.bearish
+                });
             }
-
 
             const initialData = await fetchHistoricalData();
             if (!initialData.length) return;
@@ -2183,25 +2222,17 @@
             currentCandle = { ...lastClosedCandle };
             setOhlcBar(lastClosedCandle);
 
-            // Start historical update polling
             historyInterval = setInterval(updateHistoricalData, historyIntervalMs);
         }
 
-
-        // Button listeners
-        document.addEventListener("DOMContentLoaded", () => {
+        // Theme toggle listener to update chart dynamically
+        document.addEventListener('DOMContentLoaded', () => {
             // Symbol buttons
             document.querySelectorAll(".symbol-btn-chart").forEach(btn => {
                 btn.addEventListener("click", async () => {
-                    // Reset styles
-                    document.querySelectorAll(".symbol-btn-chart").forEach(b => {
-                        b.classList.remove("bg-primary", "text-white");
-                        b.classList.add("bg-gray-200", "text-gray-700");
-                    });
-                    // Highlight clicked
-                    btn.classList.add("bg-primary", "text-white");
-                    btn.classList.remove("bg-gray-200", "text-gray-700");
-
+                    document.querySelectorAll(".symbol-btn-chart").forEach(b => b.classList.replace("bg-primary", "bg-gray-200") && b.classList.replace("text-white", "text-gray-700"));
+                    btn.classList.replace("bg-gray-200", "bg-primary");
+                    btn.classList.replace("text-gray-700", "text-white");
                     currentSymbol_chart = btn.innerText.trim().toLowerCase();
                     await loadChart(currentSymbol_chart, currentTimeframe);
                 });
@@ -2210,30 +2241,27 @@
             // Timeframe buttons
             document.querySelectorAll(".timeframe-btn").forEach(btn => {
                 btn.addEventListener("click", async () => {
-                    document.querySelectorAll(".timeframe-btn").forEach(b => {
-                        b.classList.remove("bg-secondary", "text-white");
-                        b.classList.add("bg-gray-200", "text-gray-700");
-                    });
-                    btn.classList.add("bg-secondary", "text-white");
-                    btn.classList.remove("bg-gray-200", "text-gray-700");
+                    document.querySelectorAll(".timeframe-btn").forEach(b => b.classList.replace("bg-secondary", "bg-gray-200") && b.classList.replace("text-white", "text-gray-700"));
+                    btn.classList.replace("bg-gray-200", "bg-secondary");
+                    btn.classList.replace("text-gray-700", "text-white");
 
-                    const tfMap = {
-                        "5min": "5min",
-                        "15min": "15min",
-                        "30min": "30min",
-                        "1hour": "60min",
-                        "1day": "1day"
-                    };
+                    const tfMap = { "5min": "5min", "15min": "15min", "30min": "30min", "1hour": "60min", "1day": "1day" };
                     currentTimeframe = tfMap[btn.innerText.trim()] || "60min";
-
                     await loadChart(currentSymbol_chart, currentTimeframe);
                 });
             });
+
+            // Listen to theme toggle changes
+            const observer = new MutationObserver(() => {
+                if (chart && candleSeries) loadChart(currentSymbol_chart, currentTimeframe);
+            });
+            observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
             // First load
             loadChart(currentSymbol_chart, currentTimeframe);
         });
     </script>
+
 
     <!-- Market Data ID Connect Script -->
     <script>
