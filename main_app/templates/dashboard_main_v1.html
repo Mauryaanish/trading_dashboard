@@ -391,6 +391,8 @@
                                 <i class="ri-notification-line ri-lg text-amber-600"></i>
                             </button>
 
+                            
+
                             <div id="alertModal"
                                 class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
                                 <div class="bg-white w-3/4 max-w-4xl h-4/5 rounded-lg relative p-4">
@@ -402,6 +404,19 @@
                                     <iframe id="alertFormFrame" class="w-full h-full border-0 rounded-md"></iframe>
                                 </div>
                             </div>
+
+                            <button id="open-high-close"
+                                class="w-10 h-10 flex items-center justify-center bg-blue-100 hover:bg-blue-200 !rounded-button transition-colors">
+                                <i class="ri-bar-chart-line ri-lg text-blue-400"></i>
+                            </button>
+                            <!-- Popup Table -->
+                            <div id="ohlc-popup"
+                                class="hidden absolute mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-50 w-[400px] h-[250px]">
+
+                                <iframe id="ohlc-frame" class="w-full h-full border-0 rounded-md"></iframe>
+
+                            </div>
+
                         </div>
                         <!-- Real-time Price Table -->
                         <div class="overflow-x-auto mb-6">
@@ -411,6 +426,7 @@
                                         <th class="px-3 py-2 text-left rounded-l">Symbol</th>
                                         <th class="px-3 py-2 text-center">Bid</th>
                                         <th class="px-3 py-2 text-center rounded-r">Ask</th>
+                                        
                                     </tr>
                                 </thead>
                                 <tbody id="market-data-body" class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -495,7 +511,8 @@
                                             <button type="button"
                                                 class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-r-0 border-gray-300 rounded-l text-sm transition-colors">-</button>
                                             <input type="number" id="qty" value="1"
-                                                class="w-20 px-2 py-1 border-t border-b border-gray-300 text-center text-sm focus:ring-2 focus:ring-primary focus:border-primary">
+                                                class="w-20 px-2 py-1 border-t border-b border-gray-300 text-center text-sm font-bold focus:ring-2 focus:ring-primary focus:border-primary cursor-pointer">
+
                                             <button type="button"
                                                 class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-l-0 border-gray-300 rounded-r text-sm transition-colors">+</button>
                                         </div>
@@ -510,19 +527,17 @@
                                                 id="minusBtn">-</button>
 
                                             <input id="priceInput" type="text" value="0" readonly
-                                                class="w-20 px-2 py-1 border-t border-b border-gray-300 text-center text-sm focus:ring-2 focus:ring-primary focus:border-primary cursor-pointer">
-
+                                                class="w-20 px-2 py-1 border-t border-b border-gray-300 text-center text-sm font-bold focus:ring-2 focus:ring-primary focus:border-primary cursor-pointer">
                                             <button type="button"
                                                 class="w-8 px-2 py-1 bg-gray-200 hover:bg-gray-300 border border-l-0 border-gray-300 rounded-r text-sm transition-colors"
                                                 id="plusBtn">+</button>
 
                                             <!-- Market Depth Dropdown -->
                                             <div id="price-dropdown"
-                                                class="absolute top-full left-0 w-72 max-h-60 overflow-y-auto border border-gray-300 bg-white shadow-md hidden z-50 mt-1">
+                                                class="absolute bottom-full left-0 w-72 max-h-60 overflow-y-auto border border-gray-300 bg-white shadow-md hidden z-50 mb-1">
                                                 <div class="flex">
                                                     <!-- Bid Table -->
-                                                    <table id="bid-table"
-                                                        class="w-1/2 text-sm border-r border-gray-300">
+                                                    <table id="bid-table" class="w-1/2 text-sm border-r border-gray-300">
                                                         <thead>
                                                             <tr>
                                                                 <th class="px-2 py-1 text-green-700">Bid Price</th>
@@ -543,6 +558,7 @@
                                                     </table>
                                                 </div>
                                             </div>
+
                                         </div>
 
                                     </div>
@@ -605,7 +621,7 @@
                                     </button>
 
                                     <button type="button" id="placeOrderBtn"
-                                        class="flex-1 bg-primary hover:bg-blue-600 text-white py-2 px-4 !rounded-button font-semibold whitespace-nowrap transition-colors">
+                                        class="flex-1 bg-primary  text-white py-2 px-4 !rounded-button font-semibold whitespace-nowrap transition-colors">
                                         Place Order
                                     </button>
                                 </div>
@@ -1219,7 +1235,7 @@
                         askTableBody.innerHTML = "";
 
                         const filtered = data.filter(d => d.symbol === currentSymbol);
-                        const bids = filtered.filter(d => d.bid_price).slice(0, 10).reverse();
+                        const bids = filtered.filter(d => d.bid_price).slice(0, 10);
                         const asks = filtered.filter(d => d.ask_price).slice(0, 10);
 
                         function addRow(tableBody, price, qty, type) {
@@ -1328,8 +1344,8 @@
                     qtyInput.value = 1;
                 }
 
-                maxQtyMsg.textContent = `Max quantity for ${currentSymbol} is ${maxQty}`;
-                maxQtyMsg.style.color = 'gray';
+                // maxQtyMsg.textContent = `Max quantity for ${currentSymbol} is ${maxQty}`;
+                // maxQtyMsg.style.color = 'gray';
             }
 
             // ===== Check qty input =====
@@ -1606,11 +1622,11 @@
                 saveOrderBtn.textContent = `Save ${selectedAction} Order`;
 
                 if (selectedAction === "BUY") {
-                    placeOrderBtn.classList.remove("bg-red-800", "bg-red-600");
-                    placeOrderBtn.classList.add("bg-green-800");
+                    placeOrderBtn.classList.remove("bg-red-700", "bg-red-700");
+                    placeOrderBtn.classList.add("bg-green-700");
                 } else {
-                    placeOrderBtn.classList.remove("bg-green-800", "bg-green-600");
-                    placeOrderBtn.classList.add("bg-red-800");
+                    placeOrderBtn.classList.remove("bg-green-700", "bg-green-700");
+                    placeOrderBtn.classList.add("bg-red-700");
                 }
             }
 
@@ -2330,6 +2346,97 @@
         updateTime();               // run immediately
         setInterval(updateTime, 1000); // update every second
     </script>
+
+
+<!-- Day high , Day Low and Prev close price -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const popup = document.getElementById("ohlc-popup");
+    const btn = document.getElementById("open-high-close");
+    const frame = document.getElementById("ohlc-frame");
+
+    btn.addEventListener("click", async (e) => {
+        // Toggle visibility
+        popup.classList.toggle("hidden");
+
+        if (!popup.classList.contains("hidden")) {
+            // Position popup below button
+            const rect = btn.getBoundingClientRect();
+            popup.style.top = `${rect.bottom + window.scrollY + 5}px`; // 5px gap
+            popup.style.left = `${rect.left + window.scrollX}px`;
+
+            try {
+                const res = await fetch("/market_data");
+                const data = await res.json();
+
+                let html = `
+                    <html>
+                    <head>
+                        <style>
+                            body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f9fafb; }
+                            table { border-collapse: collapse; width: 100%; font-size: 14px; background: #fff; border-radius: 6px; overflow: hidden; }
+                            th, td { padding: 8px 12px; text-align: center; }
+                            th { background: #4f46e5; color: #fff; font-weight: bold; }
+                            tbody tr:nth-child(even) { background: #f3f4f6; }
+                            tbody tr:hover { background: #e0e7ff; }
+                            td.high { color: #16a34a; font-weight: bold; }      /* green */
+                            td.low { color: #dc2626; font-weight: bold; }       /* red */
+                            td.prev { color: #6b7280; font-weight: bold; }      /* gray */
+                        </style>
+                    </head>
+                    <body>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Symbol</th>
+                                    <th>Day High</th>
+                                    <th>Day Low</th>
+                                    <th>Prev. Close</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+
+                Object.keys(data).forEach(symbol => {
+                    html += `
+                        <tr>
+                            <td>${symbol}</td>
+                            <td class="high">${data[symbol].day_high || "-"}</td>
+                            <td class="low">${data[symbol].day_low || "-"}</td>
+                            <td class="prev">${data[symbol].prev_close || "-"}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                            </tbody>
+                        </table>
+                    </body>
+                    </html>
+                `;
+
+                const doc = frame.contentDocument || frame.contentWindow.document;
+                doc.open();
+                doc.write(html);
+                doc.close();
+            } catch (err) {
+                console.error("Error fetching market data:", err);
+            }
+        }
+    });
+
+    // Close popup if clicked outside
+    document.addEventListener("click", (e) => {
+        if (!popup.contains(e.target) && !btn.contains(e.target)) {
+            popup.classList.add("hidden");
+        }
+    });
+});
+</script>
+
+
+
+
 
 </body>
 
