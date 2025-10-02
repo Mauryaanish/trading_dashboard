@@ -164,8 +164,8 @@
 
 
         .selected-row {
-            background-color: #f7eb04 !important;
-            /* yellow-300 */
+            background-color: #a855f7 !important; /* purple-500 */
+            color: white !important;
         }
     </style>
 </head>
@@ -426,31 +426,26 @@
                                         <th class="px-3 py-2 text-left rounded-l">Symbol</th>
                                         <th class="px-3 py-2 text-center">Bid</th>
                                         <th class="px-3 py-2 text-center rounded-r">Ask</th>
-                                        
                                     </tr>
                                 </thead>
                                 <tbody id="market-data-body" class="divide-y divide-gray-200 dark:divide-gray-700">
                                     <tr data-symbol="ZN">
-                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZN</button>
-                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZN</button></td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
                                     <tr data-symbol="ZT">
-                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZT</button>
-                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZT</button></td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
                                     <tr data-symbol="ZF">
-                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZF</button>
-                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZF</button></td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
                                     <tr data-symbol="ZB">
-                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZB</button>
-                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZB</button></td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
@@ -1017,67 +1012,56 @@
     </script>
 
     <!-- Market data  -->
-    <script>
-        const symbolOrder = ['ZN', 'ZT', 'ZF', 'ZB'];
-        let currentSymbol = null;
+    <!-- Market data  -->
+<script>
+    const symbolOrder = ['ZN', 'ZT', 'ZF', 'ZB'];
+    // let currentSymbol = null;
 
-        function fetchMarketData() {
-            fetch('/market_data')
-                .then(res => res.json())
-                .then(data => {
-                    symbolOrder.forEach(symbol => {
-                        const row = document.querySelector(`#market-data-body tr[data-symbol="${symbol}"]`);
-                        if (row && data[symbol]) {
-                            row.querySelector('[data-type="bid"]').textContent = data[symbol].bid ?? '0';
-                            row.querySelector('[data-type="ask"]').textContent = data[symbol].ask ?? '0';
-                        }
-
-                        // Preserve highlight if this is the selected symbol
-                        if (currentSymbol === symbol && row) {
-                            row.classList.add('bg-purple-200');
-                        } else if (row) {
-                            row.classList.remove('bg-purple-200');
-                        }
-                    });
-                })
-                .catch(err => console.error('Error fetching market data:', err));
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            // Symbol button click
-            document.querySelectorAll('.symbol-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const symbol = btn.textContent.trim();
-                    currentSymbol = symbol;
-
-                    // Remove highlight from all rows
-                    document.querySelectorAll('#market-data-body tr').forEach(r => r.classList.remove('bg-purple-200'));
-
-                    // Highlight the row corresponding to this symbol
+    function fetchMarketData() {
+        fetch('/market_data')
+            .then(res => res.json())
+            .then(data => {
+                symbolOrder.forEach(symbol => {
                     const row = document.querySelector(`#market-data-body tr[data-symbol="${symbol}"]`);
-                    if (row) row.classList.add('bg-purple-200');
+                    if (row && data[symbol]) {
+                        row.querySelector('[data-type="bid"]').textContent = data[symbol].bid ?? '0';
+                        row.querySelector('[data-type="ask"]').textContent = data[symbol].ask ?? '0';
+                    }
                 });
-            });
+            })
+            .catch(err => console.error('Error fetching market data:', err));
+    }
 
-            // Initial fetch and interval refresh
-            fetchMarketData();
-            setInterval(fetchMarketData, 1000);
+    document.addEventListener('DOMContentLoaded', () => {
+        // Symbol button click
+        document.querySelectorAll('.symbol-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const symbol = btn.textContent.trim();
+                currentSymbol = symbol;
+                // ❌ No highlight logic anymore
+            });
         });
-    </script>
+
+        // Initial fetch and interval refresh
+        fetchMarketData();
+        setInterval(fetchMarketData, 1000);
+    });
+</script>
+
 
     <!-- Price input box and plus minus button  -->
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            let currentSymbol = null;
+            // let currentSymbol = null;
             let selectedAction = "BUY"; // Default action
-
+    
             const tableBody = document.getElementById("market-data-body");
             const priceInput = document.getElementById("priceInput");
             const buyBtn = document.getElementById("buyBtn");
             const sellBtn = document.getElementById("sellBtn");
-
+    
             const tickSizeMap = { ZB: 8, ZN: 4, ZF: 2, ZT: 1 }; // tick sizes
-
+    
             // 1️⃣ Update BUY/SELL button colors
             function updateActionButtons() {
                 if (selectedAction === "BUY") {
@@ -1092,56 +1076,52 @@
                     buyBtn.classList.remove("bg-emerald-700");
                 }
             }
-
+    
             buyBtn.addEventListener("click", () => {
                 selectedAction = "BUY";
                 updateActionButtons();
                 setPriceFromSelectedRow();
             });
-
+    
             sellBtn.addEventListener("click", () => {
                 selectedAction = "SELL";
                 updateActionButtons();
                 setPriceFromSelectedRow();
             });
-
+    
             updateActionButtons();
-
-            // 2️⃣ Symbol row selection
+    
+            // 2️⃣ Symbol row selection (no color marking)
             function selectRow(row) {
-                // Highlight entire row
-                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-violet-400"));
-                row.classList.add("bg-violet-400");
-
                 currentSymbol = row.dataset.symbol;
                 setPriceFromSelectedRow();
             }
-
+    
             function setPriceFromSelectedRow() {
                 if (!currentSymbol) return;
-
+    
                 const row = tableBody.querySelector(`tr[data-symbol="${currentSymbol}"]`);
                 if (!row) return;
-
+    
                 const bid = row.querySelector("[data-type='bid']").textContent.trim();
                 const ask = row.querySelector("[data-type='ask']").textContent.trim();
-
+    
                 if (selectedAction === "BUY" && ask) priceInput.value = ask;
                 if (selectedAction === "SELL" && bid) priceInput.value = bid;
             }
-
+    
             tableBody.addEventListener("click", (e) => {
                 const row = e.target.closest("tr");
                 if (!row) return;
                 selectRow(row);
             });
-
+    
             // 3️⃣ Plus/Minus buttons for price
             const [minusBtn, plusBtn] = priceInput.parentElement.querySelectorAll("button");
-
+    
             minusBtn.addEventListener("click", () => stepPrice(-1));
             plusBtn.addEventListener("click", () => stepPrice(1));
-
+    
             function parsePrice(str) {
                 if (!str.includes('-')) return parseFloat(str) * 32 * 8; // fallback
                 const [whole, frac = "0"] = str.split('-');
@@ -1160,7 +1140,7 @@
                 }
                 return base + tickVal + fractionVal;
             }
-
+    
             function formatPrice(qTicks) {
                 const totalTicks = Math.floor(qTicks / 8);
                 const whole = Math.floor(totalTicks / 32);
@@ -1178,7 +1158,7 @@
                 }
                 return `${whole}-${tick}${fraction}`;
             }
-
+    
             function stepPrice(direction) {
                 if (!currentSymbol) return;
                 let qTicks = parsePrice(priceInput.value.trim());
@@ -1189,203 +1169,197 @@
             }
         });
     </script>
+    
 
-    <!-- Market depth  -->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const tableBody = document.getElementById("market-data-body");
-            const priceInput = document.getElementById("priceInput");
-            const priceDropdown = document.getElementById("price-dropdown");
-            const bidTableBody = document.getElementById("bid-table").querySelector("tbody");
-            const askTableBody = document.getElementById("ask-table").querySelector("tbody");
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const tableBody = document.getElementById("market-data-body");
+        const priceInput = document.getElementById("priceInput");
+        const priceDropdown = document.getElementById("price-dropdown");
+        const bidTableBody = document.getElementById("bid-table").querySelector("tbody");
+        const askTableBody = document.getElementById("ask-table").querySelector("tbody");
 
-            let currentSymbol = null;
+        // let currentSymbol = null;
 
-            // ===== Symbol row selection =====
-            function market_depth_selectRow(row) {
-                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-purple-200"));
-                row.classList.add("bg-purple-200");
+        // ===== Symbol row selection (no color marking) =====
+        function market_depth_selectRow(row) {
+            currentSymbol = row.dataset.symbol;
+            market_depth_setPriceFromSelectedRow();
+            market_depth_update();
+        }
 
-                currentSymbol = row.dataset.symbol;
-                market_depth_setPriceFromSelectedRow();
-                market_depth_update();
-            }
-
-            tableBody.addEventListener("click", e => {
-                const row = e.target.closest("tr");
-                if (!row) return;
-                market_depth_selectRow(row);
-            });
-
-            function market_depth_setPriceFromSelectedRow() {
-                if (!currentSymbol) return;
-                const row = tableBody.querySelector(`tr[data-symbol="${currentSymbol}"]`);
-                const bid = row.querySelector("[data-type='bid']").textContent.trim();
-                const ask = row.querySelector("[data-type='ask']").textContent.trim();
-                priceInput.value = ask || bid;
-            }
-
-            // ===== Market Depth =====
-            function market_depth_update() {
-                if (!currentSymbol) return;
-                fetch("/get_market_depth")
-                    .then(res => res.json())
-                    .then(data => {
-                        bidTableBody.innerHTML = "";
-                        askTableBody.innerHTML = "";
-
-                        const filtered = data.filter(d => d.symbol === currentSymbol);
-                        const bids = filtered.filter(d => d.bid_price).slice(0, 10);
-                        const asks = filtered.filter(d => d.ask_price).slice(0, 10);
-
-                        function addRow(tableBody, price, qty, type) {
-                            const tr = document.createElement("tr");
-                            const tdPrice = document.createElement("td");
-                            const tdQty = document.createElement("td");
-
-                            tdPrice.textContent = price;
-                            tdQty.textContent = qty;
-
-                            tdPrice.className = type === "bid" ? "text-green-600 px-2 py-1 font-medium" : "text-red-600 px-2 py-1 font-medium";
-                            tdQty.className = "px-2 py-1 text-gray-700";
-
-                            tr.appendChild(tdPrice);
-                            tr.appendChild(tdQty);
-
-                            tr.addEventListener("click", () => {
-                                priceInput.value = price;
-                                priceDropdown.classList.add("hidden");
-                            });
-
-                            tableBody.appendChild(tr);
-                        }
-
-                        bids.forEach(b => addRow(bidTableBody, b.bid_price, b.bid_qty, "bid"));
-                        asks.forEach(a => addRow(askTableBody, a.ask_price, a.ask_qty, "ask"));
-                    })
-                    .catch(err => console.error(err));
-            }
-
-            // ===== Show/hide dropdown =====
-            priceInput.addEventListener("click", () => {
-                if (!currentSymbol) return alert("Select a symbol first!");
-                priceDropdown.classList.toggle("hidden");
-                market_depth_update();
-            });
-
-            // ===== Auto-refresh market depth =====
-            setInterval(() => {
-                if (currentSymbol) market_depth_update();
-            }, 5000);
+        tableBody.addEventListener("click", e => {
+            const row = e.target.closest("tr");
+            if (!row) return;
+            market_depth_selectRow(row);
         });
-    </script>
 
-    <!-- ====Fetch Qty to allowed start ==============================-->
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const tableBody = document.getElementById("market-data-body");
-            const qtyInput = document.getElementById('qty');
-            const maxQtyMsg = document.getElementById('max-qty-msg');
-            const decrementBtn = document.querySelector('.rounded-l');
-            const incrementBtn = document.querySelector('.rounded-r');
+        function market_depth_setPriceFromSelectedRow() {
+            if (!currentSymbol) return;
+            const row = tableBody.querySelector(`tr[data-symbol="${currentSymbol}"]`);
+            const bid = row.querySelector("[data-type='bid']").textContent.trim();
+            const ask = row.querySelector("[data-type='ask']").textContent.trim();
+            priceInput.value = ask || bid;
+        }
 
-            let currentSymbol = null;
-            let symbolMaxQtyMap = {};
+        // ===== Market Depth =====
+        function market_depth_update() {
+            if (!currentSymbol) return;
+            fetch("/get_market_depth")
+                .then(res => res.json())
+                .then(data => {
+                    bidTableBody.innerHTML = "";
+                    askTableBody.innerHTML = "";
 
-            // ===== Row Selection =====
-            function market_depth_selectRow(row) {
-                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-purple-200"));
-                row.classList.add("bg-purple-200");
+                    const filtered = data.filter(d => d.symbol === currentSymbol);
+                    const bids = filtered.filter(d => d.bid_price).slice(0, 10);
+                    const asks = filtered.filter(d => d.ask_price).slice(0, 10);
 
-                currentSymbol = row.dataset.symbol;
-                updateMaxQty();
-            }
+                    function addRow(tableBody, price, qty, type) {
+                        const tr = document.createElement("tr");
+                        const tdPrice = document.createElement("td");
+                        const tdQty = document.createElement("td");
 
-            tableBody.addEventListener("click", e => {
-                const row = e.target.closest("tr");
-                if (!row) return;
-                market_depth_selectRow(row);
-            });
+                        tdPrice.textContent = price;
+                        tdQty.textContent = qty;
 
-            // ===== Fetch max quantities =====
-            function fetchMaxQuantities() {
-                fetch('/get_max_quantity')
-                    .then(response => response.json())
-                    .then(data => {
-                        const symbolQtyList = data.max_quantity;
+                        tdPrice.className = type === "bid" ? "text-green-600 px-2 py-1 font-medium" : "text-red-600 px-2 py-1 font-medium";
+                        tdQty.className = "px-2 py-1 text-gray-700";
 
-                        // Build mapping symbol → max_qty
-                        symbolQtyList.forEach(item => {
-                            symbolMaxQtyMap[item.symbol] = item.max_qty;
+                        tr.appendChild(tdPrice);
+                        tr.appendChild(tdQty);
+
+                        tr.addEventListener("click", () => {
+                            priceInput.value = price;
+                            priceDropdown.classList.add("hidden");
                         });
 
-                        // If first row exists, select it by default
-                        const firstRow = tableBody.querySelector("tr");
-                        if (firstRow) market_depth_selectRow(firstRow);
-                    })
-                    .catch(error => {
-                        console.error('Error fetching max quantities:', error);
-                    });
-            }
+                        tableBody.appendChild(tr);
+                    }
 
-            // ===== Update max qty when symbol changes =====
-            function updateMaxQty() {
-                if (!currentSymbol) return;
-                const maxQty = symbolMaxQtyMap[currentSymbol] || 1;
+                    bids.forEach(b => addRow(bidTableBody, b.bid_price, b.bid_qty, "bid"));
+                    asks.forEach(a => addRow(askTableBody, a.ask_price, a.ask_qty, "ask"));
+                })
+                .catch(err => console.error(err));
+        }
 
-                qtyInput.max = maxQty;
-                qtyInput.min = 1;
-
-                // ✅ Always reset inside allowed range
-                if (parseInt(qtyInput.value, 10) > maxQty) {
-                    qtyInput.value = maxQty;
-                }
-                if (parseInt(qtyInput.value, 10) < 1 || isNaN(qtyInput.value)) {
-                    qtyInput.value = 1;
-                }
-
-                // maxQtyMsg.textContent = `Max quantity for ${currentSymbol} is ${maxQty}`;
-                // maxQtyMsg.style.color = 'gray';
-            }
-
-            // ===== Check qty input =====
-            function checkQty() {
-                const enteredQty = parseInt(qtyInput.value, 10) || 1;
-                const maxQty = parseInt(qtyInput.max, 10);
-
-                // ✅ Clamp value strictly between min & max
-                if (enteredQty > maxQty) {
-                    qtyInput.value = maxQty;
-                    maxQtyMsg.textContent = `Max quantity for ${currentSymbol} is ${maxQty}`;
-                    maxQtyMsg.style.color = 'red';
-                } else if (enteredQty < 1) {
-                    qtyInput.value = 1;
-                    maxQtyMsg.textContent = 'Minimum quantity is 1';
-                    maxQtyMsg.style.color = 'red';
-                } else {
-                    qtyInput.value = enteredQty;
-                    maxQtyMsg.textContent = '';
-                }
-            }
-
-            // ===== Plus/Minus buttons =====
-            incrementBtn.addEventListener('click', function () {
-                const maxQty = parseInt(qtyInput.max, 10);
-                qtyInput.value = Math.min(parseInt(qtyInput.value, 10) + 1, maxQty); // ✅ clamp
-                checkQty();
-            });
-
-            decrementBtn.addEventListener('click', function () {
-                qtyInput.value = Math.max(parseInt(qtyInput.value, 10) - 1, 1); // ✅ clamp
-                checkQty();
-            });
-
-            qtyInput.addEventListener('input', checkQty);
-
-            // ===== Load max qty mapping =====
-            fetchMaxQuantities();
+        // ===== Show/hide dropdown =====
+        priceInput.addEventListener("click", () => {
+            if (!currentSymbol) return alert("Select a symbol first!");
+            priceDropdown.classList.toggle("hidden");
+            market_depth_update();
         });
-    </script>
+
+        // ===== Auto-refresh market depth =====
+        setInterval(() => {
+            if (currentSymbol) market_depth_update();
+        }, 5000);
+    });
+</script>
+
+
+    <!-- ====Fetch Qty to allowed start ==============================-->
+    <!-- ====Fetch Qty to allowed start ==============================-->
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const tableBody = document.getElementById("market-data-body");
+        const qtyInput = document.getElementById('qty');
+        const maxQtyMsg = document.getElementById('max-qty-msg');
+        const decrementBtn = document.querySelector('.rounded-l');
+        const incrementBtn = document.querySelector('.rounded-r');
+
+        // let currentSymbol = null;
+        let symbolMaxQtyMap = {};
+
+        // ===== Row Selection (no color) =====
+        function market_depth_selectRow(row) {
+            currentSymbol = row.dataset.symbol;
+            updateMaxQty();
+        }
+
+        tableBody.addEventListener("click", e => {
+            const row = e.target.closest("tr");
+            if (!row) return;
+            market_depth_selectRow(row);
+        });
+
+        // ===== Fetch max quantities =====
+        function fetchMaxQuantities() {
+            fetch('/get_max_quantity')
+                .then(response => response.json())
+                .then(data => {
+                    const symbolQtyList = data.max_quantity;
+
+                    // Build mapping symbol → max_qty
+                    symbolQtyList.forEach(item => {
+                        symbolMaxQtyMap[item.symbol] = item.max_qty;
+                    });
+
+                    // If first row exists, select it by default
+                    const firstRow = tableBody.querySelector("tr");
+                    if (firstRow) market_depth_selectRow(firstRow);
+                })
+                .catch(error => {
+                    console.error('Error fetching max quantities:', error);
+                });
+        }
+
+        // ===== Update max qty when symbol changes =====
+        function updateMaxQty() {
+            if (!currentSymbol) return;
+            const maxQty = symbolMaxQtyMap[currentSymbol] || 1;
+
+            qtyInput.max = maxQty;
+            qtyInput.min = 1;
+
+            // ✅ Always reset inside allowed range
+            if (parseInt(qtyInput.value, 10) > maxQty) {
+                qtyInput.value = maxQty;
+            }
+            if (parseInt(qtyInput.value, 10) < 1 || isNaN(qtyInput.value)) {
+                qtyInput.value = 1;
+            }
+        }
+
+        // ===== Check qty input =====
+        function checkQty() {
+            const enteredQty = parseInt(qtyInput.value, 10) || 1;
+            const maxQty = parseInt(qtyInput.max, 10);
+
+            // ✅ Clamp value strictly between min & max
+            if (enteredQty > maxQty) {
+                qtyInput.value = maxQty;
+                maxQtyMsg.textContent = `Max quantity for ${currentSymbol} is ${maxQty}`;
+                maxQtyMsg.style.color = 'red';
+            } else if (enteredQty < 1) {
+                qtyInput.value = 1;
+                maxQtyMsg.textContent = 'Minimum quantity is 1';
+                maxQtyMsg.style.color = 'red';
+            } else {
+                qtyInput.value = enteredQty;
+                maxQtyMsg.textContent = '';
+            }
+        }
+
+        // ===== Plus/Minus buttons =====
+        incrementBtn.addEventListener('click', function () {
+            const maxQty = parseInt(qtyInput.max, 10);
+            qtyInput.value = Math.min(parseInt(qtyInput.value, 10) + 1, maxQty); // ✅ clamp
+            checkQty();
+        });
+
+        decrementBtn.addEventListener('click', function () {
+            qtyInput.value = Math.max(parseInt(qtyInput.value, 10) - 1, 1); // ✅ clamp
+            checkQty();
+        });
+
+        qtyInput.addEventListener('input', checkQty);
+
+        // ===== Load max qty mapping =====
+        fetchMaxQuantities();
+    });
+</script>
+
 
     <!-- For Time in force RTH GTD and GTC -->
     <script>
@@ -1412,7 +1386,7 @@
         const tableBody = document.getElementById("market-data-body");
         const priceInput = document.getElementById("priceInput");
 
-        let currentSymbol = null; // SINGLE variable for both scripts
+        // let currentSymbol = null; // SINGLE variable for both scripts
         let selectedAction = 'BUY';
 
         // ===== Click on table row (symbol selection) =====
@@ -1424,11 +1398,11 @@
 
             // Only update highlight if a new symbol is selected
             if (currentSymbol !== rowSymbol) {
-                // Remove highlight from all rows
-                tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-purple-200"));
+                // // Remove highlight from all rows
+                // tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-purple-200"));
 
-                // Highlight clicked row
-                row.classList.add("bg-purple-200");
+                // // Highlight clicked row
+                // row.classList.add("bg-purple-200");
 
                 // Update currentSymbol
                 currentSymbol = rowSymbol;
@@ -2420,6 +2394,24 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 });
+</script>
+
+<!-- Highlight selected symbol row purple color -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const tableBody = document.getElementById("market-data-body");
+
+        tableBody.addEventListener("click", e => {
+            const row = e.target.closest("tr");
+            if (!row) return;
+
+            // Remove highlight from all rows
+            tableBody.querySelectorAll("tr").forEach(tr => tr.classList.remove("selected-row"));
+
+            // Add highlight to selected row
+            row.classList.add("selected-row");
+        });
+    });
 </script>
 
 
