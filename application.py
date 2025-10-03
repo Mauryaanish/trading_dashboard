@@ -522,14 +522,21 @@ def place_order():
             
         
          # Check order status
-        time.sleep(5)
-        latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
-        status = latest_record.executed_order_status if latest_record else 'Unknown'
+        try:
+            time.sleep(5)
+            latest_record = session.query(orderDetails).filter_by(order_id=order_id).first()
+            status = latest_record.executed_order_status if latest_record else 'Unknown'
 
-        if status == 'Order Reject Duplicate id':
-            jsonify({"status": "error", "message":'Order Reject Duplicate id'}), 500
-        else: 
-            return jsonify({"status": "success", "message": "Order placed successfully!"})
+            if status == 'Order Reject Duplicate id':
+                jsonify({"status": "error", "message":'Order Reject Duplicate id'}), 500
+            else: 
+                return jsonify({"status": "success", "message": "Order placed successfully!"})
+        except Exception as e:
+            session.rollback()
+            return jsonify({"error": str(e)}), 500
+        finally:
+            session.close()
+
 
     except Exception as e:
         print("Error placing order:", e)
@@ -537,8 +544,10 @@ def place_order():
 
 
 
-
-
+@app.route('/notice_day', methods=['POST'])
+def Notice_day():
+    notice_day = os.getenv('notice_day')
+    return jsonify(notice_day)
 
 # portfolio page route
 @app.route('/p&l')

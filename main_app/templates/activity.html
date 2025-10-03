@@ -106,9 +106,9 @@
                 <div class="flex items-center flex-shrink-0">
                     <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="h-10 w-auto rounded-sm">
                 </div>
-                    <div
+                    <!-- <div
                         class="text-white dark:text-white font-semibold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-                        Portfolio Trade Log</div>
+                        Portfolio Trade Log</div> -->
                 </div>
                 <nav class="hidden md:flex items-center space-x-8">
                     <a href="/main"
@@ -116,8 +116,8 @@
                     <!-- <a href="/orderplace"
                         class="text-purple-300 dark:text-purple-300 hover:text-purple-100 dark:hover:text-purple-100 transition-colors">Trade
                         Panel</a> -->
-                    <a href="/activity"
-                        class="text-pink-300 dark:text-pink-300 hover:text-pink-100 dark:hover:text-pink-100 transition-colors">Activity</a>
+                    <a href="/HeatMapPlot"
+                        class="text-pink-300 dark:text-pink-300 hover:text-pink-100 dark:hover:text-pink-100 transition-colors">Portfolio Analytics</a>
                     <a href="/controller"
                         class="text-indigo-300 dark:text-indigo-300 hover:text-indigo-100 dark:hover:text-indigo-100 transition-colors">Controller</a>
                     <div class="flex items-center space-x-4 text-sm">
@@ -142,7 +142,7 @@
         <div id="mobileMenu" class="md:hidden hidden bg-gray-800 border-t border-gray-700">
             <div class="px-4 py-4 space-y-3">
                 <a href="/main" class="block text-gray-300 hover:text-white transition-colors">Home</a>
-                <a href="/orderplace" class="block text-gray-300 hover:text-white transition-colors">Trade Panel</a>
+                <!-- <a href="/orderplace" class="block text-gray-300 hover:text-white transition-colors">Trade Panel</a> -->
                 <a href="/activity" class="block text-gray-300 hover:text-white transition-colors">Activity</a>
                 <a href="/controller" class="block text-gray-300 hover:text-white transition-colors">Controller</a>
                 <div class="pt-2 border-t border-gray-700">
@@ -158,7 +158,10 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
 
                 <div class="lg:col-span-2">
-                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 dark:bg-gradient-to-br dark:from-purple-900 dark:to-pink-900 rounded-lg p-6 shadow-lg border-2 border-purple-300 dark:border-purple-600 h-full flex flex-col">
+                    <div class="bg-gradient-to-br from-blue-100 to-green-100 
+                            dark:bg-gradient-to-br dark:from-blue-800 dark:to-green-800
+                            rounded-lg p-6 shadow-lg border-2 border-blue-200 dark:border-blue-600
+                            h-full flex flex-col">
                         <h2 class="text-xl font-bold mb-6 bg-gradient-to-r from-purple-700 to-pink-700 bg-clip-text text-transparent dark:from-purple-300 dark:to-pink-300 flex items-center">
                             <i class="ri-filter-3-line text-purple-600 dark:text-purple-400 mr-2 w-6 h-6 flex items-center justify-center"></i>
                             Filters

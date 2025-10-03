@@ -36,7 +36,6 @@ class IBApp(EWrapper, EClient):
         EClient.__init__(self, self)
 
         ## Set the notice day
-        self.notice_day = os.getenv('notice_day')
         self.session = session
 
         # Initialize live data holders
@@ -788,8 +787,6 @@ class IBApp(EWrapper, EClient):
 
         self.market_data[symbol][price_type] = price_str
 
-
-        # self.market_data[symbol]['Expiry'] = self.notice_day
 
         dubai_time_str = import_dubai_time()
         dubai_time_obj = datetime.strptime(dubai_time_str, "%Y-%m-%d %H:%M:%S")

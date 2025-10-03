@@ -215,10 +215,21 @@
                         class="hidden lg:block px-4 py-2 text-secondary hover:bg-secondary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
                         Activity
                     </a>
+
+
+                    <a href="/HeatMapPlot"
+                        class="hidden lg:block px-4 py-2 text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                        Portfolio Analytics
+                    </a>
+
+                    
                     <a href="/controller"
                         class="hidden lg:block px-4 py-2 text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
                         Controller
                     </a>
+
+
+                    
 
                     <!-- MarketData -->
                     <!-- Desktop: full text -->
@@ -243,6 +254,16 @@
                             class="font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
                             IST: --
                         </span>
+
+                        <span class="font-bold text-lg text-blue-600 dark:text-blue-200">
+                            Notice Day:
+                        </span>
+                        <span id="notice-day"
+                            class="font-bold text-lg text-orange-500 dark:text-orange-300">
+                            --
+                        </span>
+
+
                     </div>
 
                 </nav>
@@ -280,10 +301,10 @@
                                     class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-green-50 dark:hover:bg-green-900/30 transition">
                                     <i class="ri-line-chart-line mr-2 text-green-500"></i> P&L Dashboard
                                 </a>
-                                <a href="/HeatMapPlot"
+                                <!-- <a href="/HeatMapPlot"
                                     class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-purple-50 dark:hover:bg-purple-900/30 transition">
                                     <i class="ri-bar-chart-grouped-line mr-2 text-purple-500"></i> Portfolio Analytics
-                                </a>
+                                </a> -->
                                 <a href="/errorlog"
                                     class="flex items-center px-5 py-3 text-sm text-gray-700 dark:text-gray-300 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition">
                                     <i class="ri-alert-line mr-2 text-orange-500"></i> Error Log
@@ -333,6 +354,12 @@
                     📈 Activity
                 </a>
 
+                <a href="/HeatMapPlot"
+                    class="block px-6 py-3 text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
+                    📊 Portfolio Analytics
+                </a>
+
+
                 <a href="/controller"
                     class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-purple-500 hover:text-white rounded-b-lg transition-colors font-medium">
                     🎛 Controller
@@ -353,19 +380,19 @@
                             <div
                                 class="bg-gradient-to-r from-emerald-500 to-emerald-600 text-white text-sm font-semibold px-3 py-1 rounded mb-2">
                                 Daily P&L</div>
-                            <div id="dailyPnL_mobile" class="text-2xl font-bold text-emerald-600">0 USD</div>
+                            <div id="dailyPnL_mobile" class="text-3xl font-bold text-emerald-600">0 USD</div>
                         </div>
                         <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
                             <div
                                 class="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-semibold px-3 py-1 rounded mb-2">
                                 Unrealised P&L</div>
-                            <div id="unrealizedPnL_mobile" class="text-2xl font-bold text-blue-600">0 USD</div>
+                            <div id="unrealizedPnL_mobile" class="text-3xl font-bold text-emerald-600">0 USD</div>
                         </div>
                         <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
                             <div
                                 class="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-sm font-semibold px-3 py-1 rounded mb-2">
                                 Realised P&L</div>
-                            <div id="realizedPnL_mobile" class="text-2xl font-bold text-gray-600">0 USD</div>
+                            <div id="realizedPnL_mobile" class="text-3xl font-bold text-emerald-600">0 USD</div>
                         </div>
                     </div>
                 </div>
@@ -407,16 +434,26 @@
                             </div>
 
                             <button id="open-high-close"
-                                class="w-10 h-10 flex items-center justify-center bg-blue-100 hover:bg-blue-200 !rounded-button transition-colors">
+                                    class="w-10 h-10 flex items-center justify-center bg-blue-100 hover:bg-blue-200 rounded-full transition-colors">
                                 <i class="ri-bar-chart-line ri-lg text-blue-400"></i>
                             </button>
+
                             <!-- Popup Table -->
                             <div id="ohlc-popup"
-                                class="hidden absolute mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 z-50 w-[400px] h-[250px]">
+                                class="hidden absolute mt-2 bg-white border border-gray-200 rounded-lg shadow-lg z-50 w-[400px] h-[250px] p-2">
 
-                                <iframe id="ohlc-frame" class="w-full h-full border-0 rounded-md"></iframe>
+                                <!-- Close Button outside iframe -->
+                                <button id="close-ohlc"
+                                        class="absolute top-1 right-1 w-7 h-7 bg-white text-gray-800 rounded-full flex items-center justify-center shadow hover:bg-gray-100 transition-colors font-bold z-50">
+                                    ✖
+                                </button>
 
+                                <!-- Iframe/Table Content (leave top margin for X button) -->
+                                <iframe id="ohlc-frame" class="w-full h-full border-0 rounded-md mt-6"></iframe>
                             </div>
+
+
+
 
                         </div>
                         <!-- Real-time Price Table -->
@@ -641,13 +678,13 @@
                             <div
                                 class="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-sm font-semibold px-3 py-1 rounded mb-3">
                                 Unrealised P&L</div>
-                            <div id="unrealizedPnL_desktop" class="text-3xl font-bold text-blue-600">0 USD</div>
+                            <div id="unrealizedPnL_desktop" class="text-3xl font-bold text-emerald-600">0 USD</div>
                         </div>
                         <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
                             <div
                                 class="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-sm font-semibold px-3 py-1 rounded mb-3">
                                 Realised P&L</div>
-                            <div id="realizedPnL_desktop" class="text-3xl font-bold text-gray-600">0 USD</div>
+                            <div id="realizedPnL_desktop" class="text-3xl font-bold text-emerald-600">0 USD</div>
                         </div>
                     </div>
                     <!-- Main Chart -->
@@ -716,7 +753,7 @@
                             <span class="mx-2 text-gray-600 font-semibold">to</span>
                             <input type="date" id="custom-end-date" class="border px-2 py-1 rounded text-sm">
                             <input type="time" id="custom-end-time" class="border px-2 py-1 rounded text-sm">
-                            <button id="apply-custom-session"
+                            <button type="button" id="apply-custom-session"
                                 class="px-4 py-2 bg-primary text-white !rounded-button text-sm font-semibold whitespace-nowrap">
                                 Apply
                             </button>
@@ -811,242 +848,209 @@
             </div>
         </div>
     </footer>
-    
-    <script id="theme-toggle-script">
-        document.addEventListener('DOMContentLoaded', function () {
-            const themeToggle = document.getElementById('theme-toggle');
-            const body = document.body;
-            const icon = themeToggle.querySelector('i');
-            let isDark = false;
 
-            // Check if there's a stored theme preference in localStorage
-            const storedTheme = localStorage.getItem('theme');
-
-            // Apply the stored theme or default to dark mode
-            if (storedTheme === 'light') {
-                body.classList.add('light');
-                body.classList.remove('dark');
-                icon.className = 'ri-sun-line'; // Sun icon for light mode
-                isDark = false;
-            } else {
+<script id="theme-toggle-script">
+    document.addEventListener('DOMContentLoaded', function () {
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+        const icon = themeToggle.querySelector('i');
+        let isDark = false;
+        themeToggle.addEventListener('click', function () {
+            isDark = !isDark;
+            if (isDark) {
                 body.classList.add('dark');
-                body.classList.remove('light');
-                icon.className = 'ri-moon-line'; // Moon icon for dark mode
-                isDark = true;
+                icon.className = 'ri-moon-line';
+            } else {
+                body.classList.remove('dark');
+                icon.className = 'ri-sun-line';
             }
+        });
+    });
+</script>
 
-            // Function to update the chart when the theme is changed
-            function updateChart() {
-                // Example for Chart.js
-                if (window.myChart) { // Assuming 'myChart' is your chart instance
-                    window.myChart.options.plugins.legend.labels.color = isDark ? '#fff' : '#000'; // Change legend text color
-                    window.myChart.options.scales.x.ticks.color = isDark ? '#fff' : '#000'; // Change x-axis tick color
-                    window.myChart.options.scales.y.ticks.color = isDark ? '#fff' : '#000'; // Change y-axis tick color
-                    window.myChart.update(); // Redraw the chart with new colors
-                }
+<script id="mobile-menu-script">
+    document.addEventListener('DOMContentLoaded', function () {
+        const mobileMenuToggle = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = mobileMenuToggle.querySelector('i');
+        let isMenuOpen = false;
+        mobileMenuToggle.addEventListener('click', function () {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                mobileMenu.classList.remove('hidden');
+                menuIcon.className = 'ri-close-line ri-lg';
+            } else {
+                mobileMenu.classList.add('hidden');
+                menuIcon.className = 'ri-menu-line ri-lg';
             }
+        });
+    });
+</script>
 
-            themeToggle.addEventListener('click', function () {
-                isDark = !isDark;
-                if (isDark) {
-                    body.classList.add('dark');
-                    body.classList.remove('light');
-                    icon.className = 'ri-moon-line';
-                    localStorage.setItem('theme', 'dark');
+<script id="trading-form-script">
+    document.addEventListener('DOMContentLoaded', function () {
+        const orderTypeSelect = document.getElementById('order-type');
+        const bracketFields = document.getElementById('bracket-fields');
+        const stopFields = document.getElementById('stop-fields');
+        const ocoFields = document.getElementById('oco-fields');
+        orderTypeSelect.addEventListener('change', function () {
+            bracketFields.classList.add('hidden');
+            stopFields.classList.add('hidden');
+            ocoFields.classList.add('hidden');
+            const selectedType = this.value;
+            if (selectedType === 'BRACKET') {
+                bracketFields.classList.remove('hidden');
+            } else if (selectedType === 'STOP') {
+                stopFields.classList.remove('hidden');
+            } else if (selectedType === 'OCO') {
+                ocoFields.classList.remove('hidden');
+            }
+        });
+        const quantityButtons = document.querySelectorAll('input[type="number"] + button, button + input[type="number"] + button');
+        quantityButtons.forEach(button => {
+            button.addEventListener('click', function () {
+                const input = this.parentElement.querySelector('input[type="number"]');
+                const isIncrement = this.textContent === '+';
+                const currentValue = parseFloat(input.value) || 0;
+                const step = parseFloat(input.step) || 1;
+                if (isIncrement) {
+                    input.value = currentValue + step;
                 } else {
-                    body.classList.remove('dark');
-                    body.classList.add('light');
-                    icon.className = 'ri-sun-line';
-                    localStorage.setItem('theme', 'light');
+                    input.value = Math.max(0, currentValue - step);
                 }
 
                 // Update the chart whenever the theme changes
                 updateChart();
             });
         });
-    </script>
+    });
+</script>
 
 
-    <script id="mobile-menu-script">
-        document.addEventListener('DOMContentLoaded', function () {
-            const mobileMenuToggle = document.getElementById('mobile-menu-toggle');
-            const mobileMenu = document.getElementById('mobile-menu');
-            const menuIcon = mobileMenuToggle.querySelector('i');
-            let isMenuOpen = false;
-            mobileMenuToggle.addEventListener('click', function () {
-                isMenuOpen = !isMenuOpen;
-                if (isMenuOpen) {
-                    mobileMenu.classList.remove('hidden');
-                    menuIcon.className = 'ri-close-line ri-lg';
-                } else {
-                    mobileMenu.classList.add('hidden');
-                    menuIcon.className = 'ri-menu-line ri-lg';
-                }
-            });
+<!-- Drop down of Account section -->
+<script id="dropdown-script">
+    document.addEventListener('DOMContentLoaded', function () {
+        const accountBtn = document.getElementById('account-btn');
+        const accountDropdown = document.getElementById('account-dropdown');
+        accountBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            accountDropdown.classList.toggle('hidden');
         });
-    </script>
-
-    <script id="trading-form-script">
-        document.addEventListener('DOMContentLoaded', function () {
-            const orderTypeSelect = document.getElementById('order-type');
-            const bracketFields = document.getElementById('bracket-fields');
-            const stopFields = document.getElementById('stop-fields');
-            const ocoFields = document.getElementById('oco-fields');
-            orderTypeSelect.addEventListener('change', function () {
-                bracketFields.classList.add('hidden');
-                stopFields.classList.add('hidden');
-                ocoFields.classList.add('hidden');
-                const selectedType = this.value;
-                if (selectedType === 'BRACKET') {
-                    bracketFields.classList.remove('hidden');
-                } else if (selectedType === 'STOP') {
-                    stopFields.classList.remove('hidden');
-                } else if (selectedType === 'OCO') {
-                    ocoFields.classList.remove('hidden');
-                }
-            });
-            const quantityButtons = document.querySelectorAll('input[type="number"] + button, button + input[type="number"] + button');
-            quantityButtons.forEach(button => {
-                button.addEventListener('click', function () {
-                    const input = this.parentElement.querySelector('input[type="number"]');
-                    const isIncrement = this.textContent === '+';
-                    const currentValue = parseFloat(input.value) || 0;
-                    const step = parseFloat(input.step) || 1;
-                    if (isIncrement) {
-                        input.value = currentValue + step;
-                    } else {
-                        input.value = Math.max(0, currentValue - step);
-                    }
-                });
-            });
+        document.addEventListener('click', function () {
+            accountDropdown.classList.add('hidden');
         });
-    </script>
-
-
-    <!-- Drop down of Account section -->
-    <script id="dropdown-script">
-        document.addEventListener('DOMContentLoaded', function () {
-            const accountBtn = document.getElementById('account-btn');
-            const accountDropdown = document.getElementById('account-dropdown');
-            accountBtn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                accountDropdown.classList.toggle('hidden');
-            });
-            document.addEventListener('click', function () {
-                accountDropdown.classList.add('hidden');
-            });
-            accountDropdown.addEventListener('click', function (e) {
-                e.stopPropagation();
-            });
+        accountDropdown.addEventListener('click', function (e) {
+            e.stopPropagation();
         });
-    </script>
-    <script src="js/share.js"></script>
+    });
+</script>
+<script src="js/share.js"></script>
 
-    <!-- Live P&L -->
-    <script>
-        function updatePnLElement(id, value) {
-            const el = document.getElementById(id);
-            if (el) {
-                const num = Number(value);
-                el.textContent = num + " USD";
-                el.style.color = num < 0 ? "red" : "green";
+<!-- Live P&L -->
+<script>
+    function updatePnLElement(id, value) {
+        const el = document.getElementById(id);
+        if (el) {
+            const num = Number(value);
+            el.textContent = num + " USD";
+            el.style.color = num < 0 ? "red" : "green";
+        }
+    }
+
+    async function fetchPnL() {
+        try {
+            const response = await fetch('/live_pnl');
+            if (!response.ok) {
+                throw new Error(`HTTP error! Status: ${response.status}`);
+            }
+            const data = await response.json();
+            const pnl = Array.isArray(data) && data.length > 0 ? data[0] : data;
+
+            // Update Daily PnL
+            updatePnLElement("dailyPnL_mobile", pnl.dailyPnL);
+            updatePnLElement("dailyPnL_desktop", pnl.dailyPnL);
+
+            // Update Unrealized PnL
+            updatePnLElement("unrealizedPnL_mobile", pnl.unrealizedPnL);
+            updatePnLElement("unrealizedPnL_desktop", pnl.unrealizedPnL);
+
+            // Update Realized PnL
+            updatePnLElement("realizedPnL_mobile", pnl.realizedPnL);
+            updatePnLElement("realizedPnL_desktop", pnl.realizedPnL);
+
+        } catch (error) {
+            console.error("Error loading PnL data:", error);
+        }
+    }
+
+    // Run immediately + every 5s
+    fetchPnL();
+    setInterval(fetchPnL, 5000);
+</script>
+
+<!-- Alert form -->
+<script>
+
+    // Open the modal
+    function openAlertPopup() {
+        const alertModal = document.getElementById("alertModal");
+        const alertFormFrame = document.getElementById("alertFormFrame");
+
+        // Load the route in the iframe
+        alertFormFrame.src = "/set_alert_form";
+        alertModal.style.display = "flex";
+    }
+
+    // Close the modal
+    function closeAlertPopup() {
+        const alertModal = document.getElementById("alertModal");
+        const alertFormFrame = document.getElementById("alertFormFrame");
+
+        alertModal.style.display = "none";
+        alertFormFrame.src = ""; // optional: clear iframe
+    }
+
+    // Attach click event
+    document.getElementById("openAlertBtn").addEventListener("click", openAlertPopup);
+
+</script>
+
+<!-- action Buy and sell Highlight -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        let selectedAction = "BUY"; // default
+
+        const buyBtn = document.getElementById("buyBtn");
+        const sellBtn = document.getElementById("sellBtn");
+
+        function updateActionButtons() {
+            if (selectedAction === "BUY") {
+                buyBtn.classList.add("bg-emerald-700"); // Dark green for selected
+                buyBtn.classList.remove("bg-emerald-500");
+                sellBtn.classList.add("bg-red-500");
+                sellBtn.classList.remove("bg-red-700"); // Light red for unselected
+            } else {
+                sellBtn.classList.add("bg-red-700"); // Dark red for selected
+                sellBtn.classList.remove("bg-red-500");
+                buyBtn.classList.add("bg-emerald-500");
+                buyBtn.classList.remove("bg-emerald-700"); // Light green for unselected
             }
         }
 
-        async function fetchPnL() {
-            try {
-                const response = await fetch('/live_pnl');
-                if (!response.ok) {
-                    throw new Error(`HTTP error! Status: ${response.status}`);
-                }
-                const data = await response.json();
-                const pnl = Array.isArray(data) && data.length > 0 ? data[0] : data;
-
-                // Update Daily PnL
-                updatePnLElement("dailyPnL_mobile", pnl.dailyPnL);
-                updatePnLElement("dailyPnL_desktop", pnl.dailyPnL);
-
-                // Update Unrealized PnL
-                updatePnLElement("unrealizedPnL_mobile", pnl.unrealizedPnL);
-                updatePnLElement("unrealizedPnL_desktop", pnl.unrealizedPnL);
-
-                // Update Realized PnL
-                updatePnLElement("realizedPnL_mobile", pnl.realizedPnL);
-                updatePnLElement("realizedPnL_desktop", pnl.realizedPnL);
-
-            } catch (error) {
-                console.error("Error loading PnL data:", error);
-            }
-        }
-
-        // Run immediately + every 5s
-        fetchPnL();
-        setInterval(fetchPnL, 5000);
-    </script>
-
-    <!-- Alert form -->
-    <script>
-
-        // Open the modal
-        function openAlertPopup() {
-            const alertModal = document.getElementById("alertModal");
-            const alertFormFrame = document.getElementById("alertFormFrame");
-
-            // Load the route in the iframe
-            alertFormFrame.src = "/set_alert_form";
-            alertModal.style.display = "flex";
-        }
-
-        // Close the modal
-        function closeAlertPopup() {
-            const alertModal = document.getElementById("alertModal");
-            const alertFormFrame = document.getElementById("alertFormFrame");
-
-            alertModal.style.display = "none";
-            alertFormFrame.src = ""; // optional: clear iframe
-        }
-
-        // Attach click event
-        document.getElementById("openAlertBtn").addEventListener("click", openAlertPopup);
-
-    </script>
-
-    <!-- action Buy and sell Highlight -->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            let selectedAction = "BUY"; // default
-
-            const buyBtn = document.getElementById("buyBtn");
-            const sellBtn = document.getElementById("sellBtn");
-
-            function updateActionButtons() {
-                if (selectedAction === "BUY") {
-                    buyBtn.classList.add("bg-emerald-700"); // Dark green for selected
-                    buyBtn.classList.remove("bg-emerald-500");
-                    sellBtn.classList.add("bg-red-500");
-                    sellBtn.classList.remove("bg-red-700"); // Light red for unselected
-                } else {
-                    sellBtn.classList.add("bg-red-700"); // Dark red for selected
-                    sellBtn.classList.remove("bg-red-500");
-                    buyBtn.classList.add("bg-emerald-500");
-                    buyBtn.classList.remove("bg-emerald-700"); // Light green for unselected
-                }
-            }
-
-            buyBtn.addEventListener("click", () => {
-                selectedAction = "BUY";
-                updateActionButtons();
-            });
-
-            sellBtn.addEventListener("click", () => {
-                selectedAction = "SELL";
-                updateActionButtons();
-            });
-
-            // Initialize colors
+        buyBtn.addEventListener("click", () => {
+            selectedAction = "BUY";
             updateActionButtons();
         });
-    </script>
+
+        sellBtn.addEventListener("click", () => {
+            selectedAction = "SELL";
+            updateActionButtons();
+        });
+
+        // Initialize colors
+        updateActionButtons();
+    });
+</script>
 
     <!-- Market data  -->
 <script>
@@ -1085,126 +1089,126 @@
 </script>
 
 
-    <!-- Price input box and plus minus button  -->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            // let currentSymbol = null;
-            let selectedAction = "BUY"; // Default action
-    
-            const tableBody = document.getElementById("market-data-body");
-            const priceInput = document.getElementById("priceInput");
-            const buyBtn = document.getElementById("buyBtn");
-            const sellBtn = document.getElementById("sellBtn");
-    
-            const tickSizeMap = { ZB: 8, ZN: 4, ZF: 2, ZT: 1 }; // tick sizes
-    
-            // 1️⃣ Update BUY/SELL button colors
-            function updateActionButtons() {
-                if (selectedAction === "BUY") {
-                    buyBtn.classList.add("bg-emerald-700");
-                    buyBtn.classList.remove("bg-emerald-500");
-                    sellBtn.classList.add("bg-red-500");
-                    sellBtn.classList.remove("bg-red-700");
-                } else {
-                    sellBtn.classList.add("bg-red-700");
-                    sellBtn.classList.remove("bg-red-500");
-                    buyBtn.classList.add("bg-emerald-500");
-                    buyBtn.classList.remove("bg-emerald-700");
-                }
+<!-- Price input box and plus minus button  -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // let currentSymbol = null;
+        let selectedAction = "BUY"; // Default action
+
+        const tableBody = document.getElementById("market-data-body");
+        const priceInput = document.getElementById("priceInput");
+        const buyBtn = document.getElementById("buyBtn");
+        const sellBtn = document.getElementById("sellBtn");
+
+        const tickSizeMap = { ZB: 8, ZN: 4, ZF: 2, ZT: 1 }; // tick sizes
+
+        // 1️⃣ Update BUY/SELL button colors
+        function updateActionButtons() {
+            if (selectedAction === "BUY") {
+                buyBtn.classList.add("bg-emerald-700");
+                buyBtn.classList.remove("bg-emerald-500");
+                sellBtn.classList.add("bg-red-500");
+                sellBtn.classList.remove("bg-red-700");
+            } else {
+                sellBtn.classList.add("bg-red-700");
+                sellBtn.classList.remove("bg-red-500");
+                buyBtn.classList.add("bg-emerald-500");
+                buyBtn.classList.remove("bg-emerald-700");
             }
-    
-            buyBtn.addEventListener("click", () => {
-                selectedAction = "BUY";
-                updateActionButtons();
-                setPriceFromSelectedRow();
-            });
-    
-            sellBtn.addEventListener("click", () => {
-                selectedAction = "SELL";
-                updateActionButtons();
-                setPriceFromSelectedRow();
-            });
-    
+        }
+
+        buyBtn.addEventListener("click", () => {
+            selectedAction = "BUY";
             updateActionButtons();
-    
-            // 2️⃣ Symbol row selection (no color marking)
-            function selectRow(row) {
-                currentSymbol = row.dataset.symbol;
-                setPriceFromSelectedRow();
-            }
-    
-            function setPriceFromSelectedRow() {
-                if (!currentSymbol) return;
-    
-                const row = tableBody.querySelector(`tr[data-symbol="${currentSymbol}"]`);
-                if (!row) return;
-    
-                const bid = row.querySelector("[data-type='bid']").textContent.trim();
-                const ask = row.querySelector("[data-type='ask']").textContent.trim();
-    
-                if (selectedAction === "BUY" && ask) priceInput.value = ask;
-                if (selectedAction === "SELL" && bid) priceInput.value = bid;
-            }
-    
-            tableBody.addEventListener("click", (e) => {
-                const row = e.target.closest("tr");
-                if (!row) return;
-                selectRow(row);
-            });
-    
-            // 3️⃣ Plus/Minus buttons for price
-            const [minusBtn, plusBtn] = priceInput.parentElement.querySelectorAll("button");
-    
-            minusBtn.addEventListener("click", () => stepPrice(-1));
-            plusBtn.addEventListener("click", () => stepPrice(1));
-    
-            function parsePrice(str) {
-                if (!str.includes('-')) return parseFloat(str) * 32 * 8; // fallback
-                const [whole, frac = "0"] = str.split('-');
-                const [ticks = "0", decimal = "0"] = frac.split('.');
-                const base = parseInt(whole) * 32 * 8;
-                const tickVal = parseInt(ticks) * 8;
-                let fractionVal = 0;
-                switch (decimal) {
-                    case "125": fractionVal = 1; break;
-                    case "25": fractionVal = 2; break;
-                    case "375": fractionVal = 3; break;
-                    case "5": fractionVal = 4; break;
-                    case "625": fractionVal = 5; break;
-                    case "75": fractionVal = 6; break;
-                    case "875": fractionVal = 7; break;
-                }
-                return base + tickVal + fractionVal;
-            }
-    
-            function formatPrice(qTicks) {
-                const totalTicks = Math.floor(qTicks / 8);
-                const whole = Math.floor(totalTicks / 32);
-                const tick = totalTicks % 32;
-                const remainder = qTicks % 8;
-                let fraction = "";
-                switch (remainder) {
-                    case 1: fraction = ".125"; break;
-                    case 2: fraction = ".25"; break;
-                    case 3: fraction = ".375"; break;
-                    case 4: fraction = ".5"; break;
-                    case 5: fraction = ".625"; break;
-                    case 6: fraction = ".75"; break;
-                    case 7: fraction = ".875"; break;
-                }
-                return `${whole}-${tick}${fraction}`;
-            }
-    
-            function stepPrice(direction) {
-                if (!currentSymbol) return;
-                let qTicks = parsePrice(priceInput.value.trim());
-                const step = tickSizeMap[currentSymbol] || 4;
-                qTicks += direction * step;
-                if (qTicks < 0) qTicks = 0;
-                priceInput.value = formatPrice(qTicks);
-            }
+            setPriceFromSelectedRow();
         });
-    </script>
+
+        sellBtn.addEventListener("click", () => {
+            selectedAction = "SELL";
+            updateActionButtons();
+            setPriceFromSelectedRow();
+        });
+
+        updateActionButtons();
+
+        // 2️⃣ Symbol row selection (no color marking)
+        function selectRow(row) {
+            currentSymbol = row.dataset.symbol;
+            setPriceFromSelectedRow();
+        }
+
+        function setPriceFromSelectedRow() {
+            if (!currentSymbol) return;
+
+            const row = tableBody.querySelector(`tr[data-symbol="${currentSymbol}"]`);
+            if (!row) return;
+
+            const bid = row.querySelector("[data-type='bid']").textContent.trim();
+            const ask = row.querySelector("[data-type='ask']").textContent.trim();
+
+            if (selectedAction === "BUY" && ask) priceInput.value = ask;
+            if (selectedAction === "SELL" && bid) priceInput.value = bid;
+        }
+
+        tableBody.addEventListener("click", (e) => {
+            const row = e.target.closest("tr");
+            if (!row) return;
+            selectRow(row);
+        });
+
+        // 3️⃣ Plus/Minus buttons for price
+        const [minusBtn, plusBtn] = priceInput.parentElement.querySelectorAll("button");
+
+        minusBtn.addEventListener("click", () => stepPrice(-1));
+        plusBtn.addEventListener("click", () => stepPrice(1));
+
+        function parsePrice(str) {
+            if (!str.includes('-')) return parseFloat(str) * 32 * 8; // fallback
+            const [whole, frac = "0"] = str.split('-');
+            const [ticks = "0", decimal = "0"] = frac.split('.');
+            const base = parseInt(whole) * 32 * 8;
+            const tickVal = parseInt(ticks) * 8;
+            let fractionVal = 0;
+            switch (decimal) {
+                case "125": fractionVal = 1; break;
+                case "25": fractionVal = 2; break;
+                case "375": fractionVal = 3; break;
+                case "5": fractionVal = 4; break;
+                case "625": fractionVal = 5; break;
+                case "75": fractionVal = 6; break;
+                case "875": fractionVal = 7; break;
+            }
+            return base + tickVal + fractionVal;
+        }
+
+        function formatPrice(qTicks) {
+            const totalTicks = Math.floor(qTicks / 8);
+            const whole = Math.floor(totalTicks / 32);
+            const tick = totalTicks % 32;
+            const remainder = qTicks % 8;
+            let fraction = "";
+            switch (remainder) {
+                case 1: fraction = ".125"; break;
+                case 2: fraction = ".25"; break;
+                case 3: fraction = ".375"; break;
+                case 4: fraction = ".5"; break;
+                case 5: fraction = ".625"; break;
+                case 6: fraction = ".75"; break;
+                case 7: fraction = ".875"; break;
+            }
+            return `${whole}-${tick}${fraction}`;
+        }
+
+        function stepPrice(direction) {
+            if (!currentSymbol) return;
+            let qTicks = parsePrice(priceInput.value.trim());
+            const step = tickSizeMap[currentSymbol] || 4;
+            qTicks += direction * step;
+            if (qTicks < 0) qTicks = 0;
+            priceInput.value = formatPrice(qTicks);
+        }
+    });
+</script>
     
 <!-- Market depth -->
 <script>
@@ -1294,8 +1298,8 @@
 </script>
 
 
-    <!-- ====Fetch Qty to allowed start ==============================-->
-    <!-- ====Fetch Qty to allowed start ==============================-->
+<!-- ====Fetch Qty to allowed start ==============================-->
+  
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const tableBody = document.getElementById("market-data-body");
@@ -1397,408 +1401,400 @@
 </script>
 
 
-    <!-- For Time in force RTH GTD and GTC -->
-    <script>
-        const timeSelect = document.getElementById('timeSelect');
-        const gtdPicker = document.getElementById('gtd-picker');
+<!-- For Time in force RTH GTD and GTC -->
+<script>
+    const timeSelect = document.getElementById('timeSelect');
+    const gtdPicker = document.getElementById('gtd-picker');
 
-        timeSelect.addEventListener('change', function () {
-            if (this.value === "GTD") {
-                gtdPicker.classList.remove('hidden'); // show calendar/time picker
-            } else {
-                gtdPicker.classList.add('hidden'); // hide when not GTD
-            }
-        });
-
-        // Run once on page load
-        if (timeSelect.value === "GTD") {
-            gtdPicker.classList.remove('hidden');
+    timeSelect.addEventListener('change', function () {
+        if (this.value === "GTD") {
+            gtdPicker.classList.remove('hidden'); // show calendar/time picker
+        } else {
+            gtdPicker.classList.add('hidden'); // hide when not GTD
         }
-    </script>
-
-    <!-- save order and place order function-->
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-        const tableBody = document.getElementById("market-data-body");
-        const priceInput = document.getElementById("priceInput");
-
-        // let currentSymbol = null; // SINGLE variable for both scripts
-        let selectedAction = 'BUY';
-
-        // ===== Click on table row (symbol selection) =====
-        tableBody.addEventListener("click", e => {
-            const row = e.target.closest("tr");
-            if (!row) return;
-
-            const rowSymbol = row.dataset.symbol;
-
-            // Only update highlight if a new symbol is selected
-            if (currentSymbol !== rowSymbol) {
-                currentSymbol = rowSymbol;
-
-                // Update price input or market depth
-                const ask = row.querySelector("[data-type='ask']")?.textContent.trim();
-                const bid = row.querySelector("[data-type='bid']")?.textContent.trim();
-                priceInput.value = ask || bid;
-
-                // Update market depth or other related info
-                market_depth_update();
-            }
-            // If the row is already selected, just fetch symbol (no highlight)
-            else {
-                currentSymbol = rowSymbol;
-            }
-        });
-
-        // ===== BUY/SELL button handling =====
-        const buyBtn = document.getElementById('buyBtn');
-        const sellBtn = document.getElementById('sellBtn');
-
-        buyBtn.classList.add('bg-green-600','text-white');
-
-        buyBtn.addEventListener('click', () => {
-            selectedAction = 'BUY';
-            buyBtn.classList.add('bg-green-600','text-white');
-            sellBtn.classList.remove('bg-red-600','text-white');
-        });
-
-        sellBtn.addEventListener('click', () => {
-            selectedAction = 'SELL';
-            sellBtn.classList.add('bg-red-600','text-white');
-            buyBtn.classList.remove('bg-green-600','text-white');
-        });
-
-        // ===== Collect order payload =====
-        function collectPayload() {
-            return {
-                action: selectedAction,
-                symbol: currentSymbol || '', // use currently selected symbol
-                expiry: document.getElementById('expiry')?.value || '',
-                qty: document.getElementById('qty')?.value || '',
-                enter_price: priceInput.value || '',
-                order_type: document.getElementById('order-type')?.value || '',
-                time_in_force: document.getElementById('timeSelect')?.value || '',
-                gtd_date: document.getElementById('gtd-date')?.value || '',
-                gtd_time: document.getElementById('gtd-time')?.value || '',
-                take_profit: document.querySelector('#bracket-tp')?.value ||
-                            document.querySelector('#oco-tp')?.value || '',
-                stop_loss: document.querySelector('#bracket-sl')?.value ||
-                        document.querySelector('#stop-sl')?.value ||
-                        document.querySelector('#oco-sl')?.value || ''
-            };
-        }
-
-        // ===== Send order =====
-        function sendOrder(url) {
-            if (!currentSymbol) return alert("Select a symbol first!");
-
-            const payload = collectPayload();
-
-            // 👉 Show spinner before request starts
-            showProcessingOverlay();
-
-            fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload)
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.status === "success") {
-                    showToast(data.message || "Success", "success");
-                } else {
-                    showToast(data.message || "Error", "error");
-                }
-                fetchSavedOrders();
-            })
-            .finally(() => {
-                // 👉 Always hide spinner when request completes
-                hideProcessingOverlay();
-            });
-        }
-
-        document.getElementById('saveOrderBtn').addEventListener('click', (e) => { e.preventDefault(); sendOrder('/save_order_details'); });
-        document.getElementById('placeOrderBtn').addEventListener('click', (e) => { e.preventDefault(); sendOrder('/orderplace_new'); });
     });
 
+    // Run once on page load
+    if (timeSelect.value === "GTD") {
+        gtdPicker.classList.remove('hidden');
+    }
+</script>
 
-    </script>
+<!-- save order and place order function-->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+    const tableBody = document.getElementById("market-data-body");
+    const priceInput = document.getElementById("priceInput");
 
-    <!-- Massage and Loading spining  -->
-    <script>
-        // Show processing overlay
-        function showProcessingOverlay() {
-            document.getElementById("order-processing-overlay").classList.remove("hidden");
+    // let currentSymbol = null; // SINGLE variable for both scripts
+    let selectedAction = 'BUY';
+
+    // ===== Click on table row (symbol selection) =====
+    tableBody.addEventListener("click", e => {
+        const row = e.target.closest("tr");
+        if (!row) return;
+
+        const rowSymbol = row.dataset.symbol;
+
+        // Only update highlight if a new symbol is selected
+        if (currentSymbol !== rowSymbol) {
+            currentSymbol = rowSymbol;
+
+            // Update price input or market depth
+            const ask = row.querySelector("[data-type='ask']")?.textContent.trim();
+            const bid = row.querySelector("[data-type='bid']")?.textContent.trim();
+            priceInput.value = ask || bid;
+
+            // Update market depth or other related info
+            market_depth_update();
         }
-
-        // Hide processing overlay
-        function hideProcessingOverlay() {
-            document.getElementById("order-processing-overlay").classList.add("hidden");
+        // If the row is already selected, just fetch symbol (no highlight)
+        else {
+            currentSymbol = rowSymbol;
         }
+    });
 
-        // Toast function
-        function showToast(message, type = "success", duration = 3000) {
-            const container = document.getElementById("toast-container");
-            if (!container) return;
+    // ===== BUY/SELL button handling =====
+    const buyBtn = document.getElementById('buyBtn');
+    const sellBtn = document.getElementById('sellBtn');
 
-            const toast = document.createElement("div");
-            toast.className = `
-            max-w-md w-full px-6 py-4 rounded-lg shadow-xl text-white font-semibold text-lg
-            transform transition-all duration-300 pointer-events-auto
-            ${type === "success" ? "bg-green-600" :
-                    type === "error" ? "bg-red-600" :
-                        "bg-blue-600"}
-        `;
-            toast.textContent = message;
+    buyBtn.classList.add('bg-green-600','text-white');
+
+    buyBtn.addEventListener('click', () => {
+        selectedAction = 'BUY';
+        buyBtn.classList.add('bg-green-600','text-white');
+        sellBtn.classList.remove('bg-red-600','text-white');
+    });
+
+    sellBtn.addEventListener('click', () => {
+        selectedAction = 'SELL';
+        sellBtn.classList.add('bg-red-600','text-white');
+        buyBtn.classList.remove('bg-green-600','text-white');
+    });
+
+    // ===== Collect order payload =====
+    function collectPayload() {
+        return {
+            action: selectedAction,
+            symbol: currentSymbol || '', // use currently selected symbol
+            expiry: document.getElementById('expiry')?.value || '',
+            qty: document.getElementById('qty')?.value || '',
+            enter_price: priceInput.value || '',
+            order_type: document.getElementById('order-type')?.value || '',
+            time_in_force: document.getElementById('timeSelect')?.value || '',
+            gtd_date: document.getElementById('gtd-date')?.value || '',
+            gtd_time: document.getElementById('gtd-time')?.value || '',
+            take_profit: document.querySelector('#bracket-tp')?.value ||
+                        document.querySelector('#oco-tp')?.value || '',
+            stop_loss: document.querySelector('#bracket-sl')?.value ||
+                    document.querySelector('#stop-sl')?.value ||
+                    document.querySelector('#oco-sl')?.value || ''
+        };
+    }
+
+    // ===== Send order =====
+    function sendOrder(url) {
+        if (!currentSymbol) return alert("Select a symbol first!");
+
+        const payload = collectPayload();
+
+        // 👉 Show spinner before request starts
+        showProcessingOverlay();
+
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                showToast(data.message || "Success", "success");
+            } else {
+                showToast(data.message || "Error", "error");
+            }
+            fetchSavedOrders();
+        })
+        .finally(() => {
+            // 👉 Always hide spinner when request completes
+            hideProcessingOverlay();
+        });
+    }
+
+    document.getElementById('saveOrderBtn').addEventListener('click', (e) => { e.preventDefault(); sendOrder('/save_order_details'); });
+    document.getElementById('placeOrderBtn').addEventListener('click', (e) => { e.preventDefault(); sendOrder('/orderplace_new'); });
+});
+
+
+</script>
+
+<!-- Massage and Loading spining  -->
+<script>
+    // Show processing overlay
+    function showProcessingOverlay() {
+        document.getElementById("order-processing-overlay").classList.remove("hidden");
+    }
+
+    // Hide processing overlay
+    function hideProcessingOverlay() {
+        document.getElementById("order-processing-overlay").classList.add("hidden");
+    }
+
+    // Toast function
+    function showToast(message, type = "success", duration = 3000) {
+        const container = document.getElementById("toast-container");
+        if (!container) return;
+
+        const toast = document.createElement("div");
+        toast.className = `
+        max-w-md w-full px-6 py-4 rounded-lg shadow-xl text-white font-semibold text-lg
+        transform transition-all duration-300 pointer-events-auto
+        ${type === "success" ? "bg-green-600" :
+                type === "error" ? "bg-red-600" :
+                    "bg-blue-600"}
+    `;
+        toast.textContent = message;
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-20px)";
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+            toast.style.opacity = "1";
+            toast.style.transform = "translateY(0)";
+        });
+
+        setTimeout(() => {
             toast.style.opacity = "0";
             toast.style.transform = "translateY(-20px)";
-            container.appendChild(toast);
+            toast.addEventListener("transitionend", () => toast.remove());
+        }, duration);
+    }
+</script>
 
-            requestAnimationFrame(() => {
-                toast.style.opacity = "1";
-                toast.style.transform = "translateY(0)";
-            });
+<!-- Trade panel background color change accordingly BUY and SEll  -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const panel = document.getElementById("trading-panel");
+        const buyBtn = document.getElementById("buyBtn");
+        const sellBtn = document.getElementById("sellBtn");
 
-            setTimeout(() => {
-                toast.style.opacity = "0";
-                toast.style.transform = "translateY(-20px)";
-                toast.addEventListener("transitionend", () => toast.remove());
-            }, duration);
-        }
-    </script>
+        let selectedAction = 'BUY'; // default
 
-    <!-- Trade panel background color change accordingly BUY and SEll  -->
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const panel = document.getElementById("trading-panel");
-            const buyBtn = document.getElementById("buyBtn");
-            const sellBtn = document.getElementById("sellBtn");
-
-            let selectedAction = 'BUY'; // default
-
-            function updatePanelBackground() {
-                if (selectedAction === "BUY") {
-                    panel.classList.remove("bg-red-50");
-                    panel.classList.add("bg-green-50");  // light green background
-                } else {
-                    panel.classList.remove("bg-green-50");
-                    panel.classList.add("bg-red-50");    // light red background
-                }
+        function updatePanelBackground() {
+            if (selectedAction === "BUY") {
+                panel.classList.remove("bg-red-50");
+                panel.classList.add("bg-green-50");  // light green background
+            } else {
+                panel.classList.remove("bg-green-50");
+                panel.classList.add("bg-red-50");    // light red background
             }
+        }
 
-            // Initialize panel background
+        // Initialize panel background
+        updatePanelBackground();
+
+        // Button click handlers
+        buyBtn.addEventListener("click", () => {
+            selectedAction = "BUY";
+            buyBtn.classList.add("bg-green-600");      // highlight
+            sellBtn.classList.remove("bg-red-600");    // remove highlight
             updatePanelBackground();
-
-            // Button click handlers
-            buyBtn.addEventListener("click", () => {
-                selectedAction = "BUY";
-                buyBtn.classList.add("bg-green-600");      // highlight
-                sellBtn.classList.remove("bg-red-600");    // remove highlight
-                updatePanelBackground();
-            });
-
-            sellBtn.addEventListener("click", () => {
-                selectedAction = "SELL";
-                sellBtn.classList.add("bg-red-600");       // highlight
-                buyBtn.classList.remove("bg-green-600");   // remove highlight
-                updatePanelBackground();
-            });
-
-            // Function to get currently selected action
-            window.getSelectedAction = () => selectedAction;
         });
-    </script>
 
-    <!-- Trade panel Save Order and Place order button  color-->
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const buyBtn = document.getElementById("buyBtn");
-            const sellBtn = document.getElementById("sellBtn");
-            const placeOrderBtn = document.getElementById("placeOrderBtn");
+        sellBtn.addEventListener("click", () => {
+            selectedAction = "SELL";
+            sellBtn.classList.add("bg-red-600");       // highlight
+            buyBtn.classList.remove("bg-green-600");   // remove highlight
+            updatePanelBackground();
+        });
 
-            let selectedAction = 'BUY'; // default
+        // Function to get currently selected action
+        window.getSelectedAction = () => selectedAction;
+    });
+</script>
 
-            function updatePlaceButton() {
-                placeOrderBtn.textContent = `Place ${selectedAction} Order`;
-                saveOrderBtn.textContent = `Save ${selectedAction} Order`;
+<!-- Trade panel Save Order and Place order button  color-->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const buyBtn = document.getElementById("buyBtn");
+        const sellBtn = document.getElementById("sellBtn");
+        const placeOrderBtn = document.getElementById("placeOrderBtn");
 
-                if (selectedAction === "BUY") {
-                    placeOrderBtn.classList.remove("bg-red-600", "bg-red-600");
-                    placeOrderBtn.classList.add("bg-green-600");
-                } else {
-                    placeOrderBtn.classList.remove("bg-green-600", "bg-green-600");
-                    placeOrderBtn.classList.add("bg-red-600");
-                }
+        let selectedAction = 'BUY'; // default
+
+        function updatePlaceButton() {
+            placeOrderBtn.textContent = `Place ${selectedAction} Order`;
+            saveOrderBtn.textContent = `Save ${selectedAction} Order`;
+
+            if (selectedAction === "BUY") {
+                placeOrderBtn.classList.remove("bg-red-600", "bg-red-600");
+                placeOrderBtn.classList.add("bg-green-600");
+            } else {
+                placeOrderBtn.classList.remove("bg-green-600", "bg-green-600");
+                placeOrderBtn.classList.add("bg-red-600");
             }
+        }
 
-            // Initialize button
+        // Initialize button
+        updatePlaceButton();
+
+        // BUY button click
+        buyBtn.addEventListener("click", () => {
+            selectedAction = "BUY";
             updatePlaceButton();
-
-            // BUY button click
-            buyBtn.addEventListener("click", () => {
-                selectedAction = "BUY";
-                updatePlaceButton();
-            });
-
-            // SELL button click
-            sellBtn.addEventListener("click", () => {
-                selectedAction = "SELL";
-                updatePlaceButton();
-            });
-
-            // Optional: expose current action globally
-            window.getSelectedAction = () => selectedAction;
         });
-    </script>
 
-    <!-- ====== Live Position fetch  start ==-->
-    <script>
-        function formatExpiry(expiry) {
-            // Convert "20251231" -> "31 DEC 25"
-            if (!expiry) return "";
-            const year = expiry.slice(2, 4);
-            const month = expiry.slice(4, 6);
-            const day = expiry.slice(6, 8);
+        // SELL button click
+        sellBtn.addEventListener("click", () => {
+            selectedAction = "SELL";
+            updatePlaceButton();
+        });
 
-            const months = {
-                "01": "JAN", "02": "FEB", "03": "MAR", "04": "APR",
-                "05": "MAY", "06": "JUN", "07": "JUL", "08": "AUG",
-                "09": "SEP", "10": "OCT", "11": "NOV", "12": "DEC"
-            };
+        // Optional: expose current action globally
+        window.getSelectedAction = () => selectedAction;
+    });
+</script>
 
-            return `${day} ${months[month]} ${year}`;
-        }
+<!-- ====== Live Position fetch  start ==-->
+<script>
+    function formatExpiry(expiry) {
+        // Convert "20251231" -> "31 DEC 25"
+        if (!expiry) return "";
+        const year = expiry.slice(2, 4);
+        const month = expiry.slice(4, 6);
+        const day = expiry.slice(6, 8);
 
-        function fetchLivePositions() {
-            fetch('/live_positions')
-                .then(res => res.json())
-                .then(data => {
-                    const container = document.getElementById("live-positions-container");
-                    container.innerHTML = ""; // Clear old rows
+        const months = {
+            "01": "JAN", "02": "FEB", "03": "MAR", "04": "APR",
+            "05": "MAY", "06": "JUN", "07": "JUL", "08": "AUG",
+            "09": "SEP", "10": "OCT", "11": "NOV", "12": "DEC"
+        };
 
-                    if (!Array.isArray(data) || data.length === 0) {
-                        const row = document.createElement("tr");
-                        row.innerHTML = `<td colspan="4" class="text-center py-4 font-bold">No live positions available</td>`;
-                        container.appendChild(row);
-                        return;
+        return `${day} ${months[month]} ${year}`;
+    }
+
+    function fetchLivePositions() {
+        fetch('/live_positions')
+            .then(res => res.json())
+            .then(data => {
+                const container = document.getElementById("live-positions-container");
+                container.innerHTML = ""; // Clear old rows
+
+                if (!Array.isArray(data) || data.length === 0) {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `<td colspan="4" class="text-center py-4 font-bold">No live positions available</td>`;
+                    container.appendChild(row);
+                    return;
+                }
+
+                data.forEach(pos => {
+                    // Skip if quantity is 0 or not defined
+                    if (!pos.Qty || parseFloat(pos.Qty) === 0) return;
+
+                    const tr = document.createElement("tr");
+
+                    // Dark mode + light mode background
+                    let rowBgClass = '';
+                    let textClass = 'font-bold'; // make all text bold
+
+
+                    if (pos.Position && pos.Position.toLowerCase() === 'long') {
+                        rowBgClass = 'bg-green-400 dark:bg-green-400 font-bold text-white';
+                        textClass += ' text-white';
+                    } else if (pos.Position && pos.Position.toLowerCase() === 'short') {
+                        rowBgClass = 'bg-red-400 dark:bg-red-700 font-bold text-white';
+                        textClass += ' text-white';
                     }
 
-                    data.forEach(pos => {
-                        // Skip if quantity is 0 or not defined
-                        if (!pos.Qty || parseFloat(pos.Qty) === 0) return;
 
-                        const tr = document.createElement("tr");
+                    tr.className = rowBgClass;
 
-                        // Dark mode + light mode background
-                        let rowBgClass = '';
-                        let textClass = 'font-bold'; // make all text bold
-
-
-                        if (pos.Position && pos.Position.toLowerCase() === 'long') {
-                            rowBgClass = 'bg-green-400 dark:bg-green-400 font-bold text-white';
-                            textClass += ' text-white';
-                        } else if (pos.Position && pos.Position.toLowerCase() === 'short') {
-                            rowBgClass = 'bg-red-400 dark:bg-red-700 font-bold text-white';
-                            textClass += ' text-white';
-                        }
-
-
-                        tr.className = rowBgClass;
-
-                        tr.innerHTML = `
-                            <td class="px-3 py-2 rounded-l ${textClass}">${pos.Symbol}</td>
-                            <td class="px-3 py-2 text-center ${textClass}">${formatExpiry(pos.Expiry)}</td>
-                            <td class="px-3 py-2 text-center ${textClass}">${pos.Qty}</td>
-                            <td class="px-3 py-2 text-center rounded-r ${textClass}">${pos.Avg_Cost}</td>
-                        `;
-                        container.appendChild(tr);
-                    });
-
-                    // If no rows appended
-                    if (container.children.length === 0) {
-                        const row = document.createElement("tr");
-                        row.innerHTML = `<td colspan="4" class="text-center py-4 font-bold">No live positions available</td>`;
-                        container.appendChild(row);
-                    }
-                })
-                .catch(err => {
-                    console.error("Failed to fetch live positions:", err);
-                    const container = document.getElementById("live-positions-container");
-                    container.innerHTML = `<tr><td colspan="4" class="text-center py-4 font-bold text-red-500">Error loading data</td></tr>`;
+                    tr.innerHTML = `
+                        <td class="px-3 py-2 rounded-l ${textClass}">${pos.Symbol}</td>
+                        <td class="px-3 py-2 text-center ${textClass}">${formatExpiry(pos.Expiry)}</td>
+                        <td class="px-3 py-2 text-center ${textClass}">${pos.Qty}</td>
+                        <td class="px-3 py-2 text-center rounded-r ${textClass}">${pos.Avg_Cost}</td>
+                    `;
+                    container.appendChild(tr);
                 });
-        }
 
-        // Initial fetch and repeat every 10 seconds
-        fetchLivePositions();
-        setInterval(fetchLivePositions, 10000);
-    </script>
+                // If no rows appended
+                if (container.children.length === 0) {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `<td colspan="4" class="text-center py-4 font-bold">No live positions available</td>`;
+                    container.appendChild(row);
+                }
+            })
+            .catch(err => {
+                console.error("Failed to fetch live positions:", err);
+                const container = document.getElementById("live-positions-container");
+                container.innerHTML = `<tr><td colspan="4" class="text-center py-4 font-bold text-red-500">Error loading data</td></tr>`;
+            });
+    }
 
-    <!-- ====== Live Position fetch end  ==-->
+    // Initial fetch and repeat every 10 seconds
+    fetchLivePositions();
+    setInterval(fetchLivePositions, 10000);
+</script>
 
-    <!-- Strategy position -->
-    <script>
-        async function fetchStrategyPositions() {
-            try {
-                const response = await fetch("/client_wise/data");
-                if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+<!-- ====== Live Position fetch end  ==-->
 
-                const data = await response.json();
-                console.log("Strategy Positions API response:", data);
+<!-- Strategy position -->
+<script>
+    async function fetchStrategyPositions() {
+        try {
+            const response = await fetch("/client_wise/data");
+            if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
-                const tbody = document.getElementById("strategy-positions-body");
-                tbody.innerHTML = ""; // Clear old rows
+            const data = await response.json();
+            console.log("Strategy Positions API response:", data);
 
-                if (Array.isArray(data) && data.length > 0) {
-                    let anyRowDisplayed = false;
+            const tbody = document.getElementById("strategy-positions-body");
+            tbody.innerHTML = ""; // Clear old rows
 
-                    data.forEach(row => {
-                        // Skip rows with qty = 0
-                        if (Number(row.qty) === 0) return;
+            if (Array.isArray(data) && data.length > 0) {
+                let anyRowDisplayed = false;
 
-                        anyRowDisplayed = true;
+                data.forEach(row => {
+                    // Skip rows with qty = 0
+                    if (Number(row.qty) === 0) return;
 
-                        const tr = document.createElement("tr");
+                    anyRowDisplayed = true;
 
-                        // Row background and text color based on action
-                        let rowBgClass = '';
-                        let netPositionClass = '';
+                    const tr = document.createElement("tr");
 
-
-                        if (row.action && row.action.toUpperCase() === 'SELL') {
-                            rowBgClass = 'bg-red-400 dark:bg-red-400 font-bold text-white';
-                            netPositionClass = 'text-white';
-                        } else if (row.action && row.action.toUpperCase() === 'BUY') {
-                            rowBgClass = 'bg-green-400 dark:bg-green-400 font-bold text-white';
-                            netPositionClass = 'text-white';
-                        } else {
-                            rowBgClass = 'bg-gray-500 dark:bg-gray-500 text-white';
-                            netPositionClass = 'text-white';
-                        }
-
-
-                        tr.className = rowBgClass;
-
-                        tr.innerHTML = `
-                                <td class="px-3 py-2 whitespace-nowrap rounded-l text-white">${row.order_ref}</td>
-                                <td class="px-3 py-2 whitespace-nowrap text-white">${row.symbol}</td>
-                                <td class="px-3 py-2 whitespace-nowrap text-center rounded-r text-white">${row.qty}</td>
-                            `;
+                    // Row background and text color based on action
+                    let rowBgClass = '';
+                    let netPositionClass = '';
 
 
-
-                        tbody.appendChild(tr);
-                    });
-
-                    // Show "No strategy positions" if nothing displayed
-                    if (!anyRowDisplayed) {
-                        const row = document.createElement("tr");
-                        row.innerHTML = `
-                            <td colspan="3" class="text-center py-4 text-gray-700 dark:text-gray-300">
-                                No strategy positions available
-                            </td>`;
-                        tbody.appendChild(row);
+                    if (row.action && row.action.toUpperCase() === 'SELL') {
+                        rowBgClass = 'bg-red-400 dark:bg-red-400 font-bold text-white';
+                        netPositionClass = 'text-white';
+                    } else if (row.action && row.action.toUpperCase() === 'BUY') {
+                        rowBgClass = 'bg-green-400 dark:bg-green-400 font-bold text-white';
+                        netPositionClass = 'text-white';
+                    } else {
+                        rowBgClass = 'bg-gray-500 dark:bg-gray-500 text-white';
+                        netPositionClass = 'text-white';
                     }
-                } else {
+
+
+                    tr.className = rowBgClass;
+
+                    tr.innerHTML = `
+                            <td class="px-3 py-2 whitespace-nowrap rounded-l text-white">${row.order_ref}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-white">${row.symbol}</td>
+                            <td class="px-3 py-2 whitespace-nowrap text-center rounded-r text-white">${row.qty}</td>
+                        `;
+
+
+
+                    tbody.appendChild(tr);
+                });
+
+                // Show "No strategy positions" if nothing displayed
+                if (!anyRowDisplayed) {
                     const row = document.createElement("tr");
                     row.innerHTML = `
                         <td colspan="3" class="text-center py-4 text-gray-700 dark:text-gray-300">
@@ -1806,28 +1802,36 @@
                         </td>`;
                     tbody.appendChild(row);
                 }
-
-            } catch (error) {
-                console.error("Failed to fetch strategy positions:", error);
-                const tbody = document.getElementById("strategy-positions-body");
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="3" class="text-center py-4 text-red-500 dark:text-red-400">
-                            Error loading data
-                        </td>
-                    </tr>`;
+            } else {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td colspan="3" class="text-center py-4 text-gray-700 dark:text-gray-300">
+                        No strategy positions available
+                    </td>`;
+                tbody.appendChild(row);
             }
+
+        } catch (error) {
+            console.error("Failed to fetch strategy positions:", error);
+            const tbody = document.getElementById("strategy-positions-body");
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="3" class="text-center py-4 text-red-500 dark:text-red-400">
+                        Error loading data
+                    </td>
+                </tr>`;
         }
+    }
 
-        // Run immediately + refresh every 5s
-        fetchStrategyPositions();
-        setInterval(fetchStrategyPositions, 5000);
-    </script>
+    // Run immediately + refresh every 5s
+    fetchStrategyPositions();
+    setInterval(fetchStrategyPositions, 5000);
+</script>
 
 
 
-    <!-- get save order  and place or delete funcation -->
-    <script>
+<!-- get save order  and place or delete funcation -->
+<script>
         document.addEventListener("DOMContentLoaded", function () {
             const container = document.getElementById("saved-orders-container");
 
@@ -1955,416 +1959,465 @@
 
 
     <!--  Volume Distribution charts  start = -->
-    <script>
-        async function fetchVolumeCharts(session, customStart = null, customEnd = null) {
-            try {
-                const response = await fetch('/get_volume_dis_charts', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        session: session,
-                        custom_start: customStart,
-                        custom_end: customEnd
-                    })
-                });
+<script>
+async function fetchVolumeCharts(session, customStart = null, customEnd = null) {
+    try {
+        const response = await fetch('/get_volume_dis_charts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                session: session,
+                custom_start: customStart,
+                custom_end: customEnd
+            })
+        });
 
-                const volume_data = await response.json();
+        const volume_data = await response.json();
 
-                const symbols = ['zn', 'zb', 'zf', 'zt'];
-                const colors = [
-                    'rgba(87, 181, 231, 1)',
-                    'rgba(141, 211, 199, 1)',
-                    'rgba(251, 191, 114, 1)',
-                    'rgba(252, 141, 98, 1)'
-                ];
+        const symbols = ['zn', 'zb', 'zf', 'zt'];
+        const colors = [
+            'rgba(87, 181, 231, 1)',
+            'rgba(141, 211, 199, 1)',
+            'rgba(251, 191, 114, 1)',
+            'rgba(252, 141, 98, 1)'
+        ];
 
-                symbols.forEach((symbol, index) => {
-                    const chartDom = document.getElementById(`volume-chart-${symbol}`);
-                    if (!chartDom) return;
+        symbols.forEach((symbol, index) => {
+            const chartDom = document.getElementById(`volume-chart-${symbol}`);
+            if (!chartDom) return;
 
-                    // Dispose old chart instance
-                    if (chartDom.echartsInstance) {
-                        chartDom.echartsInstance.dispose();
-                    }
+            // Dispose old chart
+            if (chartDom.echartsInstance) chartDom.echartsInstance.dispose();
 
-                    const data = volume_data[symbol];
-
-                    if (!data || data.length === 0) {
-                        chartDom.innerHTML = `
+            const data = volume_data[symbol];
+            if (!data || data.length === 0) {
+                chartDom.innerHTML = `
                     <div class="text-center text-gray-500 mt-12 font-medium">
                         ${session.charAt(0).toUpperCase() + session.slice(1)} session data is not available
                     </div>`;
-                        return;
-                    }
-
-                    // Prepare axis data
-                    const xLabels = data.map(item => String(item.name));
-                    const yValues = data.map(item => Number(item.value));
-
-                    const myChart = echarts.init(chartDom);
-                    chartDom.echartsInstance = myChart;
-
-                    const option = {
-                        animation: false,
-                        grid: { top: 20, bottom: 50, left: 60, right: 20 },
-                        xAxis: {
-                            type: 'category',
-                            data: xLabels,
-                            axisLine: { lineStyle: { color: '#d1d5db' } },
-                            axisLabel: { color: '#6b7280', fontSize: 10, rotate: 45 }
-                        },
-                        yAxis: {
-                            type: 'value',
-                            axisLine: { lineStyle: { color: '#d1d5db' } },
-                            axisLabel: { color: '#6b7280', fontSize: 10 }
-                        },
-                        tooltip: {
-                            trigger: 'axis',
-                            backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                            borderColor: '#d1d5db',
-                            textStyle: { color: '#1f2937' }
-                        },
-                        series: [{
-                            type: 'bar',
-                            data: yValues,
-                            itemStyle: {
-                                color: colors[index],
-                                borderRadius: [4, 4, 0, 0]
-                            }
-                        }]
-                    };
-
-                    myChart.setOption(option);
-                    myChart.resize();
-                    window.addEventListener('resize', () => myChart.resize());
-                });
-
-            } catch (err) {
-                console.error("Error fetching volume charts:", err);
+                return;
             }
-        }
 
-        // Load default session on page ready
-        document.addEventListener('DOMContentLoaded', () => {
-            fetchVolumeCharts('asia');
+            const xLabels = data.map(item => String(item.name));
+            const yValues = data.map(item => Number(item.value));
+
+            const myChart = echarts.init(chartDom);
+            chartDom.echartsInstance = myChart;
+
+            const option = {
+                animation: false,
+                grid: { top: 20, bottom: 50, left: 60, right: 20 },
+                xAxis: {
+                    type: 'category',
+                    data: xLabels,
+                    axisLine: { lineStyle: { color: '#d1d5db' } },
+                    axisLabel: { color: '#6b7280', fontSize: 10, rotate: 45,fontWeight: 'bold' }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: { lineStyle: { color: '#d1d5db' } },
+                    axisLabel: { color: '#6b7280', fontSize: 10  , fontWeight: 'bold'}
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    borderColor: '#d1d5db',
+                    textStyle: { color: '#1f2937' }
+                },
+                series: [{
+                    type: 'bar',
+                    data: yValues,
+                    itemStyle: {
+                        color: colors[index],
+                        borderRadius: [4, 4, 0, 0]
+                    }
+                }]
+            };
+
+            myChart.setOption(option);
+            myChart.resize();
+            window.addEventListener('resize', () => myChart.resize());
         });
 
-        document.addEventListener('DOMContentLoaded', function () {
-            const timeFilterButtons = document.querySelectorAll('[id^="time-filter-"]');
-            const customInputs = document.getElementById('time-filter-custom-inputs');
-            const applyCustomBtn = document.getElementById('apply-custom-session');
+    } catch (err) {
+        console.error("Error fetching volume charts:", err);
+    }
+}
+</script>
 
-            function setActiveButton(activeButton) {
-                timeFilterButtons.forEach(btn => {
-                    btn.classList.remove('bg-primary', 'text-white');
-                    btn.classList.add('text-gray-600');
-                });
-                activeButton.classList.remove('text-gray-600');
-                activeButton.classList.add('bg-primary', 'text-white');
+<!-- Script 1: Predefined Sessions -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const asiaBtn = document.getElementById('time-filter-asia');
+    const londonBtn = document.getElementById('time-filter-london');
+    const usBtn = document.getElementById('time-filter-us');
+    const customBtn = document.getElementById('time-filter-custom');
+    const customPanel = document.getElementById('time-filter-custom-inputs');
+
+    const allButtons = [asiaBtn, londonBtn, usBtn, customBtn];
+
+    let currentSession = 'asia'; // Track the selected session (only predefined)
+
+    function setActive(button) {
+        // Reset all buttons
+        allButtons.forEach(btn => {
+            btn.classList.remove('bg-primary', 'text-white');
+            btn.classList.add('bg-gray-200', 'text-gray-700');
+        });
+
+        // Highlight the clicked button
+        button.classList.remove('bg-gray-200', 'text-gray-700');
+        button.classList.add('bg-primary', 'text-white');
+
+        // Show/hide custom panel
+        if (button === customBtn) {
+            customPanel.style.display = 'flex';
+        } else {
+            customPanel.style.display = 'none';
+        }
+    }
+
+    function fetchCurrentSession() {
+        // Only fetch for predefined sessions
+        if (currentSession !== 'custom') {
+            fetchVolumeCharts(currentSession);
+        }
+    }
+
+    // Event listeners
+    asiaBtn.addEventListener('click', () => { 
+        setActive(asiaBtn); 
+        currentSession = 'asia';
+        fetchCurrentSession(); 
+    });
+
+    londonBtn.addEventListener('click', () => { 
+        setActive(londonBtn); 
+        currentSession = 'london';
+        fetchCurrentSession(); 
+    });
+
+    usBtn.addEventListener('click', () => { 
+        setActive(usBtn); 
+        currentSession = 'us';
+        fetchCurrentSession(); 
+    });
+
+    customBtn.addEventListener('click', () => { 
+        setActive(customBtn); 
+        currentSession = 'custom'; // Excluded from auto-fetch
+    });
+
+    // Default session
+    setActive(asiaBtn);
+    fetchCurrentSession();
+
+    // Auto-refresh every 1 minute (60000 ms)
+    setInterval(fetchCurrentSession, 60000);
+});
+</script>
+
+
+
+
+<!-- Script 2: Custom Session -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const customButton = document.getElementById('time-filter-custom');
+    const customInputs = document.getElementById('time-filter-custom-inputs');
+    const applyBtn = document.getElementById('apply-custom-session');
+
+    customButton.addEventListener('click', () => {
+        customInputs.style.display = 'flex';
+        customButton.classList.add('bg-primary', 'text-white');
+    });
+
+    applyBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+
+        const startDate = document.getElementById('custom-start-date').value;
+        const startTime = document.getElementById('custom-start-time').value;
+        const endDate = document.getElementById('custom-end-date').value;
+        const endTime = document.getElementById('custom-end-time').value;
+
+        if (!startDate || !startTime || !endDate || !endTime) {
+            alert('Please enter start and end date/time for custom session.');
+            return;
+        }
+
+        const customStart = `${startDate}T${startTime}`;
+        const customEnd = `${endDate}T${endTime}`;
+
+        fetchVolumeCharts('custom', customStart, customEnd);
+    });
+});
+</script>
+<!--  Volume Distribution charts  end  -->
+
+
+<!-- Chart part -->
+<script>
+    let chart, candleSeries;
+    let currentSymbol_chart = 'zn';
+    let currentTimeframe = '60min';
+    let lastClosedCandle = null;
+    let currentCandle = null;
+    let liveInterval = null;
+    let historyInterval = null;
+
+    const pollingInterval = 1000; // live candle update
+    const historyIntervalMs = 5000; // historical candle polling
+    const tickSizes = { zb: 1 / 32, zn: 0.5 / 32, zf: 0.25 / 32, zt: 0.125 / 32 };
+
+    // Price formatting helpers
+    function snapPrice(price) {
+        return Math.round(price / tickSizes[currentSymbol_chart]) * tickSizes[currentSymbol_chart];
+    }
+
+    function formatchartPrice(price) {
+        const tickSize = tickSizes[currentSymbol_chart];
+        const handle = Math.floor(price);
+        const remainder = price - handle;
+        const ticks = Math.round(remainder / tickSize);
+
+        if (currentSymbol_chart === 'zb') return `${handle}'${ticks}`;
+        if (currentSymbol_chart === 'zn') { const base = Math.floor(ticks / 2); const half = ticks % 2 ? "'5" : ""; return `${handle}'${base}${half}`; }
+        if (currentSymbol_chart === 'zf') { const base = Math.floor(ticks / 4); const frac = (ticks % 4) * 25; return `${handle}'${base}${frac ? '.' + frac : ''}`; }
+        if (currentSymbol_chart === 'zt') { const base = Math.floor(ticks / 8); const frac = (ticks % 8) * 125; return `${handle}'${base}${frac ? '.' + frac : ''}`; }
+        return price.toFixed(2);
+    }
+
+    // Update OHLC bar
+    function setOhlcBar(candle) {
+        if (!candle) return;
+        const ohlcBar = document.getElementById("ohlcBar");
+        const isBullish = candle.close >= candle.open;
+        ohlcBar.className = isBullish ? "bullish" : "bearish";
+        ohlcBar.innerHTML = `O: ${formatchartPrice(candle.open)}  H: ${formatchartPrice(candle.high)}  L: ${formatchartPrice(candle.low)}  C: ${formatchartPrice(candle.close)}`;
+    }
+
+    // Align candle start time
+    function getCandleStartTime(date, timeframe) {
+        const d = new Date(date);
+        switch (timeframe) {
+            case '5min': d.setMinutes(Math.floor(d.getMinutes() / 5) * 5, 0, 0); break;
+            case '15min': d.setMinutes(Math.floor(d.getMinutes() / 15) * 15, 0, 0); break;
+            case '30min': d.setMinutes(Math.floor(d.getMinutes() / 30) * 30, 0, 0); break;
+            case '60min': d.setMinutes(0, 0, 0); break;
+            case '1day': d.setHours(0, 0, 0); break;
+            default: d.setMinutes(Math.floor(d.getMinutes() / 5) * 5, 0, 0);
+        }
+        return Math.floor(d.getTime() / 1000);
+    }
+
+    // Fetch historical data from backend
+    async function fetchHistoricalData() {
+        const response = await fetch(`/ohlc_data?symbol=${currentSymbol_chart}&timeframe=${currentTimeframe}`);
+        const data = await response.json();
+        return data.map(d => ({
+            time: d.time,
+            open: snapPrice(d.open),
+            high: snapPrice(d.high),
+            low: snapPrice(d.low),
+            close: snapPrice(d.close)
+        }));
+    }
+
+    // Update historical candles
+    async function updateHistoricalData() {
+        const ohlcData = await fetchHistoricalData();
+        if (!ohlcData.length || !candleSeries) return;
+
+        for (const candle of ohlcData) {
+            if (!lastClosedCandle || candle.time > lastClosedCandle.time) {
+                candleSeries.update(candle);
+                lastClosedCandle = candle;
+                const nowUnix = getCandleStartTime(new Date(), currentTimeframe);
+                if (!currentCandle || currentCandle.time < nowUnix) currentCandle = { ...lastClosedCandle };
+                setOhlcBar(lastClosedCandle);
             }
+        }
+    }
 
-            timeFilterButtons.forEach(button => {
-                button.addEventListener('click', () => {
-                    setActiveButton(button);
+    // Determine theme colors
+    function getThemeColors() {
+        const isDark = document.body.classList.contains('dark');
+        return {
+            background: isDark ? '#1E1E2F' : '#fff',
+            text: isDark ? '#fff' : '#000',
+            grid: isDark ? '#444' : '#e1e1e1',
+            bullish: isDark ? '#4ade80' : '#22c55e',
+            bearish: isDark ? '#f87171' : '#ef4444'
+        };
+    }
 
-                    if (button.id === 'time-filter-custom') {
-                        customInputs.classList.remove('hidden');
-                        customInputs.classList.add('flex');
-                    } else {
-                        customInputs.classList.remove('flex');
-                        customInputs.classList.add('hidden');
+    // Load chart
+    async function loadChart(symbol = 'zn', timeframe = '60min') {
+        currentSymbol_chart = symbol;
+        currentTimeframe = timeframe;
 
-                        const session = button.id.replace('time-filter-', '');
-                        fetchVolumeCharts(session);
-                    }
-                });
+        if (liveInterval) clearInterval(liveInterval);
+        if (historyInterval) clearInterval(historyInterval);
+
+        const colors = getThemeColors();
+
+        if (!chart) {
+            chart = LightweightCharts.createChart(document.getElementById("chart"), {
+                width: document.getElementById("chart").clientWidth,
+                height: document.getElementById("chart").clientHeight,
+                layout: { background: { color: colors.background }, textColor: colors.text },
+                grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
+                timeScale: { timeVisible: true, secondsVisible: false },
+                rightPriceScale: { borderVisible: true, priceFormatter: formatchartPrice }
             });
 
-            applyCustomBtn.addEventListener('click', () => {
-                const startDate = document.getElementById('custom-start-date').value;
-                const startTime = document.getElementById('custom-start-time').value;
-                const endDate = document.getElementById('custom-end-date').value;
-                const endTime = document.getElementById('custom-end-time').value;
+            candleSeries = chart.addCandlestickSeries({
+                upColor: colors.bullish,
+                downColor: colors.bearish,
+                borderVisible: true,
+                wickUpColor: colors.bullish,
+                wickDownColor: colors.bearish,
+                priceFormat: { type: 'custom', formatter: formatchartPrice }
+            });
 
-                if (!startDate || !startTime || !endDate || !endTime) {
-                    alert('Please enter start and end date/time for custom session.');
+            chart.subscribeCrosshairMove(param => {
+                if (!param || !param.time) {
+                    setOhlcBar(currentCandle);
                     return;
                 }
-
-                const customStart = `${startDate}T${startTime}`;
-                const customEnd = `${endDate}T${endTime}`;
-                fetchVolumeCharts('custom', customStart, customEnd);
+                const hoveredCandle = param.seriesData.get(candleSeries);
+                setOhlcBar(hoveredCandle || currentCandle);
             });
+        } else {
+            // Update existing chart colors dynamically on theme change
+            chart.applyOptions({
+                layout: { background: { color: colors.background }, textColor: colors.text },
+                grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } }
+            });
+            candleSeries.applyOptions({
+                upColor: colors.bullish,
+                downColor: colors.bearish,
+                wickUpColor: colors.bullish,
+                wickDownColor: colors.bearish
+            });
+        }
 
-            fetchVolumeCharts('asia'); // ✅ load default
+        const initialData = await fetchHistoricalData();
+        if (!initialData.length) return;
+
+        candleSeries.setData(initialData);
+        lastClosedCandle = initialData[initialData.length - 1];
+        currentCandle = { ...lastClosedCandle };
+        setOhlcBar(lastClosedCandle);
+
+        historyInterval = setInterval(updateHistoricalData, historyIntervalMs);
+    }
+
+    // Theme toggle listener to update chart dynamically
+    document.addEventListener('DOMContentLoaded', () => {
+        // Symbol buttons
+        document.querySelectorAll(".symbol-btn-chart").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                document.querySelectorAll(".symbol-btn-chart").forEach(b => b.classList.replace("bg-primary", "bg-gray-200") && b.classList.replace("text-white", "text-gray-700"));
+                btn.classList.replace("bg-gray-200", "bg-primary");
+                btn.classList.replace("text-gray-700", "text-white");
+                currentSymbol_chart = btn.innerText.trim().toLowerCase();
+                await loadChart(currentSymbol_chart, currentTimeframe);
+            });
         });
-    </script>
-    <!--  Volume Distribution charts  end  -->
+
+        // Timeframe buttons
+        document.querySelectorAll(".timeframe-btn").forEach(btn => {
+            btn.addEventListener("click", async () => {
+                document.querySelectorAll(".timeframe-btn").forEach(b => b.classList.replace("bg-secondary", "bg-gray-200") && b.classList.replace("text-white", "text-gray-700"));
+                btn.classList.replace("bg-gray-200", "bg-secondary");
+                btn.classList.replace("text-gray-700", "text-white");
+
+                const tfMap = { "5min": "5min", "15min": "15min", "30min": "30min", "1hour": "60min", "1day": "1day" };
+                currentTimeframe = tfMap[btn.innerText.trim()] || "60min";
+                await loadChart(currentSymbol_chart, currentTimeframe);
+            });
+        });
+
+        // Listen to theme toggle changes
+        const observer = new MutationObserver(() => {
+            if (chart && candleSeries) loadChart(currentSymbol_chart, currentTimeframe);
+        });
+        observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+        // First load
+        loadChart(currentSymbol_chart, currentTimeframe);
+    });
+</script>
 
 
-    <!-- Chart part -->
-    <script>
-        let chart, candleSeries;
-        let currentSymbol_chart = 'zn';
-        let currentTimeframe = '5min';
-        let lastClosedCandle = null;
-        let currentCandle = null;
-        let liveInterval = null;
-        let historyInterval = null;
+<!-- Market Data ID Connect Script -->
+<script>
+    function fetchIDConnect() {
+        fetch('/get_id_connect')
+            .then(response => response.json())
+            .then(data => {
+                const value = data.idConnect;
 
-        const pollingInterval = 1000; // live candle update
-        const historyIntervalMs = 5000; // historical candle polling
-        const tickSizes = { zb: 1 / 32, zn: 0.5 / 32, zf: 0.25 / 32, zt: 0.125 / 32 };
-
-        // Price formatting helpers
-        function snapPrice(price) {
-            return Math.round(price / tickSizes[currentSymbol_chart]) * tickSizes[currentSymbol_chart];
-        }
-
-        function formatchartPrice(price) {
-            const tickSize = tickSizes[currentSymbol_chart];
-            const handle = Math.floor(price);
-            const remainder = price - handle;
-            const ticks = Math.round(remainder / tickSize);
-
-            if (currentSymbol_chart === 'zb') return `${handle}'${ticks}`;
-            if (currentSymbol_chart === 'zn') { const base = Math.floor(ticks / 2); const half = ticks % 2 ? "'5" : ""; return `${handle}'${base}${half}`; }
-            if (currentSymbol_chart === 'zf') { const base = Math.floor(ticks / 4); const frac = (ticks % 4) * 25; return `${handle}'${base}${frac ? '.' + frac : ''}`; }
-            if (currentSymbol_chart === 'zt') { const base = Math.floor(ticks / 8); const frac = (ticks % 8) * 125; return `${handle}'${base}${frac ? '.' + frac : ''}`; }
-            return price.toFixed(2);
-        }
-
-        // Update OHLC bar
-        function setOhlcBar(candle) {
-            if (!candle) return;
-            const ohlcBar = document.getElementById("ohlcBar");
-            const isBullish = candle.close >= candle.open;
-            ohlcBar.className = isBullish ? "bullish" : "bearish";
-            ohlcBar.innerHTML = `O: ${formatchartPrice(candle.open)}  H: ${formatchartPrice(candle.high)}  L: ${formatchartPrice(candle.low)}  C: ${formatchartPrice(candle.close)}`;
-        }
-
-        // Align candle start time
-        function getCandleStartTime(date, timeframe) {
-            const d = new Date(date);
-            switch (timeframe) {
-                case '5min': d.setMinutes(Math.floor(d.getMinutes() / 5) * 5, 0, 0); break;
-                case '15min': d.setMinutes(Math.floor(d.getMinutes() / 15) * 15, 0, 0); break;
-                case '30min': d.setMinutes(Math.floor(d.getMinutes() / 30) * 30, 0, 0); break;
-                case '60min': d.setMinutes(0, 0, 0); break;
-                case '1day': d.setHours(0, 0, 0); break;
-                default: d.setMinutes(Math.floor(d.getMinutes() / 5) * 5, 0, 0);
-            }
-            return Math.floor(d.getTime() / 1000);
-        }
-
-        // Fetch historical data from backend
-        async function fetchHistoricalData() {
-            const response = await fetch(`/ohlc_data?symbol=${currentSymbol_chart}&timeframe=${currentTimeframe}`);
-            const data = await response.json();
-            return data.map(d => ({
-                time: d.time,
-                open: snapPrice(d.open),
-                high: snapPrice(d.high),
-                low: snapPrice(d.low),
-                close: snapPrice(d.close)
-            }));
-        }
-
-        // Update historical candles
-        async function updateHistoricalData() {
-            const ohlcData = await fetchHistoricalData();
-            if (!ohlcData.length || !candleSeries) return;
-
-            for (const candle of ohlcData) {
-                if (!lastClosedCandle || candle.time > lastClosedCandle.time) {
-                    candleSeries.update(candle);
-                    lastClosedCandle = candle;
-                    const nowUnix = getCandleStartTime(new Date(), currentTimeframe);
-                    if (!currentCandle || currentCandle.time < nowUnix) currentCandle = { ...lastClosedCandle };
-                    setOhlcBar(lastClosedCandle);
+                // Desktop: full text
+                const desktopEl = document.getElementById('id-connect-value');
+                if (desktopEl) {
+                    desktopEl.textContent = `${value}`;
+                    desktopEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
                 }
-            }
-        }
 
-        // Determine theme colors
-        function getThemeColors() {
-            const isDark = document.body.classList.contains('dark');
-            return {
-                background: isDark ? '#1E1E2F' : '#fff',
-                text: isDark ? '#fff' : '#000',
-                grid: isDark ? '#444' : '#e1e1e1',
-                bullish: isDark ? '#4ade80' : '#22c55e',
-                bearish: isDark ? '#f87171' : '#ef4444'
-            };
-        }
-
-        // Load chart
-        async function loadChart(symbol = 'zn', timeframe = '5min') {
-            currentSymbol_chart = symbol;
-            currentTimeframe = timeframe;
-
-            if (liveInterval) clearInterval(liveInterval);
-            if (historyInterval) clearInterval(historyInterval);
-
-            const colors = getThemeColors();
-
-            if (!chart) {
-                chart = LightweightCharts.createChart(document.getElementById("chart"), {
-                    width: document.getElementById("chart").clientWidth,
-                    height: document.getElementById("chart").clientHeight,
-                    layout: { background: { color: colors.background }, textColor: colors.text },
-                    grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
-                    timeScale: { timeVisible: true, secondsVisible: false },
-                    rightPriceScale: { borderVisible: true, priceFormatter: formatchartPrice }
-                });
-
-                candleSeries = chart.addCandlestickSeries({
-                    upColor: colors.bullish,
-                    downColor: colors.bearish,
-                    borderVisible: true,
-                    wickUpColor: colors.bullish,
-                    wickDownColor: colors.bearish,
-                    priceFormat: { type: 'custom', formatter: formatchartPrice }
-                });
-
-                chart.subscribeCrosshairMove(param => {
-                    if (!param || !param.time) {
-                        setOhlcBar(currentCandle);
-                        return;
-                    }
-                    const hoveredCandle = param.seriesData.get(candleSeries);
-                    setOhlcBar(hoveredCandle || currentCandle);
-                });
-            } else {
-                // Update existing chart colors dynamically on theme change
-                chart.applyOptions({
-                    layout: { background: { color: colors.background }, textColor: colors.text },
-                    grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } }
-                });
-                candleSeries.applyOptions({
-                    upColor: colors.bullish,
-                    downColor: colors.bearish,
-                    wickUpColor: colors.bullish,
-                    wickDownColor: colors.bearish
-                });
-            }
-
-            const initialData = await fetchHistoricalData();
-            if (!initialData.length) return;
-
-            candleSeries.setData(initialData);
-            lastClosedCandle = initialData[initialData.length - 1];
-            currentCandle = { ...lastClosedCandle };
-            setOhlcBar(lastClosedCandle);
-
-            historyInterval = setInterval(updateHistoricalData, historyIntervalMs);
-        }
-
-        // Theme toggle listener to update chart dynamically
-        document.addEventListener('DOMContentLoaded', () => {
-            // Symbol buttons
-            document.querySelectorAll(".symbol-btn-chart").forEach(btn => {
-                btn.addEventListener("click", async () => {
-                    document.querySelectorAll(".symbol-btn-chart").forEach(b => b.classList.replace("bg-primary", "bg-gray-200") && b.classList.replace("text-white", "text-gray-700"));
-                    btn.classList.replace("bg-gray-200", "bg-primary");
-                    btn.classList.replace("text-gray-700", "text-white");
-                    currentSymbol_chart = btn.innerText.trim().toLowerCase();
-                    await loadChart(currentSymbol_chart, currentTimeframe);
-                });
+                // Mobile: only status
+                const mobileEl = document.getElementById('id-connect-value-mobile');
+                if (mobileEl) {
+                    mobileEl.textContent = `Data: ${value}`;
+                    mobileEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching MarketData:', error);
+                const desktopEl = document.getElementById('id-connect-value');
+                const mobileEl = document.getElementById('id-connect-value-mobile');
+                if (desktopEl) { desktopEl.textContent = 'Error'; desktopEl.style.color = 'black'; }
+                if (mobileEl) { mobileEl.textContent = 'Error'; mobileEl.style.color = 'black'; }
             });
+    }
 
-            // Timeframe buttons
-            document.querySelectorAll(".timeframe-btn").forEach(btn => {
-                btn.addEventListener("click", async () => {
-                    document.querySelectorAll(".timeframe-btn").forEach(b => b.classList.replace("bg-secondary", "bg-gray-200") && b.classList.replace("text-white", "text-gray-700"));
-                    btn.classList.replace("bg-gray-200", "bg-secondary");
-                    btn.classList.replace("text-gray-700", "text-white");
+    // Initial fetch + refresh every 5 seconds
+    fetchIDConnect();
+    setInterval(fetchIDConnect, 5000);
+</script>
 
-                    const tfMap = { "5min": "5min", "15min": "15min", "30min": "30min", "1hour": "60min", "1day": "1day" };
-                    currentTimeframe = tfMap[btn.innerText.trim()] || "60min";
-                    await loadChart(currentSymbol_chart, currentTimeframe);
-                });
-            });
+<!-- Time Script for Dubai and IST -->
+<script>
+    // live Dubai + IST clock
+    function updateTime() {
+        const currentTime = new Date();
 
-            // Listen to theme toggle changes
-            const observer = new MutationObserver(() => {
-                if (chart && candleSeries) loadChart(currentSymbol_chart, currentTimeframe);
-            });
-            observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-
-            // First load
-            loadChart(currentSymbol_chart, currentTimeframe);
+        // IST
+        const istFormatter = new Intl.DateTimeFormat('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+            timeZone: 'Asia/Kolkata'
         });
-    </script>
 
+        // Dubai
+        const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+            timeZone: 'Asia/Dubai'
+        });
 
-    <!-- Market Data ID Connect Script -->
-    <script>
-        function fetchIDConnect() {
-            fetch('/get_id_connect')
-                .then(response => response.json())
-                .then(data => {
-                    const value = data.idConnect;
+        document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
+        document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
+    }
 
-                    // Desktop: full text
-                    const desktopEl = document.getElementById('id-connect-value');
-                    if (desktopEl) {
-                        desktopEl.textContent = `${value}`;
-                        desktopEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
-                    }
-
-                    // Mobile: only status
-                    const mobileEl = document.getElementById('id-connect-value-mobile');
-                    if (mobileEl) {
-                        mobileEl.textContent = `Data: ${value}`;
-                        mobileEl.style.color = value === 'Live' ? 'green' : value === 'Delayed' ? 'red' : 'black';
-                    }
-                })
-                .catch(error => {
-                    console.error('Error fetching MarketData:', error);
-                    const desktopEl = document.getElementById('id-connect-value');
-                    const mobileEl = document.getElementById('id-connect-value-mobile');
-                    if (desktopEl) { desktopEl.textContent = 'Error'; desktopEl.style.color = 'black'; }
-                    if (mobileEl) { mobileEl.textContent = 'Error'; mobileEl.style.color = 'black'; }
-                });
-        }
-
-        // Initial fetch + refresh every 5 seconds
-        fetchIDConnect();
-        setInterval(fetchIDConnect, 5000);
-    </script>
-
-    <!-- Time Script for Dubai and IST -->
-    <script>
-        // live Dubai + IST clock
-        function updateTime() {
-            const currentTime = new Date();
-
-            // IST
-            const istFormatter = new Intl.DateTimeFormat('en-IN', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-                timeZone: 'Asia/Kolkata'
-            });
-
-            // Dubai
-            const dubaiFormatter = new Intl.DateTimeFormat('en-IN', {
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: false,
-                timeZone: 'Asia/Dubai'
-            });
-
-            document.getElementById("time").textContent = `IST: ${istFormatter.format(currentTime)}`;
-            document.getElementById("local-time").textContent = `Dubai: ${dubaiFormatter.format(currentTime)}`;
-        }
-
-        updateTime();               // run immediately
-        setInterval(updateTime, 1000); // update every second
-    </script>
+    updateTime();               // run immediately
+    setInterval(updateTime, 1000); // update every second
+</script>
 
 
 <!-- Day high , Day Low and Prev close price -->
@@ -2392,32 +2445,38 @@ document.addEventListener("DOMContentLoaded", () => {
                 const symbolOrder = ["ZN", "ZB", "ZF", "ZT"];
 
                 let html = `
-                    <html>
-                    <head>
-                        <style>
-                            body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f9fafb; }
-                            table { border-collapse: collapse; width: 100%; font-size: 14px; background: #fff; border-radius: 6px; overflow: hidden; }
-                            th, td { padding: 8px 12px; text-align: center; }
-                            th { background: #4f46e5; color: #fff; font-weight: bold; }
-                            tbody tr:nth-child(even) { background: #f3f4f6; }
-                            tbody tr:hover { background: #e0e7ff; }
-                            td.high { color: #16a34a; font-weight: bold; }      /* green */
-                            td.low { color: #dc2626; font-weight: bold; }       /* red */
-                            td.prev { color: #6b7280; font-weight: bold; }      /* gray */
-                        </style>
-                    </head>
-                    <body>
-                        <table>
-                            <thead>
-                                <tr>
-                                    <th>Symbol</th>
-                                    <th>Day High</th>
-                                    <th>Day Low</th>
-                                    <th>Prev. Close</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                `;
+                        <html>
+                        <head>
+                            <style>
+                                body { font-family: Arial, sans-serif; margin:0; padding:0; background:#f9fafb; }
+                                table { border-collapse: collapse; width: 100%; font-size: 14px; background: #fff; border-radius: 6px; overflow: hidden; }
+                                th, td { padding: 8px 12px; text-align: center; }
+                                /* Gradient header */
+                                th {
+                                    background: linear-gradient(to right, #14b8a6, #06b6d4); /* teal-400 to cyan-500 */
+                                    color: #fff;
+                                    font-weight: bold;
+                                }
+                                tbody tr:nth-child(even) { background: #f3f4f6; }
+                                tbody tr:hover { background: #e0e7ff; }
+                                td.high { color: #16a34a; font-weight: bold; }      /* green */
+                                td.low { color: #dc2626; font-weight: bold; }       /* red */
+                                td.prev { color: #6b7280; font-weight: bold; }      /* gray */
+                            </style>
+                        </head>
+                        <body>
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Symbol</th>
+                                        <th>Day High</th>
+                                        <th>Day Low</th>
+                                        <th>Prev. Close</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+
 
                 // loop in fixed order
                 symbolOrder.forEach(symbol => {
@@ -2457,6 +2516,12 @@ document.addEventListener("DOMContentLoaded", () => {
             popup.classList.add("hidden");
         }
     });
+
+    // Close popup
+    const closeBtn = document.getElementById('close-ohlc');
+    closeBtn.addEventListener('click', () => {
+        popup.classList.add('hidden');
+    });
 });
 </script>
 
@@ -2479,7 +2544,48 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 
 
+<!-- Time Frame Button delfult 1 hour -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+    const timeframeButtons = document.querySelectorAll(".timeframe-btn");
 
+    // Set default active button (1hour)
+    timeframeButtons.forEach(btn => {
+        if (btn.textContent.trim() === "1hour") {
+            btn.classList.remove("bg-gray-200","text-gray-700");
+            btn.classList.add("bg-secondary","text-white");
+        } else {
+            btn.classList.remove("bg-secondary","text-white");
+            btn.classList.add("bg-gray-200","text-gray-700");
+        }
+
+        // Optional: add click handler to switch active class
+        btn.addEventListener("click", () => {
+            timeframeButtons.forEach(b => {
+                b.classList.remove("bg-secondary","text-white");
+                b.classList.add("bg-gray-200","text-gray-700");
+            });
+            btn.classList.remove("bg-gray-200","text-gray-700");
+            btn.classList.add("bg-secondary","text-white");
+        });
+    });
+});
+</script>
+
+
+<!-- get the notice date -->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        fetch('/notice_day', { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if (data) {
+                    document.getElementById("notice-day").textContent = data;
+                }
+            })
+            .catch(err => console.error("Error fetching notice day:", err));
+    });
+</script>
 
 
 </body>
