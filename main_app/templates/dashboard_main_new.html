@@ -849,24 +849,60 @@
         </div>
     </footer>
 
-<script id="theme-toggle-script">
-    document.addEventListener('DOMContentLoaded', function () {
-        const themeToggle = document.getElementById('theme-toggle');
-        const body = document.body;
-        const icon = themeToggle.querySelector('i');
-        let isDark = false;
-        themeToggle.addEventListener('click', function () {
-            isDark = !isDark;
-            if (isDark) {
-                body.classList.add('dark');
-                icon.className = 'ri-moon-line';
-            } else {
+
+    <script id="theme-toggle-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            const icon = themeToggle.querySelector('i');
+            let isDark = false;
+
+            // Check if there's a stored theme preference in localStorage
+            const storedTheme = localStorage.getItem('theme');
+
+            // Apply the stored theme or default to dark mode
+            if (storedTheme === 'light') {
+                body.classList.add('light');
                 body.classList.remove('dark');
-                icon.className = 'ri-sun-line';
+                icon.className = 'ri-sun-line'; // Sun icon for light mode
+                isDark = false;
+            } else {
+                body.classList.add('dark');
+                body.classList.remove('light');
+                icon.className = 'ri-moon-line'; // Moon icon for dark mode
+                isDark = true;
             }
+
+            // Function to update the chart when the theme is changed
+            function updateChart() {
+                // Example for Chart.js
+                if (window.myChart) { // Assuming 'myChart' is your chart instance
+                    window.myChart.options.plugins.legend.labels.color = isDark ? '#fff' : '#000'; // Change legend text color
+                    window.myChart.options.scales.x.ticks.color = isDark ? '#fff' : '#000'; // Change x-axis tick color
+                    window.myChart.options.scales.y.ticks.color = isDark ? '#fff' : '#000'; // Change y-axis tick color
+                    window.myChart.update(); // Redraw the chart with new colors
+                }
+            }
+
+            themeToggle.addEventListener('click', function () {
+                isDark = !isDark;
+                if (isDark) {
+                    body.classList.add('dark');
+                    body.classList.remove('light');
+                    icon.className = 'ri-moon-line';
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    body.classList.remove('dark');
+                    body.classList.add('light');
+                    icon.className = 'ri-sun-line';
+                    localStorage.setItem('theme', 'light');
+                }
+
+                // Update the chart whenever the theme changes
+                updateChart();
+            });
         });
-    });
-</script>
+    </script>
 
 <script id="mobile-menu-script">
     document.addEventListener('DOMContentLoaded', function () {
