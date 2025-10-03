@@ -187,14 +187,12 @@
                     class="hidden lg:block px-4 py-2 text-primary hover:bg-primary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
                     Home
                     </a>
-                    <!-- <a href="/orderplace"
-                    class="hidden lg:block px-4 py-2 text-primary hover:bg-primary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
-                    Trade Panel -->
-                    </a>
+
                     <a href="/activity"
                     class="hidden lg:block px-4 py-2 text-secondary hover:bg-secondary/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
                     Activity
                     </a>
+
                     <a href="/controller"
                     class="hidden lg:block px-4 py-2 text-purple-500 dark:text-purple-400 hover:bg-purple-500/10 rounded-lg transition-colors font-bold hover:scale-105 transform">
                     Controller
@@ -310,11 +308,6 @@
                 class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
                 🏠 Home
                 </a>                
-                
-                <a href="/orderplace"
-                class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-primary hover:text-white rounded-t-lg transition-colors font-medium">
-                📊 Trade Panel
-                </a>
                 
                 <a href="/activity"
                 class="block px-6 py-3 text-gray-800 dark:text-gray-200 hover:bg-secondary hover:text-white transition-colors font-medium">
@@ -577,6 +570,7 @@
         </div>
 
     </main>
+
     <!-- Footer -->
     <footer class="theme-bg-secondary py-6">
         <div class="px-4 lg:px-8">
@@ -587,7 +581,7 @@
     </footer>
 
 
-    <script id="theme-toggle-script">
+    <!-- <script id="theme-toggle-script">
         document.addEventListener('DOMContentLoaded', function () {
             const themeToggle = document.getElementById('theme-toggle');
             const body = document.body;
@@ -602,18 +596,44 @@
                 updateChart();
             });
         });
+    </script> -->
+
+    <script id="theme-toggle-script">
+        document.addEventListener('DOMContentLoaded', function () {
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+            
+            // Check if there's a stored theme preference in localStorage
+            const storedTheme = localStorage.getItem('theme');
+            
+            // Apply the saved theme or default to dark mode
+            if (storedTheme === 'light') {
+                body.classList.add('light-mode');
+                document.documentElement.classList.remove('dark');
+            } else {
+                body.classList.remove('light-mode');
+                document.documentElement.classList.add('dark');
+            }
+
+            // Theme toggle event listener
+            themeToggle.addEventListener('click', function () {
+                body.classList.toggle('light-mode');
+                document.documentElement.classList.toggle('dark');
+
+                // Save the user's theme preference
+                if (body.classList.contains('light-mode')) {
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    localStorage.setItem('theme', 'dark');
+                }
+
+                // Assuming you have a function to update charts or other UI elements
+                updateChart();
+            });
+        });
     </script>
 
 
-    <!-- <script id="mobile-menu-script">
-        document.addEventListener('DOMContentLoaded', function () {
-            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-            const mobileMenu = document.getElementById('mobile-menu');
-            mobileMenuBtn.addEventListener('click', function () {
-                mobileMenu.classList.toggle('active');
-            });
-        });
-    </script> -->
     <script>
     document.addEventListener('DOMContentLoaded', function () {
         const mobileMenuBtn = document.getElementById('mobile-menu-btn');
@@ -868,7 +888,6 @@
 
     </script>
 
-
 <!-- Time Script for Dubai and IST -->
     <script>
         // live Dubai + IST clock
@@ -900,8 +919,6 @@
         updateTime();               // run immediately
         setInterval(updateTime, 1000); // update every second
     </script>
-
-
 
 <!-- Market Data ID Connect Script -->
     <script>
@@ -939,7 +956,6 @@
     setInterval(fetchIDConnect, 5000);
     </script>
 
-
 <!-- Account button dropdwon  -->
 <script id="dropdown-script">
         document.addEventListener('DOMContentLoaded', function () {
@@ -957,7 +973,6 @@
             });
         });
 </script>
-
 
 </body>
 
