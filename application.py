@@ -349,7 +349,7 @@ def index():
     # Only allow access to error log for specific users
     allowed_users = ['Anish', 'abhisar', 'eanand']
     full_button_access = current_user.username in allowed_users
-    return render_template('dashboard_main.html', full_button_access=full_button_access)
+    return render_template('dashboard_main_new.html', full_button_access=full_button_access)
 
 
 # 4. Order Management Module
@@ -455,9 +455,9 @@ def order_place():
 
 
 # For testing if testing completed delete
-@app.route('/orderplace_new_page', methods=['GET', 'POST'])
-def new_order_place_test():
-    return render_template('dashboard_main_v1.html')
+# @app.route('/orderplace_new_page', methods=['GET', 'POST'])
+# def new_order_place_test():
+#     return render_template('dashboard_main_v1.html')
 
 
 @app.route('/orderplace_new', methods=['POST'])
@@ -471,8 +471,8 @@ def place_order():
         expiry = data.get('expiry')            # 12, 03, etc.
         qty = int(data.get('qty', 0))
         order_type = data.get('order_type')    # LIMIT, MKT, STOP-LIMIT, BRACKETORDER, OCO
-        #limit_price = handle_to_decimal(data.get('enter_price')) if data.get('enter_price') else None           # New page
-        limit_price = handle_to_decimal(data.get('price')) if data.get('price') else None
+        limit_price = handle_to_decimal(data.get('enter_price')) if data.get('enter_price') else None           # New page
+        #limit_price = handle_to_decimal(data.get('price')) if data.get('price') else None
         time_in_force = data.get('time_in_force').upper() if data.get('time_in_force') else None                  # GTC, GTD, RTH
         gtd_datetime = data.get('gtd_datetime')
         take_profit = handle_to_decimal(data.get('take_profit')) if data.get('take_profit') else None

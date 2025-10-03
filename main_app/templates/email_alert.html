@@ -16,10 +16,13 @@
             <label for="symbol">Symbol:</label>
             <select name="symbol" id="symbol" required>
                 <option value="">--Select--</option>
-                {% for sym, price in default_prices.items() %}
-                  <option value="{{ sym }}" {% if sym == symbol %}selected{% endif %}>
-                    {{ sym }}
-                  </option>
+                {% set symbol_order = ["ZN", "ZB", "ZF", "ZT"] %}
+                {% for sym in symbol_order %}
+                    {% if sym in default_prices %}
+                        <option value="{{ sym }}" {% if sym == symbol %}selected{% endif %}>
+                            {{ sym }}
+                        </option>
+                    {% endif %}
                 {% endfor %}
             </select>
 

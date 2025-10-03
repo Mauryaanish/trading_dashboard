@@ -398,7 +398,9 @@
                                 <div class="bg-white w-3/4 max-w-4xl h-4/5 rounded-lg relative p-4">
                                     <!-- Close button -->
                                     <button onclick="closeAlertPopup()"
-                                        class="absolute top-2 right-2 text-gray-500 hover:text-gray-800 text-2xl font-bold">&times;</button>
+                                        class="absolute top-2 text-gray-500 hover:text-gray-800 font-bold"
+                                        style="right: 20px; font-size: 40px;">&times;</button>
+
 
                                     <!-- Iframe -->
                                     <iframe id="alertFormFrame" class="w-full h-full border-0 rounded-md"></iframe>
@@ -434,8 +436,8 @@
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
-                                    <tr data-symbol="ZT">
-                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZT</button></td>
+                                    <tr data-symbol="ZB">
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZB</button></td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
@@ -444,8 +446,8 @@
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
-                                    <tr data-symbol="ZB">
-                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZB</button></td>
+                                    <tr data-symbol="ZT">
+                                        <td class="px-6 py-4 whitespace-nowrap"><button class="symbol-btn">ZT</button></td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="bid">0</td>
                                         <td class="px-6 py-4 whitespace-nowrap" data-type="ask">0</td>
                                     </tr>
@@ -1012,9 +1014,8 @@
     </script>
 
     <!-- Market data  -->
-    <!-- Market data  -->
 <script>
-    const symbolOrder = ['ZN', 'ZT', 'ZF', 'ZB'];
+    const symbolOrder = ['ZN', 'ZB', 'ZF', 'ZT'];
     // let currentSymbol = null;
 
     function fetchMarketData() {
@@ -1170,7 +1171,7 @@
         });
     </script>
     
-
+<!-- Market depth -->
 <script>
     document.addEventListener("DOMContentLoaded", () => {
         const tableBody = document.getElementById("market-data-body");
@@ -1380,7 +1381,7 @@
         }
     </script>
 
-    <!-- save order and place order -->
+    <!-- save order and place order function-->
     <script>
         document.addEventListener("DOMContentLoaded", () => {
         const tableBody = document.getElementById("market-data-body");
@@ -1398,13 +1399,6 @@
 
             // Only update highlight if a new symbol is selected
             if (currentSymbol !== rowSymbol) {
-                // // Remove highlight from all rows
-                // tableBody.querySelectorAll("tr").forEach(r => r.classList.remove("bg-purple-200"));
-
-                // // Highlight clicked row
-                // row.classList.add("bg-purple-200");
-
-                // Update currentSymbol
                 currentSymbol = rowSymbol;
 
                 // Update price input or market depth
@@ -1462,8 +1456,12 @@
         // ===== Send order =====
         function sendOrder(url) {
             if (!currentSymbol) return alert("Select a symbol first!");
+
             const payload = collectPayload();
-            
+
+            // 👉 Show spinner before request starts
+            showProcessingOverlay();
+
             fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1471,11 +1469,17 @@
             })
             .then(res => res.json())
             .then(data => {
-                if (data.status === "success") showToast(data.message || "Success","success");
-                else showToast(data.message || "Error","error");
+                if (data.status === "success") {
+                    showToast(data.message || "Success", "success");
+                } else {
+                    showToast(data.message || "Error", "error");
+                }
                 fetchSavedOrders();
             })
-            .catch(err => console.error(err));
+            .finally(() => {
+                // 👉 Always hide spinner when request completes
+                hideProcessingOverlay();
+            });
         }
 
         document.getElementById('saveOrderBtn').addEventListener('click', (e) => { e.preventDefault(); sendOrder('/save_order_details'); });
@@ -1570,7 +1574,7 @@
         });
     </script>
 
-    <!-- Trade panel Save Order and Place order button -->
+    <!-- Trade panel Save Order and Place order button  color-->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const buyBtn = document.getElementById("buyBtn");
@@ -1584,11 +1588,11 @@
                 saveOrderBtn.textContent = `Save ${selectedAction} Order`;
 
                 if (selectedAction === "BUY") {
-                    placeOrderBtn.classList.remove("bg-red-700", "bg-red-700");
-                    placeOrderBtn.classList.add("bg-green-700");
+                    placeOrderBtn.classList.remove("bg-red-600", "bg-red-600");
+                    placeOrderBtn.classList.add("bg-green-600");
                 } else {
-                    placeOrderBtn.classList.remove("bg-green-700", "bg-green-700");
-                    placeOrderBtn.classList.add("bg-red-700");
+                    placeOrderBtn.classList.remove("bg-green-600", "bg-green-600");
+                    placeOrderBtn.classList.add("bg-red-600");
                 }
             }
 
@@ -1654,21 +1658,23 @@
                         let rowBgClass = '';
                         let textClass = 'font-bold'; // make all text bold
 
+
                         if (pos.Position && pos.Position.toLowerCase() === 'long') {
-                            rowBgClass = 'bg-green-50 dark:bg-green-700';
-                            textClass += ' text-green-800 dark:text-green-300';
+                            rowBgClass = 'bg-green-400 dark:bg-green-400 font-bold text-white';
+                            textClass += ' text-white';
                         } else if (pos.Position && pos.Position.toLowerCase() === 'short') {
-                            rowBgClass = 'bg-red-50 dark:bg-red-700';
-                            textClass += ' text-red-800 dark:text-red-300';
+                            rowBgClass = 'bg-red-400 dark:bg-red-700 font-bold text-white';
+                            textClass += ' text-white';
                         }
+
 
                         tr.className = rowBgClass;
 
                         tr.innerHTML = `
-                            <td class="px-3 py-2 ${textClass}">${pos.Symbol}</td>
+                            <td class="px-3 py-2 rounded-l ${textClass}">${pos.Symbol}</td>
                             <td class="px-3 py-2 text-center ${textClass}">${formatExpiry(pos.Expiry)}</td>
                             <td class="px-3 py-2 text-center ${textClass}">${pos.Qty}</td>
-                            <td class="px-3 py-2 text-center ${textClass}">${pos.Avg_Cost}</td>
+                            <td class="px-3 py-2 text-center rounded-r ${textClass}">${pos.Avg_Cost}</td>
                         `;
                         container.appendChild(tr);
                     });
@@ -1724,20 +1730,26 @@
 
 
                         if (row.action && row.action.toUpperCase() === 'SELL') {
-                            rowBgClass = 'bg-red-50 dark:bg-red-700 font-bold';
-                            netPositionClass = 'text-red-500 dark:text-red-400';
+                            rowBgClass = 'bg-red-400 dark:bg-red-400 font-bold text-white';
+                            netPositionClass = 'text-white';
                         } else if (row.action && row.action.toUpperCase() === 'BUY') {
-                            rowBgClass = 'bg-green-50 dark:bg-green-700 font-bold';
-                            netPositionClass = 'text-green-500 dark:text-green-300';
+                            rowBgClass = 'bg-green-400 dark:bg-green-400 font-bold text-white';
+                            netPositionClass = 'text-white';
+                        } else {
+                            rowBgClass = 'bg-gray-500 dark:bg-gray-500 text-white';
+                            netPositionClass = 'text-white';
                         }
+
 
                         tr.className = rowBgClass;
 
                         tr.innerHTML = `
-                            <td class="px-6 py-4 whitespace-nowrap">${row.order_ref}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">${row.symbol}</td>
-                            <td class="px-6 py-4 whitespace-nowrap text-center ${netPositionClass}">${row.qty}</td>
-                        `;
+                                <td class="px-3 py-2 whitespace-nowrap rounded-l text-white">${row.order_ref}</td>
+                                <td class="px-3 py-2 whitespace-nowrap text-white">${row.symbol}</td>
+                                <td class="px-3 py-2 whitespace-nowrap text-center rounded-r text-white">${row.qty}</td>
+                            `;
+
+
 
                         tbody.appendChild(tr);
                     });
@@ -1778,7 +1790,8 @@
     </script>
 
 
-    <!-- save order fetch and place or delete -->
+
+    <!-- get save order  and place or delete funcation -->
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const container = document.getElementById("saved-orders-container");
@@ -1849,7 +1862,10 @@
                 if (!orderId) return;
 
                 // DELETE
+                // 👉 Show spinner before request starts
+                
                 if (e.target.closest('button.delete-btn')) {
+                    showProcessingOverlay();
                     fetch('/save_order_delete', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -1857,10 +1873,13 @@
                     })
                         .then(res => res.json())
                         .then(data => {
+                            
                             if (data.status === "success") {
+                                hideProcessingOverlay();
                                 showToast(data.message || "Order deleted successfully", "success");
                                 fetchSavedOrders();
                             } else {
+                                hideProcessingOverlay();
                                 showToast(data.message || "Failed to delete order", "error");
                             }
                         })
@@ -1885,6 +1904,7 @@
                                 showToast(data.message || "Order placed successfully", "success");
                                 fetchSavedOrders();
                             } else {
+                                hideProcessingOverlay();
                                 showToast(data.message || "Failed to place order", "error");
                             }
                         })
@@ -1897,6 +1917,7 @@
             });
         });
     </script>
+
 
     <!--  Volume Distribution charts  start = -->
     <script>
@@ -2044,6 +2065,7 @@
         });
     </script>
     <!--  Volume Distribution charts  end  -->
+
 
     <!-- Chart part -->
     <script>
@@ -2331,6 +2353,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const res = await fetch("/market_data");
                 const data = await res.json();
 
+                // define fixed order
+                const symbolOrder = ["ZN", "ZB", "ZF", "ZT"];
+
                 let html = `
                     <html>
                     <head>
@@ -2359,15 +2384,18 @@ document.addEventListener("DOMContentLoaded", () => {
                             <tbody>
                 `;
 
-                Object.keys(data).forEach(symbol => {
-                    html += `
-                        <tr>
-                            <td>${symbol}</td>
-                            <td class="high">${data[symbol].day_high || "-"}</td>
-                            <td class="low">${data[symbol].day_low || "-"}</td>
-                            <td class="prev">${data[symbol].prev_close || "-"}</td>
-                        </tr>
-                    `;
+                // loop in fixed order
+                symbolOrder.forEach(symbol => {
+                    if (data[symbol]) {
+                        html += `
+                            <tr>
+                                <td>${symbol}</td>
+                                <td class="high">${data[symbol].day_high || "-"}</td>
+                                <td class="low">${data[symbol].day_low || "-"}</td>
+                                <td class="prev">${data[symbol].prev_close || "-"}</td>
+                            </tr>
+                        `;
+                    }
                 });
 
                 html += `
@@ -2381,6 +2409,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 doc.open();
                 doc.write(html);
                 doc.close();
+
             } catch (err) {
                 console.error("Error fetching market data:", err);
             }
